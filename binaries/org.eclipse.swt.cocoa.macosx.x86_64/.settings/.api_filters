@@ -234,4 +234,12 @@
             </message_arguments>
         </filter>
     </resource>
+    <resource path="Eclipse SWT Custom Widgets/common/org/eclipse/swt/custom/ST.java" type="org.eclipse.swt.custom.ST">
+        <filter id="336658481">
+            <message_arguments>
+                <message_argument value="org.eclipse.swt.custom.ST"/>
+                <message_argument value="PaintLineBackground"/>
+            </message_arguments>
+        </filter>
+    </resource>
 </component>
