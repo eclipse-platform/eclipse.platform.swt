@@ -108,6 +108,11 @@
 			<locationURI>SWT_HOST_PLUGIN/Eclipse%20SWT%20WebKit</locationURI>
 		</link>
 		<link>
+			<name>src-gen</name>
+			<type>2</type>
+			<locationURI>SWT_HOST_PLUGIN/src-gen</locationURI>
+		</link>
+		<link>
 			<name>Eclipse SWT Tests</name>
 			<type>2</type>
 			<locationURI>SWT_HOST_PLUGIN/Eclipse%20SWT%20Tests</locationURI>
