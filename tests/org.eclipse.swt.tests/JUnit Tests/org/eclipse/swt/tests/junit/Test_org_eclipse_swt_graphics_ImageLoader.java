@@ -297,6 +297,44 @@ private static void assertRedBlueHalves(ImageData data) {
 	}
 }
 
+@Test
+public void test_decodeBaselineJpeg() throws IOException {
+	assertRedBlueHalves(loadImageData("baseline_16x16.jpg"), 40);
+}
+
+@Test
+public void test_decodeProgressiveJpeg() throws IOException {
+	assertRedBlueHalves(loadImageData("progressive_16x16.jpg"), 40);
+}
+
+@Test
+public void test_decodeInterlacedPng() throws IOException {
+	assertRedBlueHalves(loadImageData("interlaced_16x16.png"));
+}
+
+@Test
+public void test_encodeJpegRoundTrip() throws IOException {
+	ImageLoader saver = new ImageLoader();
+	saver.data = new ImageData[] { loadImageData("interlaced_16x16.png") };
+	ByteArrayOutputStream out = new ByteArrayOutputStream();
+	saver.save(out, SWT.IMAGE_JPEG);
+	assertRedBlueHalves(new ImageData(new ByteArrayInputStream(out.toByteArray())), 40);
+}
+
+private static void assertRedBlueHalves(ImageData data, int tolerance) {
+	assertEquals(16, data.width);
+	assertEquals(16, data.height);
+	for (int y : new int[] { 1, 14 }) {
+		assertNear(new RGB(255, 0, 0), data.palette.getRGB(data.getPixel(2, y)), tolerance);
+		assertNear(new RGB(0, 0, 255), data.palette.getRGB(data.getPixel(13, y)), tolerance);
+	}
+}
+
+private static void assertNear(RGB expected, RGB actual, int tolerance) {
+	assertTrue(Math.abs(expected.red - actual.red) <= tolerance && Math.abs(expected.green - actual.green) <= tolerance
+			&& Math.abs(expected.blue - actual.blue) <= tolerance, "Expected " + expected + " but was " + actual);
+}
+
 /* custom */
 boolean loaderListenerCalled;
 }
