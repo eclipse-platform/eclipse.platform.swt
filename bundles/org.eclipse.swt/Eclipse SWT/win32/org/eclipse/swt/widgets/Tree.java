@@ -8203,7 +8203,7 @@ LRESULT wmNotifyToolTip (NMTTCUSTOMDRAW nmcd, long lParam) {
 							data.device = display;
 							data.foreground = OS.GetTextColor (nmcd.hdc);
 							data.background = OS.GetBkColor (nmcd.hdc);
-							data.font = Font.win32_new (display, hFont);
+							data.font = SWTFontProvider.getFont (display, hFont, nativeZoom);
 							GC gc = createNewGC(nmcd.hdc, data);
 							int x = cellRect [0].left + INSET;
 							if (index [0] != 0) x -= gridWidth;
