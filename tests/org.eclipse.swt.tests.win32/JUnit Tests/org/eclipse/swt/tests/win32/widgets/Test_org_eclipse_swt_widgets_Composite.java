@@ -14,7 +14,9 @@
 package org.eclipse.swt.tests.win32.widgets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.FontData;
@@ -23,6 +25,8 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.internal.DPIUtil;
 import org.eclipse.swt.internal.win32.OS;
 import org.eclipse.swt.widgets.Canvas;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
@@ -87,6 +91,43 @@ public class Test_org_eclipse_swt_widgets_Composite {
 		} finally {
 			shell.dispose();
 		}
+	}
+
+	@Test
+	public void test_parentStaysCompositedWhileTransparentChildrenExist() {
+		Shell shell = new Shell(display);
+		try {
+			Composite first = new Composite(shell, SWT.TRANSPARENT);
+			Composite second = new Composite(shell, SWT.TRANSPARENT);
+			assertTrue(isComposited(shell), "parent must be composited for its transparent children");
+
+			first.dispose();
+			assertTrue(isComposited(shell), "parent must stay composited for the remaining transparent child");
+
+			second.dispose();
+			assertFalse(isComposited(shell), "parent must not stay composited without transparent children");
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	@Test
+	public void test_parentStopsBeingCompositedWithOpaqueChildrenOnly() {
+		Shell shell = new Shell(display);
+		try {
+			Composite transparent = new Composite(shell, SWT.TRANSPARENT);
+			new Composite(shell, SWT.NONE);
+			assertTrue(isComposited(shell), "parent must be composited for its transparent child");
+
+			transparent.dispose();
+			assertFalse(isComposited(shell), "an opaque child must not keep the parent composited");
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	private static boolean isComposited(Control control) {
+		return (OS.GetWindowLong(control.handle, OS.GWL_EXSTYLE) & OS.WS_EX_COMPOSITED) != 0;
 	}
 
 }
