@@ -214,11 +214,16 @@ public class Test_org_eclipse_swt_dnd_Clipboard extends ClipboardBase {
 		remote.setContents(helloWorld, clipboardId);
 
 		openAndFocusShell(false);
-		String[] availableTypeNames = clipboard.getAvailableTypeNames();
+		// Windows can report no types for a moment right after a remote write
+		String[][] availableTypeNames = new String[1][];
+		SwtTestUtil.processEvents(1000, () -> {
+			availableTypeNames[0] = clipboard.getAvailableTypeNames();
+			return availableTypeNames[0].length > 0;
+		});
 		// The actual contents of type names is platform specific, so we just
 		// verify that we get something.
-		assertNotNull(availableTypeNames);
-		assertTrue(availableTypeNames.length > 0);
+		assertNotNull(availableTypeNames[0]);
+		assertTrue(availableTypeNames[0].length > 0);
 	}
 
 	@ParameterizedTest
@@ -229,7 +234,13 @@ public class Test_org_eclipse_swt_dnd_Clipboard extends ClipboardBase {
 		remote.setContents(helloWorld, clipboardId);
 
 		openAndFocusShell(false);
-		TransferData[] availableTypes = clipboard.getAvailableTypes(clipboardId);
+		// Windows can report no types for a moment right after a remote write
+		TransferData[][] polledTypes = new TransferData[1][];
+		SwtTestUtil.processEvents(1000, () -> {
+			polledTypes[0] = clipboard.getAvailableTypes(clipboardId);
+			return Arrays.stream(polledTypes[0]).anyMatch(textTransfer::isSupportedType);
+		});
+		TransferData[] availableTypes = polledTypes[0];
 		assertTrue(Arrays.stream(availableTypes).anyMatch(textTransfer::isSupportedType));
 
 		helloWorld = getUniqueTestString();
