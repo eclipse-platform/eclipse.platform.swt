@@ -23,14 +23,18 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.TreeListener;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
@@ -1578,5 +1582,128 @@ private void createColumnOrderTree(int style) {
 			item.setText(col, row + "-" + col);
 		}
 	}
+}
+
+/**
+ * A press on an unselected row must select it while the button is held, even with a DragDetect listener.
+ */
+@Test
+public void test_selectionNotDelayedByDragDetection() throws InterruptedException {
+	Point point = openTreeForDrag(2);
+	List<Event> drags = new ArrayList<>();
+	tree.addListener(SWT.DragDetect, drags::add);
+	AtomicLong selectionTime = new AtomicLong();
+	tree.addListener(SWT.Selection, _ -> selectionTime.compareAndSet(0, System.currentTimeMillis()));
+
+	long start = System.currentTimeMillis();
+	postMouse(SWT.MouseDown, point);
+	SwtTestUtil.processEvents(300, () -> selectionTime.get() != 0);
+	long selectedAt = selectionTime.get();
+	TreeItem[] selection = tree.getSelection();
+	postMouse(SWT.MouseUp, point);
+	SwtTestUtil.processEvents(200, null);
+
+	assertArrayEquals(new TreeItem[] { tree.getItem(2) }, selection, "Row not selected while the button is held.");
+	assertTrue(selectedAt != 0 && selectedAt - start < 400, "Selection delayed by drag detection: " + (selectedAt - start) + "ms");
+	assertTrue(drags.isEmpty(), "DragDetect after a plain click.");
+}
+
+/**
+ * Escape while the button is still held on an unselected row cancels the pending drag, so the key is consumed.
+ */
+@Test
+public void test_escapeWhileHeldCancelsPendingDrag() throws InterruptedException {
+	Point point = openTreeForDrag(1);
+	tree.addListener(SWT.DragDetect, _ -> {});
+	List<Event> keys = new ArrayList<>();
+	tree.addListener(SWT.KeyDown, keys::add);
+
+	postMouse(SWT.MouseDown, point);
+	SwtTestUtil.processEvents(100, null);
+	Event event = new Event();
+	event.type = SWT.KeyDown;
+	event.keyCode = SWT.ESC;
+	shell.getDisplay().post(event);
+	event.type = SWT.KeyUp;
+	shell.getDisplay().post(event);
+	SwtTestUtil.processEvents(200, null);
+	postMouse(SWT.MouseUp, point);
+	SwtTestUtil.processEvents(100, null);
+
+	assertEquals(1, tree.indexOf(tree.getSelection()[0]));
+	assertTrue(keys.stream().noneMatch(e -> e.keyCode == SWT.ESC), "Escape during the press was not taken as a drag cancel.");
+}
+
+/**
+ * Dragging from an unselected row selects it first and then sends one DragDetect at the press position.
+ */
+@Test
+public void test_dragFromUnselectedRowSendsOneDragDetect() throws InterruptedException {
+	Point point = openTreeForDrag(2);
+	List<Event> drags = new ArrayList<>();
+	List<Integer> selectionAtDrag = new ArrayList<>();
+	tree.addListener(SWT.DragDetect, e -> {
+		drags.add(e);
+		selectionAtDrag.add(tree.indexOf(tree.getSelection()[0]));
+	});
+
+	try (XTestInput input = openXTest()) {
+		input.pressMoveRelease(point.x, point.y, false);
+	}
+
+	assertEquals(1, drags.size(), "Number of DragDetect events");
+	assertEquals(2, selectionAtDrag.get(0), "Row not selected before DragDetect.");
+	assertEquals(tree.toControl(point), new Point(drags.get(0).x, drags.get(0).y), "DragDetect not at the press position.");
+}
+
+/**
+ * Escape while the button is held on an unselected row cancels the drag, so moving afterwards starts none.
+ */
+@Test
+public void test_moveAfterEscapeWhileHeldSendsNoDragDetect() throws InterruptedException {
+	Point point = openTreeForDrag(2);
+	List<Event> drags = new ArrayList<>();
+	tree.addListener(SWT.DragDetect, drags::add);
+
+	try (XTestInput input = openXTest()) {
+		input.pressMoveRelease(point.x, point.y, true);
+	}
+
+	assertEquals(2, tree.indexOf(tree.getSelection()[0]));
+	assertTrue(drags.isEmpty(), "DragDetect after Escape cancelled the drag.");
+}
+
+private XTestInput openXTest() {
+	XTestInput input = XTestInput.open();
+	assumeTrue(input != null, "XTest is not available");
+	return input;
+}
+
+private Point openTreeForDrag(int row) throws InterruptedException {
+	assumeTrue(SwtTestUtil.isX11() && !SwtTestUtil.isGTK4(), "the drag detection on a row press is specific to GTK3 on X11");
+	for (int i = 0; i < 4; i++) {
+		new TreeItem(tree, 0).setText("Item " + i);
+	}
+	shell.setLayout(new FillLayout());
+	shell.setSize(300, 200);
+	shell.open();
+	SwtTestUtil.processEvents(500, null);
+	Rectangle bounds = tree.getItem(row).getBounds();
+	Point point = tree.toDisplay(bounds.x + 5, bounds.y + bounds.height / 2);
+	postMouse(SWT.MouseMove, point);
+	SwtTestUtil.processEvents(200, null);
+	return point;
+}
+
+private void postMouse(int type, Point point) {
+	Event event = new Event();
+	event.type = type;
+	if (type == SWT.MouseMove) {
+		event.x = point.x;
+		event.y = point.y;
+	} else {
+		event.button = 1;
+	}
+	shell.getDisplay().post(event);
 }
 }
