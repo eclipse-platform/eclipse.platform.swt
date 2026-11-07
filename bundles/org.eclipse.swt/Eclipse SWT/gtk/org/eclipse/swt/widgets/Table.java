@@ -293,12 +293,14 @@ boolean checkData (TableItem item) {
 		int mask = OS.G_SIGNAL_MATCH_DATA | OS.G_SIGNAL_MATCH_ID;
 		int signal_id = OS.g_signal_lookup (OS.row_changed, GTK.gtk_tree_model_get_type ());
 		OS.g_signal_handlers_block_matched (modelHandle, mask, signal_id, 0, 0, 0, handle);
+		// a listener can trigger a nested SetData, which must not end the outer one
+		TableItem outerItem = currentItem;
 		currentItem = item;
 		item.settingData = true;
 		sendEvent (SWT.SetData, event);
 		item.settingData = false;
 		//widget could be disposed at this point
-		currentItem = null;
+		currentItem = outerItem;
 		if (isDisposed ()) return false;
 		OS.g_signal_handlers_unblock_matched (modelHandle, mask, signal_id, 0, 0, 0, handle);
 		if (item.isDisposed ()) return false;
@@ -1438,18 +1440,19 @@ GdkRGBA getContextColorGdkRGBA () {
 }
 
 TableItem getFocusItem () {
+	int index = getFocusIndex ();
+	return index < 0 ? null : _getItem (index);
+}
+
+int getFocusIndex () {
 	long [] path = new long [1];
 	GTK.gtk_tree_view_get_cursor (handle, path, null);
-	if (path [0] == 0) return null;
-	TableItem item = null;
+	if (path [0] == 0) return -1;
+	int [] index = new int []{-1};
 	long indices = GTK.gtk_tree_path_get_indices (path [0]);
-	if (indices != 0) {
-		int [] index = new int []{-1};
-		C.memmove (index, indices, 4);
-		item = _getItem (index [0]);
-	}
+	if (indices != 0) C.memmove (index, indices, 4);
 	GTK.gtk_tree_path_free (path [0]);
-	return item;
+	return index [0];
 }
 
 /**
@@ -3699,6 +3702,40 @@ public void setHeaderVisible (boolean show) {
 	this.headerVisible = show;
 }
 
+/* Restores what GTK drops when the model is detached; the CHANGED signal stays blocked so no events are sent */
+void restoreViewState (int [] selection, int focusIndex, int topIndex, double hValue) {
+	long treeSelection = GTK.gtk_tree_view_get_selection (handle);
+	boolean fixColumn = showFirstColumn ();
+	OS.g_signal_handlers_block_matched (treeSelection, OS.G_SIGNAL_MATCH_DATA, 0, 0, 0, 0, CHANGED);
+	// an attached model moves the cursor to the last row when the focused row is removed
+	if (focusIndex >= itemCount) focusIndex = itemCount - 1;
+	if (0 <= focusIndex) {
+		long focusIter = OS.g_malloc (GTK.GtkTreeIter_sizeof ());
+		if (focusIter == 0) error (SWT.ERROR_NO_HANDLES);
+		GTK.gtk_tree_model_iter_nth_child (modelHandle, focusIter, 0, focusIndex);
+		long path = GTK.gtk_tree_model_get_path (modelHandle, focusIter);
+		GTK.gtk_tree_view_set_cursor (handle, path, 0, false);
+		GTK.gtk_tree_path_free (path);
+		OS.g_free (focusIter);
+		// set_cursor selects the focus row only
+		GTK.gtk_tree_selection_unselect_all (treeSelection);
+	}
+	long iter = OS.g_malloc (GTK.GtkTreeIter_sizeof ());
+	if (iter == 0) error (SWT.ERROR_NO_HANDLES);
+	for (int index : selection) {
+		if (index < itemCount && GTK.gtk_tree_model_iter_nth_child (modelHandle, iter, 0, index)) {
+			GTK.gtk_tree_selection_select_iter (treeSelection, iter);
+		}
+	}
+	OS.g_free (iter);
+	OS.g_signal_handlers_unblock_matched (treeSelection, OS.G_SIGNAL_MATCH_DATA, 0, 0, 0, 0, CHANGED);
+	if (fixColumn) hideFirstColumn ();
+	// GTK4 keeps the old scroll value but draws from the top, so a scroll to the same value would not move the view
+	GTK.gtk_adjustment_set_value (GTK.gtk_scrollable_get_vadjustment (handle), 0);
+	if (topIndex >= 0) setTopIndex (Math.min (topIndex, itemCount - 1));
+	GTK.gtk_adjustment_set_value (GTK.gtk_scrolled_window_get_hadjustment (scrolledHandle), hValue);
+}
+
 /**
  * Sets the number of items contained in the receiver.
  *
@@ -3717,22 +3754,52 @@ public void setItemCount (int count) {
 	if (count == itemCount) return;
 	boolean isVirtual = (style & SWT.VIRTUAL) != 0;
 	if (!isVirtual) setRedraw (false);
-	remove (count, itemCount - 1);
-	int length = Math.max (4, (count + 3) / 4 * 4);
-	TableItem [] newItems = new TableItem [length];
-	System.arraycopy (items, 0, newItems, 0, itemCount);
-	items = newItems;
-	if (isVirtual) {
-		long iter = OS.g_malloc (GTK.GtkTreeIter_sizeof ());
-		if (iter == 0) error (SWT.ERROR_NO_HANDLES);
-		for (int i=itemCount; i<count; i++) {
-			GTK.gtk_list_store_append (modelHandle, iter);
+	// Removing many rows from an attached model is far slower than detaching it first, but not while a SetData listener runs inside GTK
+	boolean detachModel = isVirtual && currentItem == null && count > 0 && itemCount - count >= Math.max (100, itemCount / 10);
+	int [] selection = null;
+	int focusIndex = -1, topIndex = -1;
+	double hValue = 0;
+	if (detachModel) {
+		// Dispose listeners of the removed items run while the model is still attached
+		checkSetDataInProcessBeforeRemoval (count, itemCount);
+		for (int i=count; i<itemCount; i++) {
+			TableItem item = items [i];
+			if (item != null && !item.isDisposed ()) {
+				item.release (false);
+				// a listener may have disposed the table, which clears items
+				if (isDisposed ()) return;
+			}
 		}
-		OS.g_free (iter);
-		itemCount = count;
-	} else {
-		for (int i=itemCount; i<count; i++) {
-			new TableItem (this, SWT.NONE, i, true);
+		selection = getSelectionIndices ();
+		focusIndex = getFocusIndex ();
+		topIndex = getTopIndex ();
+		hValue = GTK.gtk_adjustment_get_value (GTK.gtk_scrolled_window_get_hadjustment (scrolledHandle));
+		GTK.gtk_tree_view_set_model (handle, 0);
+	}
+	try {
+		remove (count, itemCount - 1);
+		int length = Math.max (4, (count + 3) / 4 * 4);
+		TableItem [] newItems = new TableItem [length];
+		System.arraycopy (items, 0, newItems, 0, itemCount);
+		items = newItems;
+		if (isVirtual) {
+			long iter = OS.g_malloc (GTK.GtkTreeIter_sizeof ());
+			if (iter == 0) error (SWT.ERROR_NO_HANDLES);
+			for (int i=itemCount; i<count; i++) {
+				GTK.gtk_list_store_append (modelHandle, iter);
+			}
+			OS.g_free (iter);
+			itemCount = count;
+		} else {
+			for (int i=itemCount; i<count; i++) {
+				new TableItem (this, SWT.NONE, i, true);
+			}
+		}
+	} finally {
+		if (detachModel) {
+			GTK.gtk_tree_view_set_model (handle, modelHandle);
+			updateSearchColumn ();
+			restoreViewState (selection, focusIndex, topIndex, hValue);
 		}
 	}
 	if (!isVirtual) setRedraw (true);
