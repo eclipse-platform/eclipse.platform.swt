@@ -10,10 +10,12 @@
  *******************************************************************************/
 package org.eclipse.swt.widgets;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.function.Consumer;
@@ -30,6 +32,7 @@ import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.internal.PlatformSpecificExecutionExtension;
 import org.eclipse.swt.internal.win32.MENUITEMINFO;
 import org.eclipse.swt.internal.win32.OS;
+import org.eclipse.swt.internal.win32.RECT;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +46,9 @@ class DarkThemeSwitchWin32Tests {
 	private static final String TITLE_KEY = "org.eclipse.swt.internal.win32.useShellTitleColoring";
 	private static final String MENU_FOREGROUND_KEY = "org.eclipse.swt.internal.win32.menuBarForegroundColor";
 	private static final String MENU_BACKGROUND_KEY = "org.eclipse.swt.internal.win32.menuBarBackgroundColor";
+	private static final String TEXT_BORDER_KEY = "org.eclipse.swt.internal.win32.Text.use_WS_BORDER";
+	private static final String TABLE_BORDER_KEY = "org.eclipse.swt.internal.win32.Table.use_WS_BORDER";
+	private static final String ALL_BORDER_KEY = "org.eclipse.swt.internal.win32.all.use_WS_BORDER";
 	private static final int PW_RENDERFULLCONTENT = 2;
 
 	private Display display;
@@ -64,6 +70,119 @@ class DarkThemeSwitchWin32Tests {
 		display.setData(TITLE_KEY, false);
 		display.setData(MENU_FOREGROUND_KEY, null);
 		display.setData(MENU_BACKGROUND_KEY, null);
+		display.setData(TEXT_BORDER_KEY, false);
+		display.setData(TABLE_BORDER_KEY, false);
+		display.setData(ALL_BORDER_KEY, false);
+		display.setDarkThemePreferred(false);
+	}
+
+	@Test
+	void bordersMatchFreshControlsAfterSwitch() {
+		Text text = new Text(shell, SWT.BORDER);
+		Table table = new Table(shell, SWT.BORDER);
+		Text plain = new Text(shell, SWT.NONE);
+
+		for (boolean wsBorder : new boolean[] { true, false }) {
+			display.setData(TEXT_BORDER_KEY, wsBorder);
+			display.setData(TABLE_BORDER_KEY, wsBorder);
+			Text freshText = new Text(shell, SWT.BORDER);
+			Table freshTable = new Table(shell, SWT.BORDER);
+			assertEquals(borderBits(freshText.handle), borderBits(text.handle), "Text wsBorder=" + wsBorder);
+			assertEquals(borderBits(freshTable.handle), borderBits(table.handle), "Table wsBorder=" + wsBorder);
+			assertEquals(0, borderBits(plain.handle));
+			freshText.dispose();
+			freshTable.dispose();
+		}
+	}
+
+	@Test
+	void setDarkThemePreferredRoundTripRestoresBorders() {
+		Text text = new Text(shell, SWT.BORDER);
+		int lightBits = borderBits(text.handle);
+		display.setDarkThemePreferred(true);
+		assertNotEquals(lightBits, borderBits(text.handle));
+		display.setDarkThemePreferred(false);
+		assertEquals(lightBits, borderBits(text.handle));
+	}
+
+	@Test
+	void spinnerTextMatchesFreshSpinnerAfterSwitch() {
+		Spinner spinner = new Spinner(shell, SWT.BORDER);
+		spinner.setBounds(0, 0, 100, 30);
+		for (boolean wsBorder : new boolean[] { true, false }) {
+			display.setData(TEXT_BORDER_KEY, wsBorder);
+			Spinner fresh = new Spinner(shell, SWT.BORDER);
+			fresh.setBounds(0, 0, 100, 30);
+			assertEquals(childBounds(fresh.handle, fresh.hwndText), childBounds(spinner.handle, spinner.hwndText),
+					"text wsBorder=" + wsBorder);
+			assertEquals(childBounds(fresh.handle, fresh.hwndUpDown), childBounds(spinner.handle, spinner.hwndUpDown),
+					"up-down wsBorder=" + wsBorder);
+			fresh.dispose();
+		}
+	}
+
+	@Test
+	void spinnerGetsNoResizeOnBorderSwitch() {
+		Spinner bordered = new Spinner(shell, SWT.BORDER);
+		Spinner plain = new Spinner(shell, SWT.NONE);
+		int[] resizes = { 0 };
+		for (Control control : new Control[] { bordered, plain }) {
+			control.setSize(100, 30);
+			control.addListener(SWT.Resize, _ -> resizes[0]++);
+		}
+		for (boolean wsBorder : new boolean[] { true, false }) {
+			display.setData(TEXT_BORDER_KEY, wsBorder);
+			display.setData(TABLE_BORDER_KEY, wsBorder);
+		}
+		assertEquals(0, resizes[0]);
+	}
+
+	@Test
+	void treeKeepsItsBorderAfterSwitch() {
+		Tree tree = new Tree(shell, SWT.BORDER);
+		Tree treeWithColumns = new Tree(shell, SWT.BORDER);
+		new TreeColumn(treeWithColumns, SWT.NONE);
+		assertNotEquals(0, treeWithColumns.hwndParent);
+		int[] before = { styles(tree.handle), styles(treeWithColumns.handle), styles(treeWithColumns.hwndParent) };
+		for (boolean wsBorder : new boolean[] { true, false }) {
+			display.setData(ALL_BORDER_KEY, wsBorder);
+			int[] after = { styles(tree.handle), styles(treeWithColumns.handle), styles(treeWithColumns.hwndParent) };
+			assertArrayEquals(before, after, "wsBorder=" + wsBorder);
+		}
+	}
+
+	@Test
+	void windowTrimIsKeptAfterSwitch() {
+		Shell trimmed = new Shell(shell, SWT.BORDER | SWT.TITLE | SWT.CLOSE);
+		int before = styles(trimmed.handle);
+		int beforeTop = styles(shell.handle);
+		for (boolean wsBorder : new boolean[] { true, false }) {
+			display.setData(ALL_BORDER_KEY, wsBorder);
+			assertEquals(before, styles(trimmed.handle), "dialog wsBorder=" + wsBorder);
+			assertEquals(beforeTop, styles(shell.handle), "shell wsBorder=" + wsBorder);
+		}
+		trimmed.dispose();
+	}
+
+	/** The border and frame bits of a window. */
+	private static int styles(long hwnd) {
+		int frame = OS.WS_CAPTION | OS.WS_THICKFRAME; // WS_CAPTION includes WS_BORDER
+		int exFrame = OS.WS_EX_CLIENTEDGE | OS.WS_EX_STATICEDGE | OS.WS_EX_DLGMODALFRAME;
+		return (OS.GetWindowLong(hwnd, OS.GWL_STYLE) & frame) | (OS.GetWindowLong(hwnd, OS.GWL_EXSTYLE) & exFrame);
+	}
+
+	/** The bounds of a child window in the client area of its parent. */
+	private static Rectangle childBounds(long parent, long child) {
+		RECT rect = new RECT();
+		OS.GetWindowRect(child, rect);
+		OS.MapWindowPoints(0, parent, rect, 2);
+		return new Rectangle(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
+	}
+
+	private static int borderBits(long hwnd) {
+		int style = OS.GetWindowLong(hwnd, OS.GWL_STYLE) & OS.WS_BORDER;
+		int exStyle = OS.GetWindowLong(hwnd, OS.GWL_EXSTYLE) & OS.WS_EX_CLIENTEDGE;
+		return style | exStyle;
 	}
 
 	@Test
