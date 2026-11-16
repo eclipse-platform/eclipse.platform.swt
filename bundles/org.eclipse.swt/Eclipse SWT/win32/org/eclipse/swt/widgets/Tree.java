@@ -3930,6 +3930,12 @@ boolean isItemSelected (NMTVCUSTOMDRAW nmcd) {
 }
 
 @Override
+boolean updateBorderStyle () {
+	// always WS_BORDER, on hwndParent when there are columns
+	return false;
+}
+
+@Override
 boolean isUseWsBorder () {
 	return true;
 }

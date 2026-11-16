@@ -1441,6 +1441,12 @@ CREATESTRUCT widgetCreateStruct () {
 }
 
 @Override
+boolean updateBorderStyle () {
+	// SWT.BORDER means window trim here
+	return false;
+}
+
+@Override
 int widgetExtStyle () {
 	int bits = super.widgetExtStyle () | OS.WS_EX_MDICHILD;
 	bits &= ~OS.WS_EX_CLIENTEDGE;
