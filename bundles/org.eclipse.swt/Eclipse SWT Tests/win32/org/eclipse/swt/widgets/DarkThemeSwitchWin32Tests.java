@@ -11,12 +11,16 @@
 package org.eclipse.swt.widgets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
@@ -24,6 +28,7 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.internal.PlatformSpecificExecutionExtension;
+import org.eclipse.swt.internal.win32.MENUITEMINFO;
 import org.eclipse.swt.internal.win32.OS;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +41,8 @@ class DarkThemeSwitchWin32Tests {
 	private static final String SIZE = "size";
 	private static final String DARK_KEY = "org.eclipse.swt.internal.win32.useDarkModeExplorerTheme";
 	private static final String TITLE_KEY = "org.eclipse.swt.internal.win32.useShellTitleColoring";
+	private static final String MENU_FOREGROUND_KEY = "org.eclipse.swt.internal.win32.menuBarForegroundColor";
+	private static final String MENU_BACKGROUND_KEY = "org.eclipse.swt.internal.win32.menuBarBackgroundColor";
 	private static final int PW_RENDERFULLCONTENT = 2;
 
 	private Display display;
@@ -55,6 +62,8 @@ class DarkThemeSwitchWin32Tests {
 		if (shell != null) shell.dispose();
 		display.setData(DARK_KEY, false);
 		display.setData(TITLE_KEY, false);
+		display.setData(MENU_FOREGROUND_KEY, null);
+		display.setData(MENU_BACKGROUND_KEY, null);
 	}
 
 	@Test
@@ -172,6 +181,91 @@ class DarkThemeSwitchWin32Tests {
 	private static Control sized(Control control) {
 		control.setData(SIZE, new Point(120, 80));
 		return control;
+	}
+
+	@Test
+	void menuBarItemsFollowColorsAndKeepText() {
+		Menu bar = new Menu(shell, SWT.BAR);
+		shell.setMenuBar(bar);
+		new MenuItem(bar, SWT.CASCADE).setText("&File");
+		Color foreground = new Color(0xD0, 0xD0, 0xD0);
+		Color background = new Color(0x30, 0x30, 0x30);
+
+		for (int i = 0; i < 2; i++) {
+			display.setData(MENU_FOREGROUND_KEY, foreground);
+			display.setData(MENU_BACKGROUND_KEY, background);
+			assertEquals(OS.MFT_OWNERDRAW, menuItemType(bar) & OS.MFT_OWNERDRAW);
+
+			display.setData(MENU_FOREGROUND_KEY, null);
+			display.setData(MENU_BACKGROUND_KEY, null);
+			assertEquals(0, menuItemType(bar) & OS.MFT_OWNERDRAW);
+			assertEquals("&File", menuItemText(bar));
+		}
+	}
+
+	@Test
+	void menuBarCreatedOwnerDrawnGetsNativeTextBack() {
+		display.setData(MENU_FOREGROUND_KEY, new Color(0xD0, 0xD0, 0xD0));
+		Menu bar = new Menu(shell, SWT.BAR);
+		shell.setMenuBar(bar);
+		new MenuItem(bar, SWT.CASCADE).setText("File");
+		assertEquals(OS.MFT_OWNERDRAW, menuItemType(bar) & OS.MFT_OWNERDRAW);
+
+		display.setData(MENU_FOREGROUND_KEY, null);
+		assertEquals(0, menuItemType(bar) & OS.MFT_OWNERDRAW);
+		assertEquals("File", menuItemText(bar));
+	}
+
+	@Test
+	void checkItemSelectionImageFollowsMenuColors() {
+		Menu bar = new Menu(shell, SWT.BAR);
+		shell.setMenuBar(bar);
+		MenuItem cascade = new MenuItem(bar, SWT.CASCADE);
+		Menu dropDown = new Menu(shell, SWT.DROP_DOWN);
+		cascade.setMenu(dropDown);
+		MenuItem check = new MenuItem(dropDown, SWT.CHECK);
+		Image image = new Image(display, 16, 16);
+		try {
+			check.setSelection(true);
+			check.setImage(image);
+			Image before = check.imageSelected;
+			assumeTrue(before != null, "no custom selection image on this Windows version");
+
+			display.setData(MENU_FOREGROUND_KEY, new Color(0xD0, 0xD0, 0xD0));
+			assertTrue(before.isDisposed());
+			assertNotNull(check.imageSelected);
+			assertFalse(check.imageSelected.isDisposed());
+		} finally {
+			check.dispose();
+			image.dispose();
+		}
+	}
+
+	private static int menuItemType(Menu menu) {
+		MENUITEMINFO info = new MENUITEMINFO();
+		info.cbSize = MENUITEMINFO.sizeof;
+		info.fMask = OS.MIIM_FTYPE;
+		OS.GetMenuItemInfo(menu.handle, 0, true, info);
+		return info.fType;
+	}
+
+	private static String menuItemText(Menu menu) {
+		int cch = 64;
+		long hHeap = OS.GetProcessHeap();
+		long pszText = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, cch * 2);
+		try {
+			MENUITEMINFO info = new MENUITEMINFO();
+			info.cbSize = MENUITEMINFO.sizeof;
+			info.fMask = OS.MIIM_STRING;
+			info.dwTypeData = pszText;
+			info.cch = cch;
+			OS.GetMenuItemInfo(menu.handle, 0, true, info);
+			char[] buffer = new char[info.cch];
+			OS.MoveMemory(buffer, pszText, info.cch * 2);
+			return new String(buffer);
+		} finally {
+			OS.HeapFree(hHeap, 0, pszText);
+		}
 	}
 
 	/**

@@ -375,6 +375,15 @@ Menu findMenu (long hMenu) {
 	return null;
 }
 
+void updateMenuThemeColors() {
+	if (menus == null) return;
+	for (Menu menu : menus) {
+		if (menu != null && !menu.isDisposed()) {
+			menu.updateThemeColors();
+		}
+	}
+}
+
 void fixDecorations (Decorations newDecorations, Control control, Menu [] menus) {
 	if (this == newDecorations) return;
 	if (control == savedFocus) savedFocus = null;
