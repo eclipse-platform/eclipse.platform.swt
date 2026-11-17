@@ -84,6 +84,13 @@ public abstract class Control extends Widget implements Drawable {
 	Accessible accessible;
 	Control labelRelation;
 	String cssBackground, cssForeground = " ";
+	/**
+	 * GTK4 only: background color set on a CANVAS control, which SWT draws itself
+	 * (see Composite#snapshotBackground) instead of loading it as CSS.
+	 */
+	GdkRGBA canvasBackground;
+	/** GTK4 only: a redraw tick callback is queued, see #queueDrawAfterSnapshot. */
+	boolean redrawTickPending;
 	boolean drawRegion;
 	/**
 	 * Cache the NO_BACKGROUND flag as it gets removed automatically in
@@ -3047,6 +3054,9 @@ GdkRGBA getContextBackgroundGdkRGBA () {
 	if ((state & BACKGROUND) == 0) {
 		return defaultBackground();
 	}
+	if (canvasBackground != null) {
+		return copyGdkRGBA(canvasBackground);
+	}
 	if (provider != 0) {
 		return display.gtk_css_parse_background (display.gtk_css_provider_to_string(provider), null);
 	} else {
@@ -5353,8 +5363,46 @@ void setBackgroundGdkRGBA (long handle, GdkRGBA rgba) {
 		rgba.alpha = alpha / (float)255;
 	}
 
+	if (GTK.GTK4 && (state & CANVAS) != 0) {
+		/*
+		 * SWT draws the background of a CANVAS control as a color node. Loading
+		 * CSS instead would replace the GTK style of the control and its
+		 * descendants, which crashes GTK when it happens while GTK draws them,
+		 * e.g. from a Paint listener (GTK keeps an unreferenced style across the
+		 * snapshot of a widget).
+		 */
+		canvasBackground = (state & BACKGROUND) != 0 && rgba != null ? copyGdkRGBA(rgba) : null;
+		if (display.snapshotDepth > 0) {
+			queueDrawAfterSnapshot();
+		} else {
+			GTK.gtk_widget_queue_draw(handle);
+		}
+		return;
+	}
 	long context = GTK.gtk_widget_get_style_context(handle);
 	setBackgroundGdkRGBA(context, handle, rgba);
+}
+
+/**
+ * GTK4 only: queues a redraw of the control and of the children that inherit
+ * its background while GTK draws them. GTK ignores a queue_draw of a widget it
+ * is drawing and clears the widget's redraw flag afterwards, so let the frame
+ * clock queue it at the start of the next frame. The redraw of the handle also
+ * covers its ancestors, e.g. the fixedHandle.
+ */
+void queueDrawAfterSnapshot() {
+	if (redrawTickPending) return;
+	redrawTickPending = true;
+	GTK4.gtk_widget_add_tick_callback(handle, display.redrawTickProc, 0, 0);
+}
+
+static GdkRGBA copyGdkRGBA(GdkRGBA rgba) {
+	GdkRGBA copy = new GdkRGBA();
+	copy.red = rgba.red;
+	copy.green = rgba.green;
+	copy.blue = rgba.blue;
+	copy.alpha = rgba.alpha;
+	return copy;
 }
 /**
  * Sets the receiver's background image to the image specified

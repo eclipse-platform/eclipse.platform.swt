@@ -2921,6 +2921,18 @@ JNIEXPORT void JNICALL GTK4_NATIVE(gtk_1widget_1add_1controller)
 }
 #endif
 
+#ifndef NO_gtk_1widget_1add_1tick_1callback
+JNIEXPORT jint JNICALL GTK4_NATIVE(gtk_1widget_1add_1tick_1callback)
+	(JNIEnv *env, jclass that, jlong arg0, jlong arg1, jlong arg2, jlong arg3)
+{
+	jint rc = 0;
+	GTK4_NATIVE_ENTER(env, that, gtk_1widget_1add_1tick_1callback_FUNC);
+	rc = (jint)gtk_widget_add_tick_callback((GtkWidget *)arg0, (GtkTickCallback)arg1, (gpointer)arg2, (GDestroyNotify)arg3);
+	GTK4_NATIVE_EXIT(env, that, gtk_1widget_1add_1tick_1callback_FUNC);
+	return rc;
+}
+#endif
+
 #ifndef NO_gtk_1widget_1class_1add_1binding_1signal
 JNIEXPORT void JNICALL GTK4_NATIVE(gtk_1widget_1class_1add_1binding_1signal)
 	(JNIEnv *env, jclass that, jlong arg0, jint arg1, jint arg2, jbyteArray arg3, jbyteArray arg4, jboolean arg5, jboolean arg6, jboolean arg7)

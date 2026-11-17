@@ -238,6 +238,7 @@ typedef enum {
 	gtk_1widget_1action_1set_1enabled_FUNC,
 	gtk_1widget_1activate_1action_FUNC,
 	gtk_1widget_1add_1controller_FUNC,
+	gtk_1widget_1add_1tick_1callback_FUNC,
 	gtk_1widget_1class_1add_1binding_1signal_FUNC,
 	gtk_1widget_1get_1clipboard_FUNC,
 	gtk_1widget_1get_1first_1child_FUNC,
