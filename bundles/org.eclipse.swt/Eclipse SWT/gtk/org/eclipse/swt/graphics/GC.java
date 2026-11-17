@@ -2097,6 +2097,12 @@ public Rectangle getClipping() {
 		if (damageRgn != 0) {
 			Cairo.cairo_region_intersect (rgn, damageRgn);
 		}
+		if ((currentTransform != null || data.clippingTransform != null) && isUnrotated(currentTransform)
+				&& (clipRgn == 0 || isUnrotated(data.clippingTransform))) {
+			Cairo.cairo_region_get_extents(rgn, rect);
+			Cairo.cairo_region_destroy(rgn);
+			return getUnrotatedClipping(rect);
+		}
 		/* Intersect visible bounds with clipping */
 		if (clipRgn != 0) {
 			/* Convert clipping to device space if needed */
@@ -3033,6 +3039,65 @@ private static int[] transformPoints(double[] transformation, Point[] points) {
 		transformedPoints[(i * 2) + 1] = (int) Math.round(py[0]);
 	}
 	return transformedPoints;
+}
+
+private static boolean isUnrotated(double[] matrix) {
+	return matrix == null || hasNoRotation(matrix);
+}
+
+/** Intersects the visible device bounds with the clipping in the current user space, rounding outwards. */
+private Rectangle getUnrotatedClipping(cairo_rectangle_int_t visible) {
+	double[] inverted = null;
+	if (currentTransform != null) {
+		inverted = currentTransform.clone();
+		// a singular transform draws nothing
+		if (Cairo.cairo_matrix_invert(inverted) != 0) return new Rectangle(0, 0, 0, 0);
+	}
+	double[] box = transformBounds(inverted, visible.x, visible.y, visible.x + visible.width, visible.y + visible.height);
+	double[] result = box;
+	if (data.clipRgn != 0) {
+		result = null;
+		boolean sameSpace = Arrays.equals(data.clippingTransform, currentTransform);
+		int[] nRects = new int[1];
+		long[] rects = new long[1];
+		Region.cairo_region_get_rectangles(data.clipRgn, rects, nRects);
+		cairo_rectangle_int_t clip = new cairo_rectangle_int_t();
+		for (int i = 0; i < nRects[0]; i++) {
+			Cairo.memmove(clip, rects[0] + (i * cairo_rectangle_int_t.sizeof), cairo_rectangle_int_t.sizeof);
+			double[] part = {clip.x, clip.y, clip.x + clip.width, clip.y + clip.height};
+			if (!sameSpace) {
+				// the clipping is stored in the user space that was current when it was set
+				part = transformBounds(data.clippingTransform, part[0], part[1], part[2], part[3]);
+				part = transformBounds(inverted, part[0], part[1], part[2], part[3]);
+			}
+			double left = Math.max(part[0], box[0]), top = Math.max(part[1], box[1]);
+			double right = Math.min(part[2], box[2]), bottom = Math.min(part[3], box[3]);
+			if (left >= right || top >= bottom) continue;
+			if (result == null) {
+				result = new double[] {left, top, right, bottom};
+			} else {
+				result = new double[] {Math.min(result[0], left), Math.min(result[1], top),
+						Math.max(result[2], right), Math.max(result[3], bottom)};
+			}
+		}
+		if (rects[0] != 0) OS.g_free(rects[0]);
+		if (result == null) return new Rectangle(0, 0, 0, 0);
+	}
+	// tolerates floating point noise from the matrix inversion
+	double noise = 1e-6;
+	int left = (int) Math.floor(result[0] + noise), top = (int) Math.floor(result[1] + noise);
+	int right = (int) Math.ceil(result[2] - noise), bottom = (int) Math.ceil(result[3] - noise);
+	return new Rectangle(left, top, right - left, bottom - top);
+}
+
+/** Returns minX, minY, maxX, maxY of a box mapped through a matrix without rotation; null is the identity. */
+private static double[] transformBounds(double[] matrix, double x0, double y0, double x1, double y1) {
+	if (matrix == null) return new double[] {x0, y0, x1, y1};
+	double[] px0 = {x0}, py0 = {y0}, px1 = {x1}, py1 = {y1};
+	Cairo.cairo_matrix_transform_point(matrix, px0, py0);
+	Cairo.cairo_matrix_transform_point(matrix, px1, py1);
+	return new double[] {Math.min(px0[0], px1[0]), Math.min(py0[0], py1[0]),
+			Math.max(px0[0], px1[0]), Math.max(py0[0], py1[0])};
 }
 
 private static boolean hasNoRotation(double[] matrix) {
