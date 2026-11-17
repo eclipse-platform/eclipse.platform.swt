@@ -133,7 +133,13 @@ public class Display extends Device implements Executor {
 	long changeValueProc;
 	long snapshotDrawProc, keyPressReleaseProc, focusProc, windowActiveProc, enterMotionProc, leaveProc,
 		 scrollProc, resizeProc, layoutProc, activateProc, gesturePressReleaseProc, gestureCancelProc, rejectSelectionProc;
-	long menuItemsChangedProc;
+	long menuItemsChangedProc, redrawTickProc;
+	/**
+	 * GTK4 only: nesting depth of {@link #snapshotDrawProc(long, long)}. While it is
+	 * positive GTK is drawing, and a gtk_widget_queue_draw() of a widget being drawn
+	 * is lost (see Control#setBackgroundGdkRGBA(long, GdkRGBA)).
+	 */
+	int snapshotDepth;
 	/** GTK4 only: System.nanoTime() of the last key event, see Menu#syncRowSelection. */
 	long lastKeyEventTime;
 	/**
@@ -154,7 +160,7 @@ public class Display extends Device implements Executor {
 	Callback snapshotDraw, keyPressReleaseCallback, focusCallback, windowActiveCallback, enterMotionCallback, computeSizeCallback,
 			 scrollCallback, leaveCallback, resizeCallback, layoutCallback, activateCallback, gesturePressReleaseCallback,
 			 gestureCancelCallback, rejectSelectionCallback;
-	Callback menuItemsChangedCallback;
+	Callback menuItemsChangedCallback, redrawTickCallback;
 	Callback notifyCallback;
 	EventTable eventTable, filterTable;
 	static String APP_NAME = "SWT"; //$NON-NLS-1$
@@ -1723,6 +1729,15 @@ static long rendererClassInitProc (long g_class, long class_data) {
 
 void snapshotDrawProc(long handle, long snapshot) {
 	Display display = getCurrent ();
+	display.snapshotDepth++;
+	try {
+		snapshotWidget(display, handle, snapshot);
+	} finally {
+		display.snapshotDepth--;
+	}
+}
+
+private static void snapshotWidget(Display display, long handle, long snapshot) {
 	Widget widget = display.getWidget (handle);
 	boolean masked = widget != null && widget.snapshotPushMask(handle, snapshot);
 	// Draw background before children so it appears behind them
@@ -3709,6 +3724,9 @@ void initializeCallbacks () {
 				long.class, int.class, int.class, int.class, long.class}); //$NON-NLS-1$
 		menuItemsChangedProc = menuItemsChangedCallback.getAddress();
 
+		redrawTickCallback = new Callback(this, "redrawTickProc", boolean.class, new Type[] {long.class, long.class, long.class}); //$NON-NLS-1$
+		redrawTickProc = redrawTickCallback.getAddress();
+
 		computeSizeCallback = new Callback(this, "computeSizeProc", void.class, new Type[] {long.class, long.class, long.class}); //$NON-NLS-1$
 		computeSizeProc = computeSizeCallback.getAddress();
 	}
@@ -4776,6 +4794,10 @@ void releaseDisplay () {
 		menuItemsChangedCallback.dispose();
 		menuItemsChangedCallback = null;
 		menuItemsChangedProc = 0;
+
+		redrawTickCallback.dispose();
+		redrawTickCallback = null;
+		redrawTickProc = 0;
 
 		computeSizeCallback.dispose();
 		computeSizeCallback = null;
@@ -6297,6 +6319,19 @@ void activateProc(long action, long parameter, long user_data) {
 void menuItemsChangedProc(long model, int position, int removed, int added, long user_data) {
 	Widget widget = getWidget(user_data);
 	if (widget instanceof Menu menu) menu.modelItemsChanged();
+}
+
+/**
+ * GTK4 only: one-shot tick callback added by Control#queueDrawAfterSnapshot.
+ * GTK runs it at the start of the next frame, before that frame is drawn.
+ */
+boolean redrawTickProc(long handle, long frameClock, long user_data) {
+	GTK.gtk_widget_queue_draw(handle);
+	if (getWidget(handle) instanceof Control control) {
+		control.redrawTickPending = false;
+		control.redrawChildren();
+	}
+	return false; // G_SOURCE_REMOVE
 }
 
 void resizeProc(long handle, int width, int height) {

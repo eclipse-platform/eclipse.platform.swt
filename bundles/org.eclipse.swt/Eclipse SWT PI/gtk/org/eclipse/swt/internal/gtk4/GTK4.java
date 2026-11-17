@@ -752,6 +752,13 @@ public class GTK4 {
 	 */
 	public static final native void gtk_widget_snapshot_child(long widget, long child, long snapshot);
 	/**
+	 * @param widget cast=(GtkWidget *)
+	 * @param callback cast=(GtkTickCallback)
+	 * @param user_data cast=(gpointer)
+	 * @param notify cast=(GDestroyNotify)
+	 */
+	public static final native int gtk_widget_add_tick_callback(long widget, long callback, long user_data, long notify);
+	/**
 	 * @param src_widget cast=(GtkWidget *)
 	 * @param dest_widget cast=(GtkWidget *)
 	 * @param dest_x cast=(double *)

@@ -3201,13 +3201,6 @@ boolean snapshotPushMask (long handle, long snapshot) {
 	if (rects [0] != 0) OS.g_free (rects [0]);
 	/* Ends the mask, the content up to the next pop is drawn through it */
 	GTK4.gtk_snapshot_pop (snapshot);
-	/* Paint the background of setBackground() dropped by shapedProvider */
-	if ((state & BACKGROUND) != 0) {
-		GtkAllocation allocation = new GtkAllocation ();
-		GTK.gtk_widget_get_allocation (handle, allocation);
-		Graphene.graphene_rect_init (rect, 0, 0, allocation.width, allocation.height);
-		GTK4.gtk_snapshot_append_color (snapshot, getBackgroundGdkRGBA (), rect);
-	}
 	Graphene.graphene_rect_free (rect);
 	return true;
 }

@@ -543,16 +543,19 @@ void snapshotBackground (long handle, long snapshot) {
 	 *
 	 * SWTFixed widget has no CSS background rule, thus append a color node
 	 * for a background color, or obtain a Cairo context from the snapshot
-	 * and delegate to drawBackground() for a background image.
-	 *
-	 * Skip when an explicit background color has been set (state & BACKGROUND):
-	 * GTK4 renders the CSS provider background automatically before calling
-	 * the snapshot vfunc.
+	 * and delegate to drawBackground() for a background image. An explicit
+	 * background color of a CANVAS control is drawn here too, it is not
+	 * loaded as CSS (see Control#setBackgroundGdkRGBA). It is drawn once, on
+	 * the handle, and not at all when it is fully transparent.
 	 */
 	Control control = findBackgroundControl ();
-	boolean draw = control != null && control.backgroundImage != null;
-	if (!draw && (state & CANVAS) != 0) {
-		draw = (state & BACKGROUND) == 0;
+	boolean draw;
+	if (control != null && control.backgroundImage != null) {
+		draw = true;
+	} else if ((state & BACKGROUND) != 0) {
+		draw = (state & CANVAS) != 0 && handle == this.handle && backgroundAlpha > 0;
+	} else {
+		draw = (state & CANVAS) != 0;
 	}
 	if (!draw) return;
 
@@ -575,6 +578,10 @@ void snapshotBackground (long handle, long snapshot) {
 			GTK4.gtk_snapshot_append_color(snapshot, control.getBackgroundGdkRGBA(), rect);
 		}
 	} else {
+		// Transparent pixels of the image show the explicit color, as with CSS
+		if (control.canvasBackground != null && handle == this.handle) {
+			GTK4.gtk_snapshot_append_color(snapshot, control.canvasBackground, rect);
+		}
 		long cairo = GTK4.gtk_snapshot_append_cairo(snapshot, rect);
 		if (cairo != 0) {
 			drawBackground(control, 0, cairo, 0, 0, width, height);
