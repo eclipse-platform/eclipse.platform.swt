@@ -507,6 +507,29 @@ public class CTabFolderRenderer {
 		drawBackground(gc, shape, x, y, width, height, defaultBackground, image, colors, percents, vertical);
 	}
 
+	private void fillShape(GC gc, int[] shape, Color color) {
+		Region clipping = new Region();
+		gc.getClipping(clipping);
+		Region region = new Region();
+		region.add(shape);
+		region.intersect(clipping);
+		gc.setClipping(region);
+		gc.setBackground(color);
+		gc.fillRectangle(region.getBounds());
+		gc.setClipping(clipping);
+		clipping.dispose();
+		region.dispose();
+	}
+
+	private void fillInsideBorder(GC gc, Rectangle rect, Color color) {
+		if (parent.borderVisible) {
+			Point size = parent.getSize();
+			rect.intersect(new Rectangle(1, 1, size.x - 2, size.y - 2));
+		}
+		gc.setBackground(color);
+		gc.fillRectangle(rect);
+	}
+
 	void drawBackground(GC gc, int[] shape, int x, int y, int width, int height, Color defaultBackground, Image image, Color[] colors, int[] percents, boolean vertical) {
 		Region clipping = null, region = null;
 		if (shape != null) {
@@ -641,8 +664,12 @@ public class CTabFolderRenderer {
 									   x2-highlight_margin,y2-highlight_margin, x2-highlight_margin,y1,
 									   x2,y1, x2,y2, x1,y2};
 				}
-				// If horizontal gradient, show gradient across the whole area
-				if (selectedIndex != -1 && parent.selectionGradientColors != null && parent.selectionGradientColors.length > 1 && !parent.selectionGradientVertical) {
+				Color itemSelectionBackground = selectedIndex != -1 ? parent.items[selectedIndex].selectionBackground : null;
+				if (itemSelectionBackground != null) {
+					gc.setBackground(itemSelectionBackground);
+					gc.fillPolygon(shape);
+				} else if (selectedIndex != -1 && parent.selectionGradientColors != null && parent.selectionGradientColors.length > 1 && !parent.selectionGradientVertical) {
+					// If horizontal gradient, show gradient across the whole area
 					drawBackground(gc, shape, true);
 				} else if (selectedIndex == -1 && parent.gradientColors != null && parent.gradientColors.length > 1 && !parent.gradientVertical) {
 					drawBackground(gc, shape, false);
@@ -696,6 +723,10 @@ public class CTabFolderRenderer {
 	}
 
 	void drawClose(GC gc, Rectangle closeRect, int closeImageState, boolean showDirtyIndicator, boolean selected) {
+		drawClose(gc, closeRect, closeImageState, showDirtyIndicator, selected, null);
+	}
+
+	void drawClose(GC gc, Rectangle closeRect, int closeImageState, boolean showDirtyIndicator, boolean selected, Color itemBackground) {
 		if (closeRect.width == 0 || closeRect.height == 0) return;
 
 		// When dirty and not hovered/pressed, draw bullet instead of X
@@ -728,8 +759,13 @@ public class CTabFolderRenderer {
 				break;
 			}
 			case SWT.BACKGROUND: {
-				int[] shape = new int[] {x,y, x+10,y, x+10,y+10, x,y+10};
-				drawBackground(gc, shape, false);
+				if (itemBackground != null) {
+					gc.setBackground(itemBackground);
+					gc.fillRectangle(x, y, 10, 10);
+				} else {
+					int[] shape = new int[] {x,y, x+10,y, x+10,y+10, x,y+10};
+					drawBackground(gc, shape, false);
+				}
 				break;
 			}
 		}
@@ -988,7 +1024,10 @@ public class CTabFolderRenderer {
 			int ww = size.x - borderLeft - borderRight;
 			int hh = highlight_header - 1;
 			int[] shape = new int[] {xx,yy, xx+ww,yy, xx+ww,yy+hh, xx,yy+hh};
-			if (parent.selectionGradientColors != null && !parent.selectionGradientVertical) {
+			if (item.selectionBackground != null) {
+				gc.setBackground(item.selectionBackground);
+				gc.fillRectangle(xx, yy, ww, hh);
+			} else if (parent.selectionGradientColors != null && !parent.selectionGradientVertical) {
 				drawBackground(gc, shape, parent.shouldHighlight());
 			} else {
 				gc.setBackground(parent.shouldHighlight() ? parent.selectionBackground : parent.getBackground());
@@ -997,6 +1036,9 @@ public class CTabFolderRenderer {
 
 			if (parent.single) {
 				if (!item.showing) return;
+				if (item.selectionBackground != null) {
+					fillInsideBorder(gc, new Rectangle(x, y, rightEdge - x, height), item.selectionBackground);
+				}
 			} else {
 				// if selected tab scrolled out of view or partially out of view
 				// just draw bottom line
@@ -1057,7 +1099,9 @@ public class CTabFolderRenderer {
 
 				if (tabInPaint) {
 					// fill in tab background
-					if (parent.selectionGradientColors != null && !parent.selectionGradientVertical) {
+					if (item.selectionBackground != null) {
+						fillShape(gc, shape, item.selectionBackground);
+					} else if (parent.selectionGradientColors != null && !parent.selectionGradientVertical) {
 						drawBackground(gc, shape, true);
 					} else {
 						Color defaultBackground = parent.shouldHighlight() ? parent.selectionBackground : parent.getBackground();
@@ -1164,7 +1208,7 @@ public class CTabFolderRenderer {
 				}
 			}
 			if (shouldAllocateCloseRect(item)) {
-				drawClose(gc, item.closeRect, item.closeImageState, shouldDrawDirtyIndicator(item), true);
+				drawClose(gc, item.closeRect, item.closeImageState, shouldDrawDirtyIndicator(item), true, item.selectionBackground);
 			}
 		}
 	}
@@ -1288,6 +1332,9 @@ public class CTabFolderRenderer {
 		if (!clipping.intersects(bounds)) return;
 
 		if ((state & SWT.BACKGROUND) != 0) {
+			if (item.background != null) {
+				fillInsideBorder(gc, new Rectangle(x, y, width, height), item.background);
+			}
 			if (index > 0 && index < parent.selectedIndex)
 				drawLeftUnselectedBorder(gc, bounds, state);
 			// If it is the last one then draw a line
@@ -1339,7 +1386,7 @@ public class CTabFolderRenderer {
 			}
 			// draw close or dirty indicator
 			if (shouldAllocateCloseRect(item)) {
-				drawClose(gc, item.closeRect, item.closeImageState, shouldDrawDirtyIndicator(item), false);
+				drawClose(gc, item.closeRect, item.closeImageState, shouldDrawDirtyIndicator(item), false, item.background);
 			}
 		}
 	}
