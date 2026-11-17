@@ -26,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -915,6 +916,107 @@ public void test_setClippingLorg_eclipse_swt_graphics_Rectangle() {
 		() -> assertEquals(5, rect.y),
 		() -> assertEquals(10,rect.width),
 		() -> assertEquals(20,rect.height));
+}
+
+@Test
+public void test_getClipping_withTransform() {
+	Transform transform = new Transform(display);
+	try {
+		transform.translate(-300, -300);
+		gc.setTransform(transform);
+		Rectangle withoutClipping = gc.getClipping();
+
+		gc.setClipping(300, 300, 40, 40);
+		Rectangle translateThenClip = gc.getClipping();
+
+		gc.setTransform(null);
+		gc.setClipping(10, 10, 40, 40);
+		gc.setTransform(transform);
+		Rectangle clipThenTranslate = gc.getClipping();
+
+		assertAll(
+			() -> assertEquals(new Rectangle(300, 300, IMAGE_SIZE, IMAGE_SIZE), withoutClipping, "translate without clipping"),
+			() -> assertEquals(new Rectangle(300, 300, 40, 40), translateThenClip, "translate then clip"),
+			() -> assertEquals(new Rectangle(310, 310, 40, 40), clipThenTranslate, "clip then translate"));
+	} finally {
+		transform.dispose();
+	}
+}
+
+@Test
+public void test_getClipping_withScale() {
+	Transform transform = new Transform(display, 2, 0, 0, 2, 0, 0);
+	try {
+		gc.setTransform(transform);
+		assertEquals(new Rectangle(0, 0, IMAGE_SIZE / 2, IMAGE_SIZE / 2), gc.getClipping());
+	} finally {
+		transform.dispose();
+	}
+}
+
+private static void assumeGtk() {
+	assumeTrue(SwtTestUtil.isGTK, "cocoa and win32 compute the visible bounds under a transform differently");
+}
+
+@Test
+public void test_getClipping_withFractionalTranslationRoundsOutwards() {
+	assumeGtk();
+	setTransform(gc, 1, 0, 0, 1, 0.75f, 0.75f);
+	// The device area maps to -0.75..199.25 in user space
+	assertEquals(new Rectangle(-1, -1, IMAGE_SIZE + 1, IMAGE_SIZE + 1), gc.getClipping());
+}
+
+private static void setTransform(GC target, float m11, float m12, float m21, float m22, float dx, float dy) {
+	Transform transform = new Transform(target.getDevice(), m11, m12, m21, m22, dx, dy);
+	target.setTransform(transform);
+	transform.dispose();
+}
+
+@Test
+public void test_getClipping_roundTripUnderScale() {
+	assumeGtk();
+	setTransform(gc, 0.5f, 0, 0, 0.5f, 0, 0);
+	gc.setClipping(10, 10, 5, 5);
+	assertEquals(new Rectangle(10, 10, 5, 5), gc.getClipping());
+}
+
+@Test
+public void test_getClipping_afterTransformChange() {
+	assumeGtk();
+	setTransform(gc, 1, 0, 0, 1, 10, 10);
+	gc.setClipping(0, 0, 20, 20);
+	setTransform(gc, 1, 0, 0, 1, -5, -5);
+	Rectangle otherTransform = gc.getClipping();
+	gc.setTransform(null);
+	Rectangle noTransform = gc.getClipping();
+	assertAll(
+		() -> assertEquals(new Rectangle(15, 15, 20, 20), otherTransform, "clipping set under another transform"),
+		() -> assertEquals(new Rectangle(10, 10, 20, 20), noTransform, "clipping set under a transform that was removed"));
+}
+
+@Test
+public void test_getClipping_withMirroredRegion() {
+	assumeGtk();
+	setTransform(gc, -1, 0, 0, 1, IMAGE_SIZE, 0);
+	Region region = new Region(display);
+	try {
+		region.add(10, 10, 10, 10);
+		region.add(50, 30, 10, 10);
+		// maps outside the image
+		region.add(-100, 10, 10, 10);
+		gc.setClipping(region);
+	} finally {
+		region.dispose();
+	}
+	assertEquals(new Rectangle(10, 10, 50, 30), gc.getClipping());
+}
+
+@Test
+public void test_getClipping_withSingularTransform() {
+	assumeGtk();
+	setTransform(gc, 0, 0, 0, 1, 0, 0);
+	Rectangle clipping = gc.getClipping();
+	assertTrue(clipping.isEmpty(), "singular transform " + clipping);
 }
 
 @Test
