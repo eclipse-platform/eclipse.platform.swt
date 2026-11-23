@@ -512,6 +512,7 @@ public class OS extends C {
 	public static final byte[] gicon = ascii("gicon");
 	public static final byte[] surface = ascii("surface");
 	public static final byte[] text = ascii("text");
+	public static final byte[] transient_for = ascii("transient-for");
 	public static final byte[] xalign = ascii("xalign");
 	public static final byte[] ypad = ascii("ypad");
 	public static final byte[] margin_bottom = ascii("margin-bottom");

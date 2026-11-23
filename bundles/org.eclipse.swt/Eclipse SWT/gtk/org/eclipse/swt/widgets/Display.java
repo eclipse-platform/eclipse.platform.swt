@@ -4292,6 +4292,20 @@ long mouseHoverProc (long handle) {
 	return widget.hoverProc (handle);
 }
 
+/** Returns whether a GtkWindow is an SWT shell or a native dialog, such as a MessageBox, transient for one. */
+boolean isOwnedBySwt(long gtkWindow) {
+	if (gtkWindow == 0) return false;
+	// Reads the qdata directly, since getWidget's cache is not safe off the UI thread
+	if (OS.g_object_get_qdata(gtkWindow, SWT_OBJECT_INDEX) != 0) return true;
+	if (!GTK.GTK_IS_WINDOW(gtkWindow)) return false;
+	long [] parent = new long [1];
+	OS.g_object_get(gtkWindow, OS.transient_for, parent, 0);
+	if (parent [0] == 0) return false;
+	boolean owned = OS.g_object_get_qdata(parent [0], SWT_OBJECT_INDEX) != 0;
+	OS.g_object_unref(parent [0]);
+	return owned;
+}
+
 long findFocusedWindow() {
 	long gdkWindow = 0;
 	long window_list = GDK.gdk_window_get_children(GDK.gdk_get_default_root_window());
@@ -4300,7 +4314,10 @@ long findFocusedWindow() {
 		while (windows != 0) {
 			long curr_window = OS.g_list_data(windows);
 			int state = GDK.gdk_window_get_state(curr_window);
-			if ((state & GDK.GDK_WINDOW_STATE_FOCUSED) != 0 && (state & GDK.GDK_WINDOW_STATE_WITHDRAWN) == 0) {
+			long [] userData = new long [1];
+			GDK.gdk_window_get_user_data(curr_window, userData);
+			// GTK's own windows, such as the drag and drop IPC window, can keep a stale focused state
+			if (isOwnedBySwt(userData [0]) && (state & GDK.GDK_WINDOW_STATE_FOCUSED) != 0 && (state & GDK.GDK_WINDOW_STATE_WITHDRAWN) == 0) {
 				gdkWindow = curr_window;
 				OS.g_object_ref(gdkWindow);
 				break;
@@ -4410,7 +4427,8 @@ public boolean post (Event event) {
 				 * 2) event.stateMask -> GdkModifierType(state)
 				 * 3) event.keyCode -> hardware_keycode, GdkModifierType(state) (i.e. SWT.SHIFT)
 				 */
-				int state = type == SWT.KeyDown ? GDK.GDK_KEY_PRESS_MASK : GDK.GDK_KEY_RELEASE_MASK;
+				// GDK_KEY_PRESS_MASK is an event mask with the bit of GDK_BUTTON3_MASK, not a modifier state
+				int state = 0;
 				if (cachedModifierState != 0) {
 					state |= cachedModifierState;
 				}
@@ -4427,7 +4445,7 @@ public boolean post (Event event) {
 
 				// Save the modifier state pressed until it is released
 				if (is_modifier == 1 && type == SWT.KeyDown) {
-					cachedModifierState = state & (~GDK.GDK_KEY_PRESS_MASK | ~GDK.GDK_KEY_RELEASE_MASK);
+					cachedModifierState = state;
 				} else {
 					cachedModifierState = 0;
 				}

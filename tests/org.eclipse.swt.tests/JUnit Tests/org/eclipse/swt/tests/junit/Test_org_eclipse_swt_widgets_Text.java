@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.swt.SWT;
@@ -1691,6 +1693,26 @@ public void test_postedKeyBurstAfterArrowKey() throws InterruptedException {
 	}
 	SwtTestUtil.processEvents(10000, () -> expected.equals(text.getText()));
 	assertEquals(expected, text.getText());
+}
+
+/** A posted key reports no mouse button as pressed. */
+@Test
+@Tag("gtk4-todo")
+@DisabledIfEnvironmentVariable(named = JENKINS_DETECT_ENV_VAR, matches = JENKINS_DETECT_REGEX, disabledReason = "Display.post tests don't run reliably on Jenkins - see https://github.com/eclipse-platform/eclipse.platform.swt/issues/2571")
+public void test_postedKeyHasNoButtonState() throws InterruptedException {
+	shell.open();
+	text.setSize(100, 50);
+	SwtTestUtil.processEvents();
+	shell.forceActive();
+	SwtTestUtil.processEvents(3000, () -> shell.getDisplay().getActiveShell() == shell);
+	Display display = Display.getDefault();
+	List<Integer> stateMasks = new ArrayList<>();
+	text.addListener(SWT.KeyDown, e -> stateMasks.add(e.stateMask));
+	assertTrue(display.post(keyEvent('a', SWT.KeyDown, text)));
+	assertTrue(display.post(keyEvent('a', SWT.KeyUp, text)));
+	SwtTestUtil.processEvents(3000, () -> !stateMasks.isEmpty());
+	assertFalse(stateMasks.isEmpty(), "the posted key did not arrive");
+	assertEquals(0, stateMasks.get(0) & SWT.BUTTON_MASK);
 }
 
 private Event keyEvent(int key, int type, Widget w) {
