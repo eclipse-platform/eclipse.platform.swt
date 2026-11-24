@@ -392,7 +392,12 @@ void init(int style) {
 private void onZoomChange(Event event) {
 	// A zoom change listener of a child may have disposed this folder while it was adapted
 	if (isDisposed()) return;
-	update();
+	// Adapt to the font of the new zoom now, as the layout concluding the zoom change
+	// must not depend on a paint having happened before
+	oldFont = getFont();
+	updateTabHeight(false);
+	updateItems();
+	redraw();
 }
 
 void onDeactivate(Event event) {
