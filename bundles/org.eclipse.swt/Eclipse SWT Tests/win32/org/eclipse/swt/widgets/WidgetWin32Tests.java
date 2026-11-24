@@ -561,6 +561,52 @@ class WidgetWin32Tests {
 		}
 	}
 
+	@Test
+	public void testCTabFolderAdaptsToZoomChangeWithoutPaint() {
+		Display display = Display.getDefault();
+		// The shells stay invisible, so the zoom change does not paint the folders
+		CTabFolder folder = createCTabFolderAndChangeZoom(display, 150);
+		int tabHeight = folder.getTabHeight();
+		Rectangle controlBounds = folder.getSelection().getControl().getBoundsInPixels();
+
+		CTabFolder paintedFolder = createCTabFolderAndChangeZoom(display, 150);
+		paint(paintedFolder);
+		paintedFolder.getShell().layout(true, true);
+
+		assertEquals(paintedFolder.getTabHeight(), tabHeight, "tab height");
+		assertEquals(paintedFolder.getSelection().getControl().getBoundsInPixels(), controlBounds,
+				"bounds of the selected control");
+	}
+
+	private static CTabFolder createCTabFolderAndChangeZoom(Display display, int zoom) {
+		Shell shell = new Shell(display);
+		DPITestUtil.changeDPIZoom(shell, 100);
+		shell.setLayout(new FillLayout());
+		CTabFolder folder = new CTabFolder(shell, SWT.BORDER);
+		CTabItem item = new CTabItem(folder, SWT.NONE);
+		item.setText("Tab");
+		item.setControl(new Composite(folder, SWT.NONE));
+		folder.setSelection(item);
+		shell.setSize(400, 300);
+		shell.layout(true, true);
+		// Pending updates of the folder must not adapt it to the new zoom by chance
+		while (display.readAndDispatch()) {
+		}
+		DPITestUtil.changeDPIZoom(shell, zoom);
+		return folder;
+	}
+
+	private static void paint(Control control) {
+		GC gc = new GC(control);
+		try {
+			Event event = new Event();
+			event.gc = gc;
+			control.notifyListeners(SWT.Paint, event);
+		} finally {
+			gc.dispose();
+		}
+	}
+
 	private static final class CountingLayout extends Layout {
 		int layoutCount;
 
