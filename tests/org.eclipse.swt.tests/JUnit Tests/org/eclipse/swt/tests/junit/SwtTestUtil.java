@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2020 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -718,6 +718,30 @@ public static boolean hasPixel(Control control, Color expectedColor, Rectangle r
 	boolean result = hasPixel(image, expectedColor, rect);
 	image.dispose();
 	return result;
+}
+
+/**
+ * Check if widget draws the given color, by printing it to an image. Unlike
+ * {@link #hasPixel(Control, Color)}, this does not copy from the screen, which
+ * is not possible on every platform, e.g. on Wayland.
+ *
+ * @param control       widget to check
+ * @param expectedColor color to find
+ * @return <code>true</code> if the given color was found in the printed widget
+ */
+public static boolean hasPrintedPixel(Control control, Color expectedColor) {
+	Image image = new Image(control.getDisplay(), control.getSize().x, control.getSize().y);
+	try {
+		GC gc = new GC(image);
+		try {
+			control.print(gc);
+		} finally {
+			gc.dispose();
+		}
+		return hasPixel(image, expectedColor, null);
+	} finally {
+		image.dispose();
+	}
 }
 
 /**
