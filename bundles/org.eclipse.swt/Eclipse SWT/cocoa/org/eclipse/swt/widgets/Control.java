@@ -1033,6 +1033,11 @@ void doCommandBySelector (long id, long sel, long selector) {
 	if (hasKeyboardFocus(id)) {
 		if (imeInComposition ()) return;
 		Shell s = this.getShell();
+		// Return only committed text, so a single-line field must not end editing and press the default button
+		if (s.returnCommittedText && selector == OS.sel_registerName ("insertNewline:") && !view.isKindOfClass (OS.class_NSTextView)) {
+			s.returnCommittedText = false;
+			return;
+		}
 		NSEvent nsEvent = NSApplication.sharedApplication ().currentEvent ();
 		if (nsEvent != null && nsEvent.type () == OS.NSKeyDown) {
 			/*
@@ -2093,6 +2098,7 @@ boolean insertText (long id, long sel, long string) {
 						Event event = new Event ();
 						if (i == 0 && type == OS.NSKeyDown) {
 							setKeyState (event, SWT.KeyDown, nsEvent);
+							s.returnCommittedText = (event.keyCode == SWT.CR || event.keyCode == SWT.KEYPAD_CR) && buffer [i] != SWT.CR;
 							// send the key on its own, a KeyDown with both the key and the committed text runs the key action and drops the text
 							if ((event.keyCode & SWT.KEYCODE_BIT) != 0 && event.character == 0) {
 								event = new Event ();
@@ -2425,6 +2431,18 @@ public boolean isVisible () {
 
 @Override
 void keyDown (long id, long sel, long theEvent) {
+	Shell s = getShell ();
+	// a nested keystroke from an event loop in a listener must not clear the flag of the key that is still running
+	boolean outerReturnCommittedText = s.returnCommittedText;
+	s.returnCommittedText = false;
+	try {
+		dispatchKeyDown (id, sel, theEvent);
+	} finally {
+		s.returnCommittedText = outerReturnCommittedText;
+	}
+}
+
+void dispatchKeyDown (long id, long sel, long theEvent) {
 	if (hasKeyboardFocus(id)) {
 		Shell s = this.getShell();
 		s.keyInputHappened = false;
@@ -2439,12 +2457,19 @@ void keyDown (long id, long sel, long theEvent) {
 			if (consume [0]) return;
 		} else {
 			// Control is some kind of text field, so the key event will be sent from insertText: or doCommandBySelector:
+			boolean composing = OS.objc_msgSend_bool (id, OS.sel_hasMarkedText);
 			super.keyDown (id, sel, theEvent);
 
 			if (imeInComposition ()) return;
 			// If none of those methods triggered a key event send one now.
 			if (!s.keyInputHappened) {
 				NSEvent nsEvent = new NSEvent (theEvent);
+				if (composing) {
+					// a key the input method took only reports its KeyDown, it must not traverse or select like Return
+					Event event = new Event ();
+					if (!isDisposed () && setKeyState (event, SWT.KeyDown, nsEvent)) sendKeyEvent (SWT.KeyDown, event);
+					return;
+				}
 				boolean [] consume = new boolean [1];
 				if (translateTraversal (nsEvent.keyCode (), nsEvent, consume)) return;
 				if (isDisposed ()) return;
