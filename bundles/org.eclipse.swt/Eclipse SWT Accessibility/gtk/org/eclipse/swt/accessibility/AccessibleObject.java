@@ -2199,7 +2199,7 @@ class AccessibleObject {
 				AccessibleTableEvent event = new AccessibleTableEvent(accessible);
 				for (int i = 0; i < length; i++) {
 					AccessibleTableListener listener = listeners.get(i);
-					listener.getRowHeaderCells(event);
+					listener.getColumnHeaderCells(event);
 				}
 				Accessible[] accessibles = event.accessibles;
 				if (accessibles != null) {
@@ -2259,7 +2259,7 @@ class AccessibleObject {
 	}
 
 	/**
-	 * Gets the column header of a specified row.
+	 * Gets the row header of a specified row.
 	 *
 	 * This is the implementation of an ATK function which
 	 * queries the Accessible listeners at the Java level. On GTK3 the ATK
