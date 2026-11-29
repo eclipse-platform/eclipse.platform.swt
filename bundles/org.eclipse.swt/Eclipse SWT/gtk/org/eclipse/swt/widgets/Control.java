@@ -69,6 +69,8 @@ public abstract class Control extends Widget implements Drawable {
 	Image backgroundImage;
 	Color backgroundColor;
 	int backgroundColorGeneration;
+	/* Time of the last key event the input method of a text control filtered, GTK4 only */
+	int imFilterTime;
 	Font font;
 	Region region;
 	long eventRegion;
@@ -2836,6 +2838,20 @@ boolean dragDetect (int x, int y, boolean filter, boolean dragOnTimeout, boolean
 		}
 		return dragging;
 	}
+}
+
+/**
+ * Returns whether the input method of a text control should filter the key
+ * event. It must filter each event once: see Display.imShouldFilterKey.
+ * On GTK4 the time stamp check is kept, as key events there do not go through
+ * Display.eventProc, which ends the dispatch of a GTK3 event.
+ */
+boolean imShouldFilter (long event) {
+	if (!GTK.GTK4) return display.imShouldFilterKey (event);
+	int time = GDK.gdk_event_get_time (event);
+	if (time == imFilterTime) return false;
+	imFilterTime = time;
+	return true;
 }
 
 boolean filterKey (long event) {
