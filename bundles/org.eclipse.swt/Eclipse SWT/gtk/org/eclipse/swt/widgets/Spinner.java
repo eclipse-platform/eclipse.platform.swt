@@ -49,7 +49,6 @@ import org.eclipse.swt.internal.gtk4.*;
  */
 public class Spinner extends Composite {
 	static final int MIN_ARROW_WIDTH = 6;
-	int lastEventTime = 0;
 	long imContext;
 	long gdkEventKey = 0;
 	long entryHandle;
@@ -390,9 +389,7 @@ long enterExitHandle () {
 
 @Override
 boolean filterKey (long event) {
-	int time = GDK.gdk_event_get_time (event);
-	if (time != lastEventTime) {
-		lastEventTime = time;
+	if (imShouldFilter (event)) {
 		long imContext = imContext ();
 		if (imContext != 0) {
 			if (GTK.GTK4)

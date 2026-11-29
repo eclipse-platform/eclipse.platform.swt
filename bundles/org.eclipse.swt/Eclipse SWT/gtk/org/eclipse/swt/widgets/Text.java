@@ -67,7 +67,7 @@ import org.eclipse.swt.internal.gtk4.*;
 public class Text extends Scrollable {
 	long bufferHandle;
 	long imContext;
-	int tabs = 8, lastEventTime = 0;
+	int tabs = 8;
 	long gdkEventKey = 0;
 	int fixStart = -1, fixEnd = -1;
 	boolean doubleClick;
@@ -881,9 +881,7 @@ long eventWindow () {
 
 @Override
 boolean filterKey (long event) {
-	int time = GDK.gdk_event_get_time (event);
-	if (time != lastEventTime) {
-		lastEventTime = time;
+	if (imShouldFilter (event)) {
 		if (imContext != 0) {
 			if (GTK.GTK4)
 				return GTK4.gtk_im_context_filter_keypress (imContext, event);

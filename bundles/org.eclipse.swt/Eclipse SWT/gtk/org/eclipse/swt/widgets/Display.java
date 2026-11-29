@@ -369,6 +369,8 @@ public class Display extends Device implements Executor {
 
 	/* Timestamp of the Last Received Events */
 	int lastEventTime, lastUserEventTime;
+	/* The key event that the input method of a text control filtered during the current dispatch, GTK3 only */
+	long imFilteredKeyEvent;
 
 	/* Pango layout constructor */
 	long pangoLayoutNewProc;
@@ -1579,6 +1581,24 @@ void error (int code) {
 	SWT.error (code);
 }
 
+/**
+ * Returns whether the input method of a Text, Combo or Spinner should filter
+ * the key event, which it must do exactly once per event.
+ * <p>
+ * On GTK3 an event can reach <code>filterKey</code> twice in one dispatch, for
+ * example when the Shell forwards the menu bar accelerator to the focus control.
+ * A time stamp cannot tell such a second delivery from a new event: the key
+ * repeats that GDK generates on Wayland keep the time of the first press, and
+ * the keys sent by <code>post</code> all carry GDK_CURRENT_TIME. Skipping the
+ * input method for those made GTK commit them, so KeyDown was sent twice.
+ * </p>
+ */
+boolean imShouldFilterKey (long event) {
+	if (event == imFilteredKeyEvent) return false;
+	imFilteredKeyEvent = event;
+	return true;
+}
+
 // Used on GTK 3 only
 long eventProc (long event, long data) {
 	/*
@@ -1618,7 +1638,10 @@ long eventProc (long event, long data) {
 	if (tracker != null) {
 		dispatch = tracker.processEvent (event);
 	}
+	long outerIMFilteredKeyEvent = imFilteredKeyEvent;
+	imFilteredKeyEvent = 0;
 	if (dispatch) GTK3.gtk_main_do_event (event);
+	imFilteredKeyEvent = outerIMFilteredKeyEvent;
 	if (dispatchEvents == null) putGdkEvents ();
 	return 0;
 }
