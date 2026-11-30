@@ -484,9 +484,7 @@ void addToolTip (ToolTip toolTip) {
 }
 
 /**
- * Resize the shell based on the trim width and height. Trim width and height
- * adjustments are read from '$HOME/.swt/trims.prefs' for each trim style. If
- * such a file does not exist then the trim values are queried from GTK.
+ * GTK4 only: resize the shell based on the trim width and height.
  *
  * Note that we are trying to resize the shell which is already open. Shell
  * already has width and height, Which is either set by setSize()/setBounds() or
@@ -497,35 +495,17 @@ void addToolTip (ToolTip toolTip) {
  * @param heightHint Current height of the shell that is already open.
  */
 void adjustTrim (int widthHint, int heightHint) {
-	if (display.ignoreTrim) return;
+	// GTK3 cannot measure the trim reliably once the shell is shown, so it keeps the initial guess
+	if (!GTK.GTK4 || display.ignoreTrim) return;
 	GtkAllocation allocation = new GtkAllocation ();
 	GTK.gtk_widget_get_allocation (shellHandle, allocation);
 	int width = allocation.width;
 	int height = allocation.height;
 
-	//Ask Gtk for actual window frame extents
-	GdkRectangle rect = new GdkRectangle ();
-	if (!GTK.GTK4) {
-		long window = gtk_widget_get_window (shellHandle);
-		GDK.gdk_window_get_frame_extents (window, rect);
-
-		// Gtk returns default window dimensions as {0,0,1,1} if the window is not
-		// ready. If GTK returns window dimensions we can use it, if not, we will use
-		// "requested" shell size as returned by gtk_window_resize() in setVisible().
-		// See https://github.com/eclipse-platform/eclipse.platform.swt/issues/1161
-		if (rect.width > 1 || rect.height > 1) {
-			widthHint = rect.width;
-			heightHint = rect.height;
-		}
-	}
-
-
 	int trimWidth = Math.max (0, widthHint - width);
 	int trimHeight = Math.max (0, heightHint - height);
 	/*
-	* Bug in GTK.  gdk_window_get_frame_extents() fails for various window
-	* managers, causing a large incorrect value to be returned as the trim.
-	* The fix is to ignore the returned trim values if they are too large.
+	* Ignore the trim values if they are too large.
 	*
 	* Additionally, ignore trim for Shells with SWT.RESIZE and SWT.ON_TOP set.
 	* See bug 319612.

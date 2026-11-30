@@ -9,7 +9,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 
 /**
- * Please remove $HOME/swt/trims.prefs to see the issue.
+ * Opens a dialog shell to check that its initial size fits the content.
  */
 public class Issue1161_InitialWrongShellSizeDialogTrim {
 	static String message = "Soooooooooooooooooooooooooooooooooooooooooooooooooome Extraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.\n"
