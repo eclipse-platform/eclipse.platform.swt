@@ -86,7 +86,7 @@ import org.eclipse.swt.widgets.*;
  *
  *   [April 2018]
  *   Note on WebKitContext:
- *    We only use a single webcontext, so WebKitGTK.webkit_web_context_get_default() works well for getting this when
+ *    We only use a single webcontext, so WebKitFFM.webkit_web_context_get_default() works well for getting this when
  *    needed.
  *
  *
@@ -219,15 +219,15 @@ class WebKit extends WebBrowser {
 			RequestProc = new Callback (WebKit.class, "RequestProc", 2); //$NON-NLS-1$
 
 			NativeClearSessions = () -> {
-				if (!WebKitGTK.LibraryLoaded) return;
+				if (!WebKitFFM.LibraryLoaded) return;
 				if (GTK.GTK4) {
-					long session = WebKitGTK.webkit_network_session_get_default();
-					long manager = WebKitGTK.webkit_network_session_get_website_data_manager(session);
-					WebKitGTK.webkit_website_data_manager_clear(manager, 64, 0, 0, 0, 0);
-				} else if (WebKitGTK.webkit_get_minor_version() >= 16) {
-					long context = WebKitGTK.webkit_web_context_get_default();
-					long manager = WebKitGTK.webkit_web_context_get_website_data_manager (context);
-					WebKitGTK.webkit_website_data_manager_clear(manager, WebKitGTK.WEBKIT_WEBSITE_DATA_COOKIES, 0, 0, 0, 0);
+					long session = WebKitFFM.webkit_network_session_get_default();
+					long manager = WebKitFFM.webkit_network_session_get_website_data_manager(session);
+					WebKitFFM.webkit_website_data_manager_clear(manager, 64, 0, 0, 0, 0);
+				} else if (WebKitFFM.webkit_get_minor_version() >= 16) {
+					long context = WebKitFFM.webkit_web_context_get_default();
+					long manager = WebKitFFM.webkit_web_context_get_website_data_manager (context);
+					WebKitFFM.webkit_website_data_manager_clear(manager, WebKitFFM.WEBKIT_WEBSITE_DATA_COOKIES, 0, 0, 0, 0);
 				} else {
 					System.err.println("SWT WebKit: clear sessions only supported on WebKitGtk version 2.16 and above. "
 							+ "Your version is: " + internalGetWebKitVersionStr());
@@ -235,8 +235,8 @@ class WebKit extends WebBrowser {
 			};
 
 			NativeGetCookie = () -> {
-				if (!WebKitGTK.LibraryLoaded) return;
-				if (WebKitGTK.webkit_get_minor_version() >= 20) {
+				if (!WebKitFFM.LibraryLoaded) return;
+				if (WebKitFFM.webkit_get_minor_version() >= 20) {
 					CookieValue = Webkit2AsyncToSync.getCookie(CookieUrl, CookieName);
 				} else {
 					System.err.println("SWT WebKit: getCookie() only supported on WebKitGTK version 2.20 and above. "
@@ -245,8 +245,8 @@ class WebKit extends WebBrowser {
 			};
 
 			NativeSetCookie = () -> {
-				if (!WebKitGTK.LibraryLoaded) return;
-				if (WebKitGTK.webkit_get_minor_version() >= 20) {
+				if (!WebKitFFM.LibraryLoaded) return;
+				if (WebKitFFM.webkit_get_minor_version() >= 20) {
 					CookieResult = Webkit2AsyncToSync.setCookie(CookieUrl, CookieValue);
 				} else {
 					System.err.println("SWT WebKit: setCookie() only supported on WebKitGTK version 2.20 and above. "
@@ -296,8 +296,8 @@ class WebKit extends WebBrowser {
 
 	void updateUserScript() {
 		// Maintain a script bundle of BrowserFunctions to be injected on page navigation or reload.
-		long manager = WebKitGTK.webkit_web_view_get_user_content_manager(webView);
-		WebKitGTK.webkit_user_content_manager_remove_all_scripts(manager);
+		long manager = WebKitFFM.webkit_web_view_get_user_content_manager(webView);
+		WebKitFFM.webkit_user_content_manager_remove_all_scripts(manager);
 		if (!functions.isEmpty()) {
 			StringBuilder sb = new StringBuilder();
 			for (BrowserFunction function : functions.values()) {
@@ -305,10 +305,10 @@ class WebKit extends WebBrowser {
 			}
 			sb.append('\0');
 			byte[] scriptData = sb.toString().getBytes(StandardCharsets.UTF_8);
-			long script = WebKitGTK.webkit_user_script_new(
-					scriptData, WebKitGTK.WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, WebKitGTK.WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, 0, 0);
-			WebKitGTK.webkit_user_content_manager_add_script(manager, script);
-			WebKitGTK.webkit_user_script_unref(script);
+			long script = WebKitFFM.webkit_user_script_new(
+					scriptData, WebKitFFM.WEBKIT_USER_SCRIPT_INJECT_AT_DOCUMENT_START, WebKitFFM.WEBKIT_USER_CONTENT_INJECT_TOP_FRAME, 0, 0);
+			WebKitFFM.webkit_user_content_manager_add_script(manager, script);
+			WebKitFFM.webkit_user_script_unref(script);
 		}
 	}
 
@@ -346,9 +346,9 @@ class WebKit extends WebBrowser {
 	 */
 	private static int[] internalGetWebkitVersion(){
 		int [] vers = new int[3];
-		vers[0] = WebKitGTK.webkit_get_major_version ();
-		vers[1] = WebKitGTK.webkit_get_minor_version ();
-		vers[2] = WebKitGTK.webkit_get_micro_version ();
+		vers[0] = WebKitFFM.webkit_get_major_version ();
+		vers[1] = WebKitFFM.webkit_get_minor_version ();
+		vers[2] = WebKitFFM.webkit_get_micro_version ();
 		return vers;
 	}
 
@@ -372,7 +372,7 @@ static Browser FindBrowser (long webView) {
 }
 
 static boolean IsInstalled () {
-	if (!WebKitGTK.LibraryLoaded) return false;
+	if (!WebKitFFM.LibraryLoaded) return false;
 	// TODO webkit_check_version() should take care of the following, but for some
 	// reason this symbol is missing from the latest build.  If it is present in
 	// Linux distro-provided builds then replace the following with this call.
@@ -516,13 +516,13 @@ static long dispatchRequestProc (long request, long user_data) {
 	// Note that a response must be sent regardless of any errors, otherwise the caller will hang.
 	String response = "null";
 
-	long webView = WebKitGTK.webkit_uri_scheme_request_get_web_view(request);
+	long webView = WebKitFFM.webkit_uri_scheme_request_get_web_view(request);
 	Browser browser = FindBrowser(webView);
 	if (browser != null) {
 		BrowserFunction function = null;
 		Object[] args = null;
 
-		long uriPtr = WebKitGTK.webkit_uri_scheme_request_get_uri(request);
+		long uriPtr = WebKitFFM.webkit_uri_scheme_request_get_uri(request);
 		String uriStr = Converter.cCharPtrToJavaString(uriPtr, false);
 		try {
 			URI uri = new URI(uriStr);
@@ -554,7 +554,7 @@ static long dispatchRequestProc (long request, long user_data) {
 	long[] outBytes = new long[1];
 	long dataPtr = OS.g_utf16_to_utf8(response.toCharArray(), response.length(), null, outBytes, null);
 	long stream = OS.g_memory_input_stream_new_from_data(dataPtr, outBytes[0], OS.addressof_g_free());
-	WebKitGTK.webkit_uri_scheme_request_finish(request, stream, outBytes[0], JSON_MIME_TYPE);
+	WebKitFFM.webkit_uri_scheme_request_finish(request, stream, outBytes[0], JSON_MIME_TYPE);
 	OS.g_object_unref(stream);
 	return 0;
 }
@@ -675,7 +675,7 @@ static long dispatchProc (long handle, long arg0, long arg1, long arg2, long use
 long webkit_authenticate (long web_view, long request){
 
 	/* authentication challenges are currently the only notification received from the session */
-	if (!WebKitGTK.webkit_authentication_request_is_retry(request)) {
+	if (!WebKitFFM.webkit_authentication_request_is_retry(request)) {
 		failureCount = 0;
 	} else {
 		if (++failureCount >= 3) return 0;
@@ -696,15 +696,15 @@ long webkit_authenticate (long web_view, long request){
 		}
 
 		if (!event.doit) {
-			WebKitGTK.webkit_authentication_request_cancel (request);
+			WebKitFFM.webkit_authentication_request_cancel (request);
 			return 1;
 		}
 		if (event.user != null && event.password != null) {
 			byte[] userBytes = Converter.wcsToMbcs (event.user, true);
 			byte[] passwordBytes = Converter.wcsToMbcs (event.password, true);
-			long credentials = WebKitGTK.webkit_credential_new (userBytes, passwordBytes, WebKitGTK.WEBKIT_CREDENTIAL_PERSISTENCE_NONE);
-			WebKitGTK.webkit_authentication_request_authenticate(request, credentials);
-			WebKitGTK.webkit_credential_free(credentials);
+			long credentials = WebKitFFM.webkit_credential_new (userBytes, passwordBytes, WebKitFFM.WEBKIT_CREDENTIAL_PERSISTENCE_NONE);
+			WebKitFFM.webkit_authentication_request_authenticate(request, credentials);
+			WebKitFFM.webkit_credential_free(credentials);
 			return 1;
 		}
 	}
@@ -765,20 +765,20 @@ public void create (Composite parent, int style) {
 		FirstCreate = false;
 
 		// Register the swt:// custom protocol for BrowserFunction calls via XMLHttpRequest
-		long context = WebKitGTK.webkit_web_context_get_default();
+		long context = WebKitFFM.webkit_web_context_get_default();
 		if (GTK.GTK4) {
 			String xdgRuntimeDir = System.getenv("XDG_RUNTIME_DIR");
 			if (xdgRuntimeDir != null && !xdgRuntimeDir.isEmpty()) {
 				byte[] path = Converter.wcsToMbcs(xdgRuntimeDir, true);
-				WebKitGTK.webkit_web_context_add_path_to_sandbox(context, path, false);
+				WebKitFFM.webkit_web_context_add_path_to_sandbox(context, path, false);
 			}
 			// Add /tmp to sandbox for temporary files
 			byte[] tmpPath = Converter.wcsToMbcs("/tmp", true);
-			WebKitGTK.webkit_web_context_add_path_to_sandbox(context, tmpPath, false);
+			WebKitFFM.webkit_web_context_add_path_to_sandbox(context, tmpPath, false);
 		}
-		WebKitGTK.webkit_web_context_register_uri_scheme(context, SWT_PROTOCOL, RequestProc.getAddress(), 0, 0);
-		long security = WebKitGTK.webkit_web_context_get_security_manager(context);
-		WebKitGTK.webkit_security_manager_register_uri_scheme_as_secure(security, SWT_PROTOCOL);
+		WebKitFFM.webkit_web_context_register_uri_scheme(context, SWT_PROTOCOL, RequestProc.getAddress(), 0, 0);
+		long security = WebKitFFM.webkit_web_context_get_security_manager(context);
+		WebKitFFM.webkit_security_manager_register_uri_scheme_as_secure(security, SWT_PROTOCOL);
 	}
 
 	Composite parentShell = parent.getParent();
@@ -794,9 +794,9 @@ public void create (Composite parent, int style) {
 	}
 
 	if (parentBrowser == null) {
-		webView = WebKitGTK.webkit_web_view_new();
+		webView = WebKitFFM.webkit_web_view_new();
 	} else {
-		webView = WebKitGTK.webkit_web_view_new_with_related_view(((WebKit)parentBrowser.webBrowser).webView);
+		webView = WebKitFFM.webkit_web_view_new_with_related_view(((WebKit)parentBrowser.webBrowser).webView);
 	}
 
 	// Bug 522733 Webkit2 workaround for crash
@@ -811,11 +811,11 @@ public void create (Composite parent, int style) {
 	}
 	if (ignoreTls) {
 		if (GTK.GTK4) {
-			WebKitGTK.webkit_network_session_set_tls_errors_policy(WebKitGTK.webkit_network_session_get_default(),
-					WebKitGTK.WEBKIT_TLS_ERRORS_POLICY_IGNORE);
+			WebKitFFM.webkit_network_session_set_tls_errors_policy(WebKitFFM.webkit_network_session_get_default(),
+					WebKitFFM.WEBKIT_TLS_ERRORS_POLICY_IGNORE);
 		} else {
-			WebKitGTK.webkit_web_context_set_tls_errors_policy(WebKitGTK.webkit_web_view_get_context(webView),
-					WebKitGTK.WEBKIT_TLS_ERRORS_POLICY_IGNORE);
+			WebKitFFM.webkit_web_context_set_tls_errors_policy(WebKitFFM.webkit_web_view_get_context(webView),
+					WebKitFFM.WEBKIT_TLS_ERRORS_POLICY_IGNORE);
 		}
 		System.out.println("***WARNING: WebKitGTK is configured to ignore TLS errors via -Dorg.eclipse.swt.internal.webkitgtk.ignoretlserrors=true .");
 		System.out.println("***WARNING: Please use for development purposes only!");
@@ -830,36 +830,36 @@ public void create (Composite parent, int style) {
 		GTK3.gtk_container_add (browser.handle, webView);
 	}
 
-	OS.g_signal_connect (webView, WebKitGTK.close, Proc2.getAddress (), CLOSE_WEB_VIEW);
-	OS.g_signal_connect (webView, WebKitGTK.ready_to_show, Proc2.getAddress (), WEB_VIEW_READY);
-	OS.g_signal_connect (webView, WebKitGTK.decide_policy, Proc4.getAddress (), DECIDE_POLICY);
-	OS.g_signal_connect (webView, WebKitGTK.mouse_target_changed, Proc4.getAddress (), MOUSE_TARGET_CHANGED);
-	OS.g_signal_connect (webView, WebKitGTK.context_menu, Proc5.getAddress (), CONTEXT_MENU);
-	OS.g_signal_connect (webView, WebKitGTK.load_failed_with_tls_errors, Proc5.getAddress (), LOAD_FAILED_TLS);
+	OS.g_signal_connect (webView, WebKitFFM.close, Proc2.getAddress (), CLOSE_WEB_VIEW);
+	OS.g_signal_connect (webView, WebKitFFM.ready_to_show, Proc2.getAddress (), WEB_VIEW_READY);
+	OS.g_signal_connect (webView, WebKitFFM.decide_policy, Proc4.getAddress (), DECIDE_POLICY);
+	OS.g_signal_connect (webView, WebKitFFM.mouse_target_changed, Proc4.getAddress (), MOUSE_TARGET_CHANGED);
+	OS.g_signal_connect (webView, WebKitFFM.context_menu, Proc5.getAddress (), CONTEXT_MENU);
+	OS.g_signal_connect (webView, WebKitFFM.load_failed_with_tls_errors, Proc5.getAddress (), LOAD_FAILED_TLS);
 
 	// GtkWidget* user_function (WebKitWebView *web_view, WebKitNavigationAction *navigation_action,  gpointer  user_data)
-	OS.g_signal_connect (webView, WebKitGTK.create, 						Proc3.getAddress (), CREATE_WEB_VIEW);
+	OS.g_signal_connect (webView, WebKitFFM.create, 						Proc3.getAddress (), CREATE_WEB_VIEW);
 	//void user_function (WebKitWebView  *web_view,  WebKitLoadEvent load_event,  gpointer  user_data)
-	OS.g_signal_connect (webView, WebKitGTK.load_changed, 					Proc3.getAddress (), LOAD_CHANGED);
+	OS.g_signal_connect (webView, WebKitFFM.load_changed, 					Proc3.getAddress (), LOAD_CHANGED);
 	// Property change: of 'estimated-load-progress'   args: webview, pspec
-	OS.g_signal_connect (webView, WebKitGTK.notify_estimated_load_progress, Proc3.getAddress (), NOTIFY_PROGRESS);
+	OS.g_signal_connect (webView, WebKitFFM.notify_estimated_load_progress, Proc3.getAddress (), NOTIFY_PROGRESS);
 
 	// gboolean user_function (WebKitWebView *web_view,  WebKitAuthenticationRequest *request,  gpointer user_data)
-	OS.g_signal_connect (webView, WebKitGTK.authenticate, 					Proc3.getAddress (), AUTHENTICATE);
+	OS.g_signal_connect (webView, WebKitFFM.authenticate, 					Proc3.getAddress (), AUTHENTICATE);
 
 	// void user_function (WebKitWebView *web_view, WebKitWebProcessTerminationReason reason, gpointer user_data)
-	if (WebKitGTK.webkit_get_minor_version() >= 20) {
-		OS.g_signal_connect (webView, WebKitGTK.web_process_terminated, Proc3.getAddress (), WEB_PROCESS_TERMINATED);
+	if (WebKitFFM.webkit_get_minor_version() >= 20) {
+		OS.g_signal_connect (webView, WebKitFFM.web_process_terminated, Proc3.getAddress (), WEB_PROCESS_TERMINATED);
 	}
 
 	if (GTK.GTK4) {
 		// (!) Note this one's a 'NetworkSession' signal, not WebView. See:
 		// https://webkitgtk.org/reference/webkitgtk/stable/signal.NetworkSession.download-started.html
-		OS.g_signal_connect (WebKitGTK.webkit_network_session_get_default(), WebKitGTK.download_started, Proc3.getAddress (), DOWNLOAD_STARTED);
+		OS.g_signal_connect (WebKitFFM.webkit_network_session_get_default(), WebKitFFM.download_started, Proc3.getAddress (), DOWNLOAD_STARTED);
 	} else {
 		// (!) Note this one's a 'webContext' signal, not WebView. See:
 		// https://webkitgtk.org/reference/webkit2gtk/stable/signal.WebContext.download-started.html
-		OS.g_signal_connect (WebKitGTK.webkit_web_context_get_default(), WebKitGTK.download_started, Proc3.getAddress (), DOWNLOAD_STARTED);
+		OS.g_signal_connect (WebKitFFM.webkit_web_context_get_default(), WebKitFFM.download_started, Proc3.getAddress (), DOWNLOAD_STARTED);
 	}
 
 	if (GTK.GTK4) {
@@ -871,7 +871,7 @@ public void create (Composite parent, int style) {
 	}
 
 	// Webview 'title' property
-	OS.g_signal_connect (webView, WebKitGTK.notify_title, 						Proc3.getAddress (), NOTIFY_TITLE);
+	OS.g_signal_connect (webView, WebKitFFM.notify_title, 						Proc3.getAddress (), NOTIFY_TITLE);
 
 	if (!GTK.GTK4) {
 		OS.g_signal_connect (webView, OS.button_press_event, JSDOMEventProc.getAddress (), WIDGET_EVENT);
@@ -881,7 +881,7 @@ public void create (Composite parent, int style) {
 	}
 	// if connecting any other special gtk event to webkit, add SWT.* to w2_passThroughSwtEvents above.
 
-	this.pageId = WebKitGTK.webkit_web_view_get_page_id (webView);
+	this.pageId = WebKitFFM.webkit_web_view_get_page_id (webView);
 
 	if (!GTK.GTK4) {
 		OS.g_signal_connect (webView, OS.key_press_event, JSDOMEventProc.getAddress (),  	WIDGET_EVENT);
@@ -892,29 +892,29 @@ public void create (Composite parent, int style) {
 
 	byte[] utfBytes = Converter.wcsToMbcs ("UTF-8", true); // $NON-NLS-1$
 
-	long settings = WebKitGTK.webkit_web_view_get_settings (webView);
-	OS.g_object_set (settings, WebKitGTK.javascript_can_open_windows_automatically, 1, 0);
-	OS.g_object_set (settings, WebKitGTK.enable_webgl, 1, 0);
-	OS.g_object_set (settings, WebKitGTK.enable_developer_extras, 1, 0);
+	long settings = WebKitFFM.webkit_web_view_get_settings (webView);
+	OS.g_object_set (settings, WebKitFFM.javascript_can_open_windows_automatically, 1, 0);
+	OS.g_object_set (settings, WebKitFFM.enable_webgl, 1, 0);
+	OS.g_object_set (settings, WebKitFFM.enable_developer_extras, 1, 0);
 	//disable hardware acceleration due to  https://bugs.webkit.org/show_bug.cgi?id=239429#c11
 	//even evolution ended up doing the same https://gitlab.gnome.org/GNOME/evolution/-/commit/eb62ccaa28bbbca7668913ce7d8056a6d75f9b05
 	// Only before WebKitGTK 2.53: from 2.53 on, the web process aborts when a page needs
 	// compositing while hardware acceleration is disabled, e.g. on document.startViewTransition()
-	if (WebKitGTK.webkit_get_major_version() == 2 && WebKitGTK.webkit_get_minor_version() < 53) {
+	if (WebKitFFM.webkit_get_major_version() == 2 && WebKitFFM.webkit_get_minor_version() < 53) {
 		if (GTK.GTK4) {
 			// "1" is "never" in webkitgtk6 https://webkitgtk.org/reference/webkitgtk/stable/enum.HardwareAccelerationPolicy.html#never
-			OS.g_object_set (settings, WebKitGTK.hardware_acceleration_policy, 1, 0);
+			OS.g_object_set (settings, WebKitFFM.hardware_acceleration_policy, 1, 0);
 		} else {
 			// "2" is "never" in webkitgtk4 https://webkitgtk.org/reference/webkit2gtk/stable/enum.HardwareAccelerationPolicy.html#never
-			OS.g_object_set (settings, WebKitGTK.hardware_acceleration_policy, 2, 0);
+			OS.g_object_set (settings, WebKitFFM.hardware_acceleration_policy, 2, 0);
 		}
 	}
 
-	OS.g_object_set (settings, WebKitGTK.default_charset, utfBytes, 0);
-	if (WebKitGTK.webkit_get_minor_version() >= 14) {
-		OS.g_object_set (settings, WebKitGTK.allow_universal_access_from_file_urls, 1, 0);
-		if (WebKitGTK.webkit_get_minor_version() >= 24) {
-			OS.g_object_set (settings, WebKitGTK.enable_back_forward_navigation_gestures, 1, 0);
+	OS.g_object_set (settings, WebKitFFM.default_charset, utfBytes, 0);
+	if (WebKitFFM.webkit_get_minor_version() >= 14) {
+		OS.g_object_set (settings, WebKitFFM.allow_universal_access_from_file_urls, 1, 0);
+		if (WebKitFFM.webkit_get_minor_version() >= 24) {
+			OS.g_object_set (settings, WebKitFFM.enable_back_forward_navigation_gestures, 1, 0);
 		}
 	} else {
 		System.err.println("SWT WEBKIT: Warning, you are using Webkitgtk below version 2.14. Your version is: "
@@ -992,8 +992,8 @@ public void create (Composite parent, int style) {
 
 @Override
 public boolean back () {
-	if (WebKitGTK.webkit_web_view_can_go_back (webView) == 0) return false;
-	WebKitGTK.webkit_web_view_go_back (webView);
+	if (WebKitFFM.webkit_web_view_can_go_back (webView) == 0) return false;
+	WebKitFFM.webkit_web_view_go_back (webView);
 	return true;
 }
 
@@ -1055,7 +1055,7 @@ boolean close (boolean showPrompters) {
 
 private boolean isJavascriptEnabled() {
 	// If you try to run Javascript while Javascript is turned off, then an exception is thrown.
-	return webkit_settings_get(WebKitGTK.enable_javascript) != 0;
+	return webkit_settings_get(WebKitFFM.enable_javascript) != 0;
 }
 
 @Override
@@ -1212,9 +1212,9 @@ private static class Webkit2AsyncToSync {
 			// Execute script, but do not wait for async call to complete. (assume it does). Bug 512001.
 			if (GTK.GTK4) {
 				byte[] wcsToMbcs = Converter.wcsToMbcs(script, false);
-				WebKitGTK.webkit_web_view_evaluate_javascript(webView, wcsToMbcs, wcsToMbcs.length, 0, 0, 0, 0, 0);
+				WebKitFFM.webkit_web_view_evaluate_javascript(webView, wcsToMbcs, wcsToMbcs.length, 0, 0, 0, 0, 0);
 			} else {
-				WebKitGTK.webkit_web_view_run_javascript(webView, Converter.wcsToMbcs(script, true), 0, 0, 0);
+				WebKitFFM.webkit_web_view_run_javascript(webView, Converter.wcsToMbcs(script, true), 0, 0, 0);
 			}
 			return null;
 		} else {
@@ -1223,10 +1223,10 @@ private static class Webkit2AsyncToSync {
 			Consumer<Integer> asyncFunc = callbackId -> {
 				if (GTK.GTK4) {
 					byte[] wcsToMbcs = Converter.wcsToMbcs(script, false);
-					WebKitGTK.webkit_web_view_evaluate_javascript(webView, wcsToMbcs, wcsToMbcs.length, 0, 0, 0,
+					WebKitFFM.webkit_web_view_evaluate_javascript(webView, wcsToMbcs, wcsToMbcs.length, 0, 0, 0,
 							runjavascript_callback.getAddress(), callbackId);
 				} else {
-					WebKitGTK.webkit_web_view_run_javascript(webView, Converter.wcsToMbcs(script, true), 0, runjavascript_callback.getAddress(),
+					WebKitFFM.webkit_web_view_run_javascript(webView, Converter.wcsToMbcs(script, true), 0, runjavascript_callback.getAddress(),
 							callbackId);
 				}
 			};
@@ -1251,7 +1251,7 @@ private static class Webkit2AsyncToSync {
 
 		if (retObj != null) { // retObj can be null if there was a timeout.
 			long [] gerror = new long [1]; // GError **
-			long jsc_value = WebKitGTK.webkit_web_view_evaluate_javascript_finish(GObject_source, GAsyncResult, gerror);
+			long jsc_value = WebKitFFM.webkit_web_view_evaluate_javascript_finish(GObject_source, GAsyncResult, gerror);
 			if (jsc_value == 0) {
 				long errMsg = OS.g_error_get_message(gerror[0]);
 				String msg = Converter.cCharPtrToJavaString(errMsg, false);
@@ -1280,7 +1280,7 @@ private static class Webkit2AsyncToSync {
 
 		if (retObj != null) { // retObj can be null if there was a timeout.
 			long [] gerror = new long [1]; // GError **
-			long js_result = WebKitGTK.webkit_web_view_run_javascript_finish(GObject_source, GAsyncResult, gerror);
+			long js_result = WebKitFFM.webkit_web_view_run_javascript_finish(GObject_source, GAsyncResult, gerror);
 			if (js_result == 0) {
 				long errMsg = OS.g_error_get_message(gerror[0]);
 				String msg = Converter.cCharPtrToJavaString(errMsg, false);
@@ -1289,8 +1289,8 @@ private static class Webkit2AsyncToSync {
 				retObj.errorNum = SWT.ERROR_FAILED_EVALUATE;
 				retObj.errorMsg = msg != null ? msg : "";
 			} else {
-				long context = WebKitGTK.webkit_javascript_result_get_global_context (js_result);
-				long value = WebKitGTK.webkit_javascript_result_get_value (js_result);
+				long context = WebKitFFM.webkit_javascript_result_get_global_context (js_result);
+				long value = WebKitFFM.webkit_javascript_result_get_value (js_result);
 
 				try {
 					retObj.returnValue = gtk3_convertToJava(context, value);
@@ -1298,7 +1298,7 @@ private static class Webkit2AsyncToSync {
 					retObj.errorNum = SWT.ERROR_INVALID_RETURN_VALUE;
 					retObj.errorMsg = "Type of return value not is not valid. For supported types see: Browser.evaluate() JavaDoc";
 				}
-				WebKitGTK.webkit_javascript_result_unref (js_result);
+				WebKitFFM.webkit_javascript_result_unref (js_result);
 			}
 			retObj.callbackFinished = true;
 		}
@@ -1306,7 +1306,7 @@ private static class Webkit2AsyncToSync {
 	}
 
 	static String getText(Browser browser, long webView) {
-		long WebKitWebResource = WebKitGTK.webkit_web_view_get_main_resource(webView);
+		long WebKitWebResource = WebKitFFM.webkit_web_view_get_main_resource(webView);
 		if (WebKitWebResource == 0) { // No page yet loaded.
 			return "";
 		}
@@ -1317,7 +1317,7 @@ private static class Webkit2AsyncToSync {
 			return "";
 		}
 
-		Consumer<Integer> asyncFunc = (callbackId) -> WebKitGTK.webkit_web_resource_get_data(WebKitWebResource, 0, getText_callback.getAddress(), callbackId);
+		Consumer<Integer> asyncFunc = (callbackId) -> WebKitFFM.webkit_web_resource_get_data(WebKitWebResource, 0, getText_callback.getAddress(), callbackId);
 		Webkit2AsyncReturnObj retObj = execAsyncAndWaitForReturn(browser, asyncFunc, " getText() was called");
 
 		if (retObj.swtAsyncTimeout)
@@ -1333,7 +1333,7 @@ private static class Webkit2AsyncToSync {
 
 		long [] gsize_len = new long [1];
 		long [] gerrorRes = new long [1]; // GError **
-		long guchar_data = WebKitGTK.webkit_web_resource_get_data_finish(WebResource, GAsyncResult, gsize_len, gerrorRes);
+		long guchar_data = WebKitFFM.webkit_web_resource_get_data_finish(WebResource, GAsyncResult, gsize_len, gerrorRes);
 		if (gerrorRes[0] != 0 || guchar_data == 0) {
 			OS.g_error_free(gerrorRes[0]);
 			retObj.returnValue = "";
@@ -1361,16 +1361,16 @@ private static class Webkit2AsyncToSync {
 	static boolean setCookie(String cookieUrl, String cookieValue) {
 		long cookieManager;
 		if (GTK.GTK4) {
-			long session = WebKitGTK.webkit_network_session_get_default();
-			cookieManager = WebKitGTK.webkit_network_session_get_cookie_manager(session);
+			long session = WebKitFFM.webkit_network_session_get_default();
+			cookieManager = WebKitFFM.webkit_network_session_get_cookie_manager(session);
 		} else {
-			long context = WebKitGTK.webkit_web_context_get_default();
-			cookieManager = WebKitGTK.webkit_web_context_get_cookie_manager(context);
+			long context = WebKitFFM.webkit_web_context_get_default();
+			cookieManager = WebKitFFM.webkit_web_context_get_cookie_manager(context);
 		}
 		byte[] bytes = Converter.wcsToMbcs (cookieUrl, true);
 		long uri;
-		if (WebKitGTK.soup_get_major_version()==2) {
-			uri = WebKitGTK.soup_uri_new (bytes);
+		if (WebKitFFM.soup_get_major_version()==2) {
+			uri = WebKitFFM.soup_uri_new (bytes);
 			if (uri == 0) {
 				System.err.println("SWT WebKit: SoupURI == 0 when setting cookie");
 				return false;
@@ -1390,7 +1390,7 @@ private static class Webkit2AsyncToSync {
 
 		}
 		bytes = Converter.wcsToMbcs (cookieValue, true);
-		long soupCookie = WebKitGTK.soup_cookie_parse (bytes, uri);
+		long soupCookie = WebKitFFM.soup_cookie_parse (bytes, uri);
 
 		if (nonBlockingEvaluate > 0) {
 			System.err.println("SWT Webkit: setCookie() called inside a synchronous callback, which can lead to a deadlock.\n"
@@ -1398,12 +1398,12 @@ private static class Webkit2AsyncToSync {
 			return false;
 		}
 
-		Consumer<Integer> asyncFunc = (callbackID) -> WebKitGTK.webkit_cookie_manager_add_cookie(cookieManager, soupCookie, 0,
+		Consumer<Integer> asyncFunc = (callbackID) -> WebKitFFM.webkit_cookie_manager_add_cookie(cookieManager, soupCookie, 0,
 				setCookie_callback.getAddress(), callbackID);
 		Webkit2AsyncReturnObj retObj = execAsyncAndWaitForReturn(cookieBrowser, asyncFunc, " setCookie() was called");
 
-		if (WebKitGTK.soup_get_major_version()==2) {
-			WebKitGTK.soup_uri_free (uri);
+		if (WebKitFFM.soup_get_major_version()==2) {
+			WebKitFFM.soup_uri_free (uri);
 		} else {
 			OS.g_uri_unref(uri);
 		}
@@ -1421,7 +1421,7 @@ private static class Webkit2AsyncToSync {
 		Webkit2AsyncReturnObj retObj = CallBackMap.getObj(callbackID);
 
 		long [] error = new long [1];
-		retObj.returnValue = WebKitGTK.webkit_cookie_manager_add_cookie_finish(cookieManager, result, error);
+		retObj.returnValue = WebKitFFM.webkit_cookie_manager_add_cookie_finish(cookieManager, result, error);
 
 		if (error[0] != 0) {
 			long errorMessageC = OS.g_error_get_message(error[0]);
@@ -1438,11 +1438,11 @@ private static class Webkit2AsyncToSync {
 	static String getCookie(String cookieUrl, String cookieName) {
 		long cookieManager;
 		if (GTK.GTK4) {
-			long session = WebKitGTK.webkit_network_session_get_default();
-			cookieManager = WebKitGTK.webkit_network_session_get_cookie_manager(session);
+			long session = WebKitFFM.webkit_network_session_get_default();
+			cookieManager = WebKitFFM.webkit_network_session_get_cookie_manager(session);
 		} else {
-			long context = WebKitGTK.webkit_web_context_get_default();
-			cookieManager = WebKitGTK.webkit_web_context_get_cookie_manager(context);
+			long context = WebKitFFM.webkit_web_context_get_default();
+			cookieManager = WebKitFFM.webkit_web_context_get_cookie_manager(context);
 		}
 		byte[] uri = Converter.wcsToMbcs (cookieUrl, true);
 		if (nonBlockingEvaluate > 0) {
@@ -1457,7 +1457,7 @@ private static class Webkit2AsyncToSync {
 		 * the cookie name is necessary as the field could have been modified by the time the callback
 		 * triggers.
 		 */
-		Consumer<Integer> asyncFunc = (callbackID) -> WebKitGTK.webkit_cookie_manager_get_cookies(cookieManager, uri, 0,
+		Consumer<Integer> asyncFunc = (callbackID) -> WebKitFFM.webkit_cookie_manager_get_cookies(cookieManager, uri, 0,
 				getCookie_callback.getAddress(), GDBus.convertJavaToGVariant(new Object [] {cookieName, callbackID}));
 		Webkit2AsyncReturnObj retObj = execAsyncAndWaitForReturn(cookieBrowser, asyncFunc, " getCookie() was called");
 
@@ -1481,7 +1481,7 @@ private static class Webkit2AsyncToSync {
 
 			// Get GSList of cookies
 			long [] error = new long [1];
-			long cookieList = WebKitGTK.webkit_cookie_manager_get_cookies_finish(cookieManager, result, error);
+			long cookieList = WebKitFFM.webkit_cookie_manager_get_cookies_finish(cookieManager, result, error);
 			if (error[0] != 0) {
 				long errorMessageC = OS.g_error_get_message(error[0]);
 				String errorMessageStr = Converter.cCharPtrToJavaString(errorMessageC, false);
@@ -1494,10 +1494,10 @@ private static class Webkit2AsyncToSync {
 			long current = cookieList;
 			for (int i = 0; i < length; i++) {
 				long soupCookie = OS.g_slist_data (current);
-				long soupName = WebKitGTK.soup_cookie_get_name(soupCookie);
+				long soupName = WebKitFFM.soup_cookie_get_name(soupCookie);
 				String soupNameStr = Converter.cCharPtrToJavaString(soupName, false);
 				if (soupNameStr != null && soupNameStr.equals(cookieName)) {
-					long soupValue = WebKitGTK.soup_cookie_get_value(soupCookie);
+					long soupValue = WebKitFFM.soup_cookie_get_value(soupCookie);
 					retObj.returnValue = Converter.cCharPtrToJavaString(soupValue, false);
 					break;
 				}
@@ -1570,8 +1570,8 @@ public boolean forward () {
 		System.err.println("SWT Webkit: forward() called after widget disposed. Should not have happened.\n" + getInternalErrorMsg());
 		return false; // Disposed.
 	}
-	if (WebKitGTK.webkit_web_view_can_go_forward (webView) == 0) return false;
-	WebKitGTK.webkit_web_view_go_forward (webView);
+	if (WebKitFFM.webkit_web_view_can_go_forward (webView) == 0) return false;
+	WebKitFFM.webkit_web_view_go_forward (webView);
 	return true;
 }
 
@@ -1592,7 +1592,7 @@ public String getUrl () {
 		System.err.println("SWT Webkit: getUrl() called after widget disposed. Should not have happened.\n" + getInternalErrorMsg());
 		return null; // Disposed.
 	}
-	long uri = WebKitGTK.webkit_web_view_get_uri (webView);
+	long uri = WebKitFFM.webkit_web_view_get_uri (webView);
 
 	/* WebKit auto-navigates to about:blank at startup */
 	if (uri == 0) return ABOUT_BLANK;
@@ -1680,12 +1680,12 @@ private void fireProgressCompletedEvent(){
 public boolean isBackEnabled () {
 	if (webView == 0)
 		return false; //disposed.
-	return WebKitGTK.webkit_web_view_can_go_back (webView) != 0;
+	return WebKitFFM.webkit_web_view_can_go_back (webView) != 0;
 }
 
 @Override
 public boolean isForwardEnabled () {
-	return WebKitGTK.webkit_web_view_can_go_forward (webView) != 0;
+	return WebKitFFM.webkit_web_view_can_go_forward (webView) != 0;
 }
 
 void onDispose (Event e) {
@@ -1702,7 +1702,7 @@ void onDispose (Event e) {
 	}
 	functions = null;
 
-	if (WebKitGTK.webkit_get_minor_version() >= 18) {
+	if (WebKitFFM.webkit_get_minor_version() >= 18) {
 		// Bug 530678.
 		// * As of Webkit 2.18, (it seems) webkitGtk auto-disposes itself when the parent is disposed.
 		// * This can cause a deadlock inside Webkit process if WebkitGTK widget's parent is disposed during a callback.
@@ -1749,8 +1749,8 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 
 	String nameString = suggested_filename;
 
-	long request = WebKitGTK.webkit_download_get_request(webkitDownload);
-	long url = WebKitGTK.webkit_uri_request_get_uri(request);
+	long request = WebKitFFM.webkit_download_get_request(webkitDownload);
+	long url = WebKitFFM.webkit_uri_request_get_uri(request);
 
 	int length = C.strlen (url);
 	byte[] bytes = new byte[length];
@@ -1779,8 +1779,8 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 	data.horizontalAlignment = GridData.CENTER;
 	cancel.setLayoutData (data);
 	final Listener cancelListener = _ -> {
-		webKitDownloadStatus.put(new LONG(webkitDownload), WebKitGTK.WEBKIT_DOWNLOAD_STATUS_CANCELLED);
-		WebKitGTK.webkit_download_cancel (webkitDownload);
+		webKitDownloadStatus.put(new LONG(webkitDownload), WebKitFFM.WEBKIT_DOWNLOAD_STATUS_CANCELLED);
+		WebKitFFM.webkit_download_cancel (webkitDownload);
 	};
 	cancel.addListener (SWT.Selection, cancelListener);
 
@@ -1791,14 +1791,14 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 		@Override
 		public void run () {
 			int status =  webKitDownloadStatus.containsKey(new LONG(webkitDownload)) ? webKitDownloadStatus.get(new LONG(webkitDownload)) : 0;
-			if (shell.isDisposed () || status == WebKitGTK.WEBKIT_DOWNLOAD_STATUS_FINISHED || status == WebKitGTK.WEBKIT_DOWNLOAD_STATUS_CANCELLED) {
+			if (shell.isDisposed () || status == WebKitFFM.WEBKIT_DOWNLOAD_STATUS_FINISHED || status == WebKitFFM.WEBKIT_DOWNLOAD_STATUS_CANCELLED) {
 				shell.dispose ();
 				display.timerExec (-1, this);
 				OS.g_object_unref (webkitDownload);
 				webKitDownloadStatus.remove(new LONG(webkitDownload));
 				return;
 			}
-			if (status == WebKitGTK.WEBKIT_DOWNLOAD_STATUS_ERROR) {
+			if (status == WebKitFFM.WEBKIT_DOWNLOAD_STATUS_ERROR) {
 				statusLabel.setText (Compatibility.getMessage ("SWT_Download_Error")); //$NON-NLS-1$
 				display.timerExec (-1, this);
 				OS.g_object_unref (webkitDownload);
@@ -1808,9 +1808,9 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 				return;
 			}
 
-			long current = WebKitGTK.webkit_download_get_received_data_length(webkitDownload) / 1024L;
-			long response = WebKitGTK.webkit_download_get_response(webkitDownload);
-			long total = WebKitGTK.webkit_uri_response_get_content_length(response) / 1024L;
+			long current = WebKitFFM.webkit_download_get_received_data_length(webkitDownload) / 1024L;
+			long response = WebKitFFM.webkit_download_get_response(webkitDownload);
+			long total = WebKitFFM.webkit_uri_response_get_content_length(response) / 1024L;
 			String message = Compatibility.getMessage ("SWT_Download_Status", new Object[] {current, total}); //$NON-NLS-1$
 			statusLabel.setText (message);
 			display.timerExec (INTERVAL, this);
@@ -1825,7 +1825,7 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 public void refresh () {
 	if (webView == 0)
 		return; //disposed.
-	WebKitGTK.webkit_web_view_reload (webView);
+	WebKitFFM.webkit_web_view_reload (webView);
 }
 
 @Override
@@ -1840,7 +1840,7 @@ public boolean setText (String html, boolean trusted) {
 	} else {
 		uriBytes = Converter.wcsToMbcs (URI_FILEROOT, true);
 	}
-	WebKitGTK.webkit_web_view_load_html (webView, html_bytes, uriBytes);
+	WebKitFFM.webkit_web_view_load_html (webView, html_bytes, uriBytes);
 
 	return true;
 }
@@ -1884,7 +1884,7 @@ public boolean setUrl (String url, String postData, String[] headers) {
 	* set the value on the WebView when initiating the load request and then
 	* remove it afterwards.
 	*/
-	long settings = WebKitGTK.webkit_web_view_get_settings (webView);
+	long settings = WebKitFFM.webkit_web_view_get_settings (webView);
 	if (headers != null) {
 		for (String current : headers) {
 			if (current != null) {
@@ -1895,7 +1895,7 @@ public boolean setUrl (String url, String postData, String[] headers) {
 					if (!key.isEmpty() && !value.isEmpty()) {
 						if (key.equalsIgnoreCase (USER_AGENT)) {
 							byte[] bytes = Converter.wcsToMbcs (value, true);
-							OS.g_object_set (settings, WebKitGTK.user_agent, bytes, 0);
+							OS.g_object_set (settings, WebKitFFM.user_agent, bytes, 0);
 						}
 					}
 				}
@@ -1906,13 +1906,13 @@ public boolean setUrl (String url, String postData, String[] headers) {
 	byte[] uriBytes = Converter.wcsToMbcs (url, true);
 
 	if (postData==null && headers != null) {
-		long request = WebKitGTK.webkit_uri_request_new (uriBytes);
-		long requestHeaders = WebKitGTK.webkit_uri_request_get_http_headers (request);
+		long request = WebKitFFM.webkit_uri_request_new (uriBytes);
+		long requestHeaders = WebKitFFM.webkit_uri_request_get_http_headers (request);
 		if (requestHeaders != 0) {
 			addRequestHeaders(requestHeaders, headers);
 		}
-		WebKitGTK.webkit_web_view_load_request (webView, request);
-		OS.g_object_set (settings, WebKitGTK.user_agent, 0, 0);
+		WebKitFFM.webkit_web_view_load_request (webView, request);
+		OS.g_object_set (settings, WebKitFFM.user_agent, 0, 0);
 		return true;
 	}
 
@@ -1925,7 +1925,7 @@ public boolean setUrl (String url, String postData, String[] headers) {
 
 		// Use Webkit User-Agent
 		long [] user_agent_str_ptr = new long [1];
-		OS.g_object_get (settings, WebKitGTK.user_agent, user_agent_str_ptr, 0);
+		OS.g_object_get (settings, WebKitFFM.user_agent, user_agent_str_ptr, 0);
 		final String userAgent = Converter.cCharPtrToJavaString(user_agent_str_ptr[0], true);
 		final int lastRequest = w2_bug527738LastRequestCounter.incrementAndGet(); // Webkit 2 only
 		Thread send_request = new Thread(() -> {
@@ -2015,27 +2015,27 @@ public boolean setUrl (String url, String postData, String[] headers) {
 						byte [] mime_type_bytes = final_mime_type != null ? Converter.javaStringToCString(final_mime_type) : Converter.javaStringToCString("text/plain");
 						byte [] encoding_bytes = final_encoding_type != null ? Converter.wcsToMbcs(final_encoding_type, true) : new byte [] {0};
 						long gByte = OS.g_bytes_new(html_bytes, html_bytes.length);
-						WebKitGTK.webkit_web_view_load_bytes (webView, gByte, mime_type_bytes, encoding_bytes, uriBytes);
+						WebKitFFM.webkit_web_view_load_bytes (webView, gByte, mime_type_bytes, encoding_bytes, uriBytes);
 						OS.g_bytes_unref (gByte); // as per glib/tests/keyfile:test_bytes()..
-						OS.g_object_set (settings, WebKitGTK.user_agent, 0, 0);
+						OS.g_object_set (settings, WebKitFFM.user_agent, 0, 0);
 					});
 				}
 			}
 		});
 		send_request.start();
 	} else {
-		WebKitGTK.webkit_web_view_load_uri (webView, uriBytes);
+		WebKitFFM.webkit_web_view_load_uri (webView, uriBytes);
 	}
 
 	if (postData == null) {
-		OS.g_object_set (settings, WebKitGTK.user_agent, 0, 0);
+		OS.g_object_set (settings, WebKitFFM.user_agent, 0, 0);
 	}
 	return true;
 }
 
 @Override
 public void stop () {
-	WebKitGTK.webkit_web_view_stop_loading (webView);
+	WebKitFFM.webkit_web_view_stop_loading (webView);
 }
 
 /**
@@ -2093,16 +2093,16 @@ long webkit_create_web_view (long web_view, long frame) {
 }
 
 static long webkit_download_started(long webKitDownload) {
-	OS.g_signal_connect(webKitDownload, WebKitGTK.decide_destination, Proc3.getAddress(), DECIDE_DESTINATION);
-	OS.g_signal_connect(webKitDownload, WebKitGTK.failed, Proc3.getAddress(), FAILED);
-	OS.g_signal_connect(webKitDownload, WebKitGTK.finished, Proc2.getAddress(), FINISHED);
+	OS.g_signal_connect(webKitDownload, WebKitFFM.decide_destination, Proc3.getAddress(), DECIDE_DESTINATION);
+	OS.g_signal_connect(webKitDownload, WebKitFFM.failed, Proc3.getAddress(), FAILED);
+	OS.g_signal_connect(webKitDownload, WebKitFFM.finished, Proc2.getAddress(), FINISHED);
 	return 1;
 }
 
 
 static long webkit_download_decide_destination(long webKitDownload, long suggested_filename) {
 	final String fileName = getString(suggested_filename);
-	long webView = WebKitGTK.webkit_download_get_web_view(webKitDownload);
+	long webView = WebKitFFM.webkit_download_get_web_view(webKitDownload);
 	if (webView != 0) {
 		Browser browser = FindBrowser (webView);
 		if (browser == null || browser.isDisposed() || browser.isClosing) return 0;
@@ -2116,8 +2116,8 @@ static long webkit_download_decide_destination(long webKitDownload, long suggest
 			path = URI_FILEROOT + path;
 			byte[] uriBytes = Converter.wcsToMbcs (path, true);
 
-			WebKitGTK.webkit_download_set_allow_overwrite (webKitDownload, true);
-			WebKitGTK.webkit_download_set_destination (webKitDownload, uriBytes);
+			WebKitFFM.webkit_download_set_allow_overwrite (webKitDownload, true);
+			WebKitFFM.webkit_download_set_destination (webKitDownload, uriBytes);
 			((WebKit)browser.webBrowser).openDownloadWindow(webKitDownload, fileName);
 		}
 	}
@@ -2127,7 +2127,7 @@ static long webkit_download_decide_destination(long webKitDownload, long suggest
 static long webkit_download_finished(long download) {
 	// A failed signal may have been recorded prior. The finish signal is now being called.
 	if (!webKitDownloadStatus.containsKey(new LONG(download))) {
-		webKitDownloadStatus.put(new LONG(download), WebKitGTK.WEBKIT_DOWNLOAD_STATUS_FINISHED);
+		webKitDownloadStatus.put(new LONG(download), WebKitFFM.WEBKIT_DOWNLOAD_STATUS_FINISHED);
 	}
 	return 0;
 }
@@ -2135,7 +2135,7 @@ static long webkit_download_finished(long download) {
 static long webkit_download_failed(long download) {
 	// A cancel may have been issued resulting in this signal call. Preserve the original cause.
 	if (!webKitDownloadStatus.containsKey(new LONG(download))) {
-		webKitDownloadStatus.put(new LONG(download), WebKitGTK.WEBKIT_DOWNLOAD_STATUS_ERROR);
+		webKitDownloadStatus.put(new LONG(download), WebKitFFM.WEBKIT_DOWNLOAD_STATUS_ERROR);
 	}
 	return 0;
 }
@@ -2147,9 +2147,9 @@ static long webkit_download_failed(long download) {
  * - GTK4: https://webkitgtk.org/reference/webkitgtk/stable/signal.WebView.mouse-target-changed.html
  * */
 long webkit_mouse_target_changed (long web_view, long hit_test_result, long modifiers) {
-	if (WebKitGTK.webkit_hit_test_result_context_is_link(hit_test_result)){
-		long uri = WebKitGTK.webkit_hit_test_result_get_link_uri(hit_test_result);
-		long title = WebKitGTK.webkit_hit_test_result_get_link_title(hit_test_result);
+	if (WebKitFFM.webkit_hit_test_result_context_is_link(hit_test_result)){
+		long uri = WebKitFFM.webkit_hit_test_result_get_link_uri(hit_test_result);
+		long title = WebKitFFM.webkit_hit_test_result_get_link_title(hit_test_result);
 		return webkit_hovering_over_link(web_view, title, uri);
 	}
 
@@ -2186,21 +2186,21 @@ long webkit_hovering_over_link (long web_view, long title, long uri) {
 
 long webkit_decide_policy (long web_view, long decision, int decision_type, long user_data) {
 	switch (decision_type) {
-	case WebKitGTK.WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION:
+	case WebKitFFM.WEBKIT_POLICY_DECISION_TYPE_NAVIGATION_ACTION:
 		long request;
 		if (GTK.GTK4) {
-			long navigation = WebKitGTK. webkit_navigation_policy_decision_get_navigation_action(decision);
+			long navigation = WebKitFFM.webkit_navigation_policy_decision_get_navigation_action(decision);
 			if (navigation == 0) {
 				return 0;
 			}
-			request = WebKitGTK.webkit_navigation_action_get_request(navigation);
+			request = WebKitFFM.webkit_navigation_action_get_request(navigation);
 		} else {
-			request = WebKitGTK. webkit_navigation_policy_decision_get_request(decision);
+			request = WebKitFFM.webkit_navigation_policy_decision_get_request(decision);
 		}
 		if (request == 0){
 			return 0;
 		}
-		long uri = WebKitGTK.webkit_uri_request_get_uri (request);
+		long uri = WebKitFFM.webkit_uri_request_get_uri (request);
 		String url = getString(uri);
 		/*
 		* If the URI indicates that the page is being rendered from memory
@@ -2235,21 +2235,21 @@ long webkit_decide_policy (long web_view, long decision, int decision_type, long
 		if (newEvent.doit && !browser.isDisposed ()) {
 			if (jsEnabled != jsEnabledOnNextPage) {
 				jsEnabled = jsEnabledOnNextPage;
-				webkit_settings_set(WebKitGTK.enable_javascript, jsEnabled ? 1 : 0);
+				webkit_settings_set(WebKitFFM.enable_javascript, jsEnabled ? 1 : 0);
 			}
 		}
 		if(!newEvent.doit){
-			WebKitGTK.webkit_policy_decision_ignore (decision);
+			WebKitFFM.webkit_policy_decision_ignore (decision);
 		}
 		break;
-	case WebKitGTK.WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION:
+	case WebKitFFM.WEBKIT_POLICY_DECISION_TYPE_NEW_WINDOW_ACTION:
 		break;
-	case WebKitGTK.WEBKIT_POLICY_DECISION_TYPE_RESPONSE:
-		long response = WebKitGTK.webkit_response_policy_decision_get_response(decision);
-		long mime_type = WebKitGTK.webkit_uri_response_get_mime_type(response);
-		boolean canShow = WebKitGTK.webkit_web_view_can_show_mime_type (webView, mime_type) != 0;
+	case WebKitFFM.WEBKIT_POLICY_DECISION_TYPE_RESPONSE:
+		long response = WebKitFFM.webkit_response_policy_decision_get_response(decision);
+		long mime_type = WebKitFFM.webkit_uri_response_get_mime_type(response);
+		boolean canShow = WebKitFFM.webkit_web_view_can_show_mime_type (webView, mime_type) != 0;
 		if (!canShow) {
-			WebKitGTK.webkit_policy_decision_download (decision);
+			WebKitFFM.webkit_policy_decision_download (decision);
 			return 1;
 		}
 		break;
@@ -2262,13 +2262,13 @@ long webkit_decide_policy (long web_view, long decision, int decision_type, long
 
 long webkit_load_changed (long web_view, int status, long user_data) {
 	switch (status) {
-		case WebKitGTK.WEBKIT2_LOAD_COMMITTED: {
+		case WebKitFFM.WEBKIT2_LOAD_COMMITTED: {
 			// A committed page implies a running web process, possibly a newly spawned one.
 			webProcessTerminationReason = null;
-			long uri = WebKitGTK.webkit_web_view_get_uri (webView);
+			long uri = WebKitFFM.webkit_web_view_get_uri (webView);
 			return handleLoadCommitted (uri, true);
 		}
-		case WebKitGTK.WEBKIT2_LOAD_FINISHED: {
+		case WebKitFFM.WEBKIT2_LOAD_FINISHED: {
 			if (firstLoad) {
 				GtkAllocation allocation = new GtkAllocation ();
 				GTK.gtk_widget_get_allocation(browser.handle, allocation);
@@ -2304,14 +2304,14 @@ long webkit_load_changed (long web_view, int status, long user_data) {
 					if (javaHost != null) {
 						byte [] host = Converter.javaStringToCString(javaHost);
 						if (GTK.GTK4) {
-							WebKitGTK.webkit_network_session_allow_tls_certificate_for_host(
-									WebKitGTK.webkit_network_session_get_default(), tlsErrorCertificate, host);
+							WebKitFFM.webkit_network_session_allow_tls_certificate_for_host(
+									WebKitFFM.webkit_network_session_get_default(), tlsErrorCertificate, host);
 						} else {
-							long webkitcontext = WebKitGTK.webkit_web_view_get_context(web_view);
-							WebKitGTK.webkit_web_context_allow_tls_certificate_for_host(webkitcontext,
+							long webkitcontext = WebKitFFM.webkit_web_view_get_context(web_view);
+							WebKitFFM.webkit_web_context_allow_tls_certificate_for_host(webkitcontext,
 									tlsErrorCertificate, host);
 						}
-						WebKitGTK.webkit_web_view_reload (web_view);
+						WebKitFFM.webkit_web_view_reload (web_view);
 					} else {
 						System.err.println("***ERROR: Unable to parse host from URI!");
 					}
@@ -2343,14 +2343,14 @@ long webkit_load_failed_tls (long web_view, long failing_uri, long certificate, 
 		tlsErrorCertificate = certificate;
 		convertUri (failing_uri);
 		tlsErrorType = switch ((int) error) {
-		case WebKitGTK.G_TLS_CERTIFICATE_UNKNOWN_CA -> SWT.getMessage("SWT_InvalidCert_UnknownCA");
-		case WebKitGTK.G_TLS_CERTIFICATE_BAD_IDENTITY -> SWT.getMessage("SWT_InvalidCert_BadIdentity");
-		case WebKitGTK.G_TLS_CERTIFICATE_NOT_ACTIVATED -> SWT.getMessage("SWT_InvalidCert_NotActivated");
-		case WebKitGTK.G_TLS_CERTIFICATE_EXPIRED -> SWT.getMessage("SWT_InvalidCert_Expired");
-		case WebKitGTK.G_TLS_CERTIFICATE_REVOKED -> SWT.getMessage("SWT_InvalidCert_Revoked");
-		case WebKitGTK.G_TLS_CERTIFICATE_INSECURE -> SWT.getMessage("SWT_InvalidCert_Insecure");
-		case WebKitGTK.G_TLS_CERTIFICATE_GENERIC_ERROR -> SWT.getMessage("SWT_InvalidCert_GenericError");
-		case WebKitGTK.G_TLS_CERTIFICATE_VALIDATE_ALL -> SWT.getMessage("SWT_InvalidCert_ValidateAll");
+		case WebKitFFM.G_TLS_CERTIFICATE_UNKNOWN_CA -> SWT.getMessage("SWT_InvalidCert_UnknownCA");
+		case WebKitFFM.G_TLS_CERTIFICATE_BAD_IDENTITY -> SWT.getMessage("SWT_InvalidCert_BadIdentity");
+		case WebKitFFM.G_TLS_CERTIFICATE_NOT_ACTIVATED -> SWT.getMessage("SWT_InvalidCert_NotActivated");
+		case WebKitFFM.G_TLS_CERTIFICATE_EXPIRED -> SWT.getMessage("SWT_InvalidCert_Expired");
+		case WebKitFFM.G_TLS_CERTIFICATE_REVOKED -> SWT.getMessage("SWT_InvalidCert_Revoked");
+		case WebKitFFM.G_TLS_CERTIFICATE_INSECURE -> SWT.getMessage("SWT_InvalidCert_Insecure");
+		case WebKitFFM.G_TLS_CERTIFICATE_GENERIC_ERROR -> SWT.getMessage("SWT_InvalidCert_GenericError");
+		case WebKitFFM.G_TLS_CERTIFICATE_VALIDATE_ALL -> SWT.getMessage("SWT_InvalidCert_ValidateAll");
 		default -> SWT.getMessage("SWT_InvalidCert_GenericError");
 		};
 	}
@@ -2366,9 +2366,9 @@ long webkit_load_failed_tls (long web_view, long failing_uri, long certificate, 
  */
 long webkit_web_process_terminated (long web_view, int reason) {
 	webProcessTerminationReason = switch (reason) {
-	case WebKitGTK.WEBKIT_WEB_PROCESS_CRASHED -> "crashed";
-	case WebKitGTK.WEBKIT_WEB_PROCESS_EXCEEDED_MEMORY_LIMIT -> "exceeded its memory limit";
-	case WebKitGTK.WEBKIT_WEB_PROCESS_TERMINATED_BY_API -> "was terminated by API";
+	case WebKitFFM.WEBKIT_WEB_PROCESS_CRASHED -> "crashed";
+	case WebKitFFM.WEBKIT_WEB_PROCESS_EXCEEDED_MEMORY_LIMIT -> "exceeded its memory limit";
+	case WebKitFFM.WEBKIT_WEB_PROCESS_TERMINATED_BY_API -> "was terminated by API";
 	default -> "terminated (reason " + reason + ")";
 	};
 	System.err.println("SWT WebKit: The web process " + webProcessTerminationReason + " (URL: " + getUrl() + ")."
@@ -2406,7 +2406,7 @@ long webkit_notify_progress (long web_view, long pspec) {
 	event.display = browser.getDisplay ();
 	event.widget = browser;
 	double progress = 0;
-	progress = WebKitGTK.webkit_web_view_get_estimated_load_progress (webView);
+	progress = WebKitFFM.webkit_web_view_get_estimated_load_progress (webView);
 	event.current = (int) (progress * MAX_PROGRESS);
 	event.total = MAX_PROGRESS;
 	Runnable fireProgressChangedEvents = () -> {
@@ -2428,7 +2428,7 @@ long webkit_notify_progress (long web_view, long pspec) {
  * It doesn't look it would require a return value, so running in asyncExec should be fine.
  */
 long webkit_notify_title (long web_view, long pspec) {
-	long title = WebKitGTK.webkit_web_view_get_title (webView);
+	long title = WebKitFFM.webkit_web_view_get_title (webView);
 	String titleString;
 	if (title == 0) {
 		titleString = ""; //$NON-NLS-1$
@@ -2484,7 +2484,7 @@ private void addRequestHeaders(long requestHeaders, String[] headers){
 				if (!key.isEmpty() && !value.isEmpty()) {
 					byte[] nameBytes = Converter.wcsToMbcs (key, true);
 					byte[] valueBytes = Converter.wcsToMbcs (value, true);
-					WebKitGTK.soup_message_headers_append (requestHeaders, nameBytes, valueBytes);
+					WebKitFFM.soup_message_headers_append (requestHeaders, nameBytes, valueBytes);
 				}
 			}
 		}
@@ -2504,14 +2504,14 @@ long webkit_web_view_ready (long web_view) {
 	newEvent.display = browser.getDisplay ();
 	newEvent.widget = browser;
 
-	long properties = WebKitGTK.webkit_web_view_get_window_properties(webView);
-	newEvent.addressBar = webkit_settings_get(properties, WebKitGTK.locationbar_visible) != 0;
-	newEvent.menuBar = webkit_settings_get(properties, WebKitGTK.menubar_visible) != 0;
-	newEvent.statusBar = webkit_settings_get(properties, WebKitGTK.statusbar_visible) != 0;
-	newEvent.toolBar = webkit_settings_get(properties, WebKitGTK.toolbar_visible) != 0;
+	long properties = WebKitFFM.webkit_web_view_get_window_properties(webView);
+	newEvent.addressBar = webkit_settings_get(properties, WebKitFFM.locationbar_visible) != 0;
+	newEvent.menuBar = webkit_settings_get(properties, WebKitFFM.menubar_visible) != 0;
+	newEvent.statusBar = webkit_settings_get(properties, WebKitFFM.statusbar_visible) != 0;
+	newEvent.toolBar = webkit_settings_get(properties, WebKitFFM.toolbar_visible) != 0;
 
 	GdkRectangle rect = new GdkRectangle();
-	WebKitGTK.webkit_window_properties_get_geometry(properties, rect);
+	WebKitFFM.webkit_window_properties_get_geometry(properties, rect);
 	newEvent.location = new Point(Math.max(0, rect.x),Math.max(0, rect.y));
 
 	int width = rect.width;
@@ -2547,7 +2547,7 @@ private int webkit_settings_get(byte [] property) {
 	if (webView == 0) { // already disposed.
 		return -1; // error.
 	}
-	long settings = WebKitGTK.webkit_web_view_get_settings (webView);
+	long settings = WebKitFFM.webkit_web_view_get_settings (webView);
 	return webkit_settings_get(settings, property);
 }
 
@@ -2562,7 +2562,7 @@ private void webkit_settings_set(byte [] property, int value) {
 	if (webView == 0) { // already disposed.
 		return;
 	}
-	long settings = WebKitGTK.webkit_web_view_get_settings (webView);
+	long settings = WebKitFFM.webkit_web_view_get_settings (webView);
 	OS.g_object_set(settings, property, value, 0);
 }
 
@@ -2576,8 +2576,8 @@ private void closeSearchDialog() {
 		searchShellLocation = searchShell.getLocation();
 		searchShell.close();
 		if (searchText != null && webView != 0) {
-			long findController = WebKitGTK.webkit_web_view_get_find_controller(webView);
-			WebKitGTK.webkit_find_controller_search_finish(findController);
+			long findController = WebKitFFM.webkit_web_view_get_find_controller(webView);
+			WebKitFFM.webkit_find_controller_search_finish(findController);
 		}
 		searchText = null;
 	}
@@ -2633,9 +2633,9 @@ private void openSearchDialog() {
 			shell.setLocation(shell.getLocation().x + (e.x - xPos[0]), shell.getLocation().y + (e.y - yPos[0]));
 		}
 	});
-	long findController = WebKitGTK.webkit_web_view_get_find_controller(webView);
-	Runnable searchNext = () -> search(findController, text::getText, WebKitGTK::webkit_find_controller_search_next);
-	Runnable searchPrevious = () -> search(findController, text::getText, WebKitGTK::webkit_find_controller_search_previous);
+	long findController = WebKitFFM.webkit_web_view_get_find_controller(webView);
+	Runnable searchNext = () -> search(findController, text::getText, WebKitFFM::webkit_find_controller_search_next);
+	Runnable searchPrevious = () -> search(findController, text::getText, WebKitFFM::webkit_find_controller_search_previous);
 	next.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> searchNext.run()));
 	previous.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> searchPrevious.run()));
 	text.addKeyListener(KeyListener.keyPressedAdapter(e -> {
@@ -2645,7 +2645,7 @@ private void openSearchDialog() {
 	}));
 	shell.addDisposeListener(_ -> {
 		searchShellLocation = searchShell.getLocation();
-		WebKitGTK.webkit_find_controller_search_finish(findController);
+		WebKitFFM.webkit_find_controller_search_finish(findController);
 		searchShell = null;
 	});
 	shell.open();
@@ -2653,41 +2653,41 @@ private void openSearchDialog() {
 }
 
 private void search(long findController, Supplier<String> currentText, Consumer<Long> incrementSearch) {
-	int maxMatchesCount = WebKitGTK.G_MAXUINT; // TODO: how to set no max count here?
-	int searchOptions = WebKitGTK.WEBKIT_FIND_OPTIONS_WRAP_AROUND;
+	int maxMatchesCount = WebKitFFM.G_MAXUINT; // TODO: how to set no max count here?
+	int searchOptions = WebKitFFM.WEBKIT_FIND_OPTIONS_WRAP_AROUND;
 	String text = currentText.get();
 	if (!text.equals(searchText)) {
 		if (searchText != null) {
-			WebKitGTK.webkit_find_controller_search_finish(findController);
+			WebKitFFM.webkit_find_controller_search_finish(findController);
 		}
 		searchText = text;
 		byte[] textToSearch = Converter.wcsToMbcs(searchText, true);
-		WebKitGTK.webkit_find_controller_search(findController, textToSearch, searchOptions, maxMatchesCount);
+		WebKitFFM.webkit_find_controller_search(findController, textToSearch, searchOptions, maxMatchesCount);
 	} else {
 		incrementSearch.accept(Long.valueOf(findController));
 	}
 }
 
 static Object gtk4_convertToJava(long jsc_value) {
-	if (WebKitGTK.jsc_value_is_boolean(jsc_value)) {
-		return WebKitGTK.jsc_value_to_boolean(jsc_value);
-	} else if (WebKitGTK.jsc_value_is_number(jsc_value)) {
-		double result = WebKitGTK.jsc_value_to_double(jsc_value);
+	if (WebKitFFM.jsc_value_is_boolean(jsc_value)) {
+		return WebKitFFM.jsc_value_to_boolean(jsc_value);
+	} else if (WebKitFFM.jsc_value_is_number(jsc_value)) {
+		double result = WebKitFFM.jsc_value_to_double(jsc_value);
 		return Double.valueOf(result);
-	} else if (WebKitGTK.jsc_value_is_string(jsc_value)) {
-		long string = WebKitGTK.jsc_value_to_string(jsc_value);
+	} else if (WebKitFFM.jsc_value_is_string(jsc_value)) {
+		long string = WebKitFFM.jsc_value_to_string(jsc_value);
 		if (string == 0)
 			return ""; //$NON-NLS-1$
 		return Converter.cCharPtrToJavaString(string, true);
-	} else if (WebKitGTK.jsc_value_is_null(jsc_value) || WebKitGTK.jsc_value_is_undefined(jsc_value)) {
+	} else if (WebKitFFM.jsc_value_is_null(jsc_value) || WebKitFFM.jsc_value_is_undefined(jsc_value)) {
 		return null;
-	} else if (WebKitGTK.jsc_value_is_object(jsc_value)) {
-		long jsc_length = WebKitGTK.jsc_value_object_get_property(jsc_value, Converter.wcsToMbcs(PROPERTY_LENGTH, true));
-		if (WebKitGTK.jsc_value_is_number(jsc_length)) {
-			int length = WebKitGTK.jsc_value_to_int32(jsc_length);
+	} else if (WebKitFFM.jsc_value_is_object(jsc_value)) {
+		long jsc_length = WebKitFFM.jsc_value_object_get_property(jsc_value, Converter.wcsToMbcs(PROPERTY_LENGTH, true));
+		if (WebKitFFM.jsc_value_is_number(jsc_length)) {
+			int length = WebKitFFM.jsc_value_to_int32(jsc_length);
 			Object[] result = new Object[length];
 			for (int i = 0; i < length; i++) {
-				long jsc_value_at_i = WebKitGTK.jsc_value_object_get_property_at_index (jsc_value, i);
+				long jsc_value_at_i = WebKitFFM.jsc_value_object_get_property_at_index (jsc_value, i);
 				if (jsc_value_at_i != 0) {
 					result[i] = gtk4_convertToJava (jsc_value_at_i);
 				}
@@ -2701,40 +2701,40 @@ static Object gtk4_convertToJava(long jsc_value) {
 }
 
 static Object gtk3_convertToJava (long ctx, long value) {
-	int type = WebKitGTK.JSValueGetType (ctx, value);
+	int type = WebKitFFM.JSValueGetType (ctx, value);
 	switch (type) {
-		case WebKitGTK.kJSTypeBoolean: {
-			int result = (int)WebKitGTK.JSValueToNumber (ctx, value, null);
+		case WebKitFFM.kJSTypeBoolean: {
+			int result = (int)WebKitFFM.JSValueToNumber (ctx, value, null);
 			return result != 0;
 		}
-		case WebKitGTK.kJSTypeNumber: {
-			double result = WebKitGTK.JSValueToNumber (ctx, value, null);
+		case WebKitFFM.kJSTypeNumber: {
+			double result = WebKitFFM.JSValueToNumber (ctx, value, null);
 			return Double.valueOf(result);
 		}
-		case WebKitGTK.kJSTypeString: {
-			long string = WebKitGTK.JSValueToStringCopy (ctx, value, null);
+		case WebKitFFM.kJSTypeString: {
+			long string = WebKitFFM.JSValueToStringCopy (ctx, value, null);
 			if (string == 0) return ""; //$NON-NLS-1$
-			long length = WebKitGTK.JSStringGetMaximumUTF8CStringSize (string);
+			long length = WebKitFFM.JSStringGetMaximumUTF8CStringSize (string);
 			byte[] bytes = new byte[(int)length];
-			length = WebKitGTK.JSStringGetUTF8CString (string, bytes, length);
-			WebKitGTK.JSStringRelease (string);
+			length = WebKitFFM.JSStringGetUTF8CString (string, bytes, length);
+			WebKitFFM.JSStringRelease (string);
 			/* length-1 is needed below to exclude the terminator character */
 			return new String (bytes, 0, (int)length - 1, StandardCharsets.UTF_8);
 		}
-		case WebKitGTK.kJSTypeNull:
+		case WebKitFFM.kJSTypeNull:
 			// FALL THROUGH
-		case WebKitGTK.kJSTypeUndefined: return null;
-		case WebKitGTK.kJSTypeObject: {
+		case WebKitFFM.kJSTypeUndefined: return null;
+		case WebKitFFM.kJSTypeObject: {
 			byte[] bytes = (PROPERTY_LENGTH + '\0').getBytes (StandardCharsets.UTF_8); //$NON-NLS-1$
-			long propertyName = WebKitGTK.JSStringCreateWithUTF8CString (bytes);
-			long valuePtr = WebKitGTK.JSObjectGetProperty (ctx, value, propertyName, null);
-			WebKitGTK.JSStringRelease (propertyName);
-			type = WebKitGTK.JSValueGetType (ctx, valuePtr);
-			if (type == WebKitGTK.kJSTypeNumber) {
-				int length = (int)WebKitGTK.JSValueToNumber (ctx, valuePtr, null);
+			long propertyName = WebKitFFM.JSStringCreateWithUTF8CString (bytes);
+			long valuePtr = WebKitFFM.JSObjectGetProperty (ctx, value, propertyName, null);
+			WebKitFFM.JSStringRelease (propertyName);
+			type = WebKitFFM.JSValueGetType (ctx, valuePtr);
+			if (type == WebKitFFM.kJSTypeNumber) {
+				int length = (int)WebKitFFM.JSValueToNumber (ctx, valuePtr, null);
 				Object[] result = new Object[length];
 				for (int i = 0; i < length; i++) {
-					long current = WebKitGTK.JSObjectGetPropertyAtIndex (ctx, value, i, null);
+					long current = WebKitFFM.JSObjectGetPropertyAtIndex (ctx, value, i, null);
 					if (current != 0) {
 						result[i] = gtk3_convertToJava (ctx, current);
 					}
