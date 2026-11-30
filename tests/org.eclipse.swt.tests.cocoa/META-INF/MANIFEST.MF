@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Eclipse SWT Tests Macos/cocoa
 Bundle-SymbolicName: org.eclipse.swt.tests.cocoa
-Bundle-Version: 3.109.0.qualifier
+Bundle-Version: 3.109.100.qualifier
 Bundle-Vendor: Eclipse.org
 Require-Bundle: junit-jupiter-api;bundle-version="[5.14.0,6.0.0)",
  org.eclipse.swt,

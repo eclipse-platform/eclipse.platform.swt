@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Eclipse SWT Tests Windows/win32
 Bundle-SymbolicName: org.eclipse.swt.tests.win32
-Bundle-Version: 3.109.0.qualifier
+Bundle-Version: 3.109.100.qualifier
 Bundle-Vendor: Eclipse.org
 Require-Bundle: org.eclipse.swt
 Eclipse-BundleShape: dir
