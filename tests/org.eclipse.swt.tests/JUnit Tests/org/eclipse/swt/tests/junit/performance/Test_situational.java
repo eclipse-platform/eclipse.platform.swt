@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2017 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -39,16 +39,11 @@ import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.Tree;
-import org.eclipse.test.performance.Dimension;
-import org.eclipse.test.performance.Performance;
-import org.eclipse.test.performance.PerformanceMeter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Automated Performance Test Suite for class org.eclipse.swt.graphics.Color
- *
- * @see org.eclipse.swt.graphics.Color
+ * Times common SWT operations: widget creation, layout, drawing and text.
  */
 @SuppressWarnings("restriction")
 public class Test_situational extends SwtPerformanceTestCase {
@@ -75,10 +70,8 @@ public void setUp() {
 @Test
 public void test_createComposites() {
 	assumeFalse(Platform.PLATFORM.equalsIgnoreCase("cocoa"), "https://github.com/eclipse-platform/eclipse.platform.swt/issues/912 Very slow on Mac OS");
-	PerformanceMeter meter = createMeter("Create composites");
+	Meter meter = createMeter("Create composites");
 	int samples;
-
-	Performance.getDefault();
 
 	// Warm up.
 	for(samples = 0; samples < 2; samples++) {
@@ -111,11 +104,8 @@ public void test_createComposites() {
 
 @Test
 public void test_createWidgets() {
-	PerformanceMeter meter = createMeter("Create composites and widgets");
+	Meter meter = createMeter("Create composites and widgets");
 	int samples;
-
-	Performance performance = Performance.getDefault();
-	performance.tagAsGlobalSummary(meter, "Create composites and widgets", Dimension.ELAPSED_PROCESS);
 
 	for(samples = 0; samples < 10; samples++) {
 		Shell shell = new Shell(display);
@@ -148,7 +138,7 @@ public void test_createWidgets() {
 
 @Test
 public void test_layout() {
-	PerformanceMeter meter = createMeter("Layout Composites");
+	Meter meter = createMeter("Layout Composites");
 	int samples;
 
 	for(samples = 0; samples < 10; samples++) {
@@ -224,7 +214,7 @@ public void test_layout() {
 
 @Test
 public void test_imageDrawing() {
-	PerformanceMeter meter = createMeter("Draw on an image");
+	Meter meter = createMeter("Draw on an image");
 	int samples;
 
 	for(samples = 0; samples < 10; samples++) {
@@ -257,11 +247,7 @@ public void test_imageDrawing() {
 
 @Test
 public void test_windowDrawing() {
-	PerformanceMeter meter = createMeter("Draw on a window");
-	Performance performance= Performance.getDefault();
-	performance.setComment(meter,
-			Performance.EXPLAINS_DEGRADATION_COMMENT,
-			"Regression due to a issue on the Releng test machine");
+	Meter meter = createMeter("Draw on a window");
 
 	int samples;
 
@@ -306,7 +292,7 @@ public void test_windowDrawing() {
 
 @Test
 public void test_stringDrawing() {
-	PerformanceMeter meter = createMeterWithoutSummary("Draw strings using GC.drawText");
+	Meter meter = createMeter("Draw strings using GC.drawText");
 	int samples;
 
 	for(samples = 0; samples < 10; samples++) {
@@ -353,7 +339,7 @@ public void test_stringDrawing() {
 
 @Test
 public void test_fastStringDrawing() {
-	PerformanceMeter meter = createMeterWithoutSummary("Draw strings using GC.drawString()");
+	Meter meter = createMeter("Draw strings using GC.drawString()");
 	int samples;
 
 	for(samples = 0; samples < 10; samples++) {
