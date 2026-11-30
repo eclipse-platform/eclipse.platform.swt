@@ -2,7 +2,7 @@
 
 # You can run this locally to test changes with the act command https://nektosact.com/
 # For example, to run all GTK4 tests:
-#   act -j build-linux --matrix java:21 --matrix gtk:gtk4 --artifact-server-path $PWD/.artifacts
+#   act -j build-linux --matrix java:25 --matrix gtk:gtk4 --artifact-server-path $PWD/.artifacts
 # You may need to download runners on first run, act will ask but if you
 # want the big runner there is no progress as it downloads, so you can pull it with
 # docker directly:
