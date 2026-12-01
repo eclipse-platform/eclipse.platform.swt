@@ -29,18 +29,6 @@
   #pragma warning (disable: 4100)
 #endif
 
-#ifndef NO_GdkRectangle_1sizeof
-JNIEXPORT jint JNICALL WebKitGTK_NATIVE(GdkRectangle_1sizeof)
-	(JNIEnv *env, jclass that)
-{
-	jint rc = 0;
-	WebKitGTK_NATIVE_ENTER(env, that, GdkRectangle_1sizeof_FUNC);
-	rc = (jint)GdkRectangle_sizeof();
-	WebKitGTK_NATIVE_EXIT(env, that, GdkRectangle_1sizeof_FUNC);
-	return rc;
-}
-#endif
-
 #ifndef NO_JSObjectGetProperty
 JNIEXPORT jlong JNICALL WebKitGTK_NATIVE(JSObjectGetProperty)
 	(JNIEnv *env, jclass that, jlong arg0, jlong arg1, jlong arg2, jlongArray arg3)

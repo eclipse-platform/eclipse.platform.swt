@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2017 Red Hat Inc. All rights reserved.
+ * Copyright (c) 2017, 2026 Red Hat Inc. All rights reserved.
  * The contents of this file are made available under the terms
  * of the GNU Lesser General Public License (LGPL) Version 2.1 that
  * accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -21,5 +21,4 @@ public class GdkRectangle {
 	public int width;
 	/** @field cast=(gint) */
 	public int height;
-	public static final int sizeof = WebKitGTK.GdkRectangle_sizeof();
 }
