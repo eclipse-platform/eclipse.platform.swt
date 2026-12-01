@@ -7254,6 +7254,9 @@ LRESULT wmNotifyToolTip (NMTTCUSTOMDRAW nmcd, long lParam) {
 				}
 				if (drawForeground) {
 					int nSavedDC = OS.SaveDC (nmcd.hdc);
+					// The tooltip was sized from a measurement taken with the cell's own font, so the text
+					// has to be drawn with it as well; RestoreDC reverts the selection.
+					OS.SelectObject (nmcd.hdc, hFont);
 					int gridWidth = getLinesVisible () ? getGridLineWidthInPixels() : 0;
 					RECT insetRect = toolTipInset (cellRect);
 					OS.SetWindowOrgEx (nmcd.hdc, insetRect.left, insetRect.top, null);
