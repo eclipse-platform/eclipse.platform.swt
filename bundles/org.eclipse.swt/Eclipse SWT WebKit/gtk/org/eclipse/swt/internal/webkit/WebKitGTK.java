@@ -279,36 +279,6 @@ public static final native long webkit_credential_new(byte[] username, byte[] pa
 
 
 /** @method flags=dynamic */
-public static final native int webkit_dom_mouse_event_get_alt_key(long self);
-
-/** @method flags=dynamic */
-public static final native short webkit_dom_mouse_event_get_button(long self);
-
-/** @method flags=dynamic */
-public static final native int webkit_dom_mouse_event_get_ctrl_key(long self);
-
-/** @method flags=dynamic */
-public static final native int webkit_dom_mouse_event_get_meta_key(long self);
-
-/** @method flags=dynamic */
-public static final native long webkit_dom_mouse_event_get_screen_x(long self);
-
-/** @method flags=dynamic */
-public static final native long webkit_dom_mouse_event_get_screen_y(long self);
-
-/** @method flags=dynamic */
-public static final native int webkit_dom_mouse_event_get_shift_key(long self);
-
-/** @method flags=dynamic */
-public static final native long webkit_dom_ui_event_get_char_code(long self);
-
-/** @method flags=dynamic */
-public static final native long webkit_dom_ui_event_get_detail(long self);
-
-/** @method flags=dynamic */
-public static final native long webkit_dom_ui_event_get_key_code(long self);
-
-/** @method flags=dynamic */
 public static final native void webkit_download_cancel(long download);
 
 /** @method flags=dynamic */

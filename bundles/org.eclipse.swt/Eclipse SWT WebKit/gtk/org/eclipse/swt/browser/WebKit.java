@@ -175,7 +175,6 @@ class WebKit extends WebBrowser {
 	static final int MAX_PORT = 65535;
 	static final int MAX_PROGRESS = 100;
 	static final int[] MIN_VERSION = {2, 6, 0};
-	static final int SENTINEL_KEYPRESS = -1;
 	static final char SEPARATOR_FILE = File.separatorChar;
 	static final int STOP_PROPOGATE = 1;
 
@@ -1554,97 +1553,6 @@ public String getUrl () {
 		}
 	}
 	return url;
-}
-
-boolean handleDOMEvent (long event, int type) {
-	/*
-	* This method handles JS events that are received through the DOM
-	* listener API that was introduced in WebKitGTK 1.4.
-	*/
-	String typeString = null;
-	boolean isMouseEvent = false;
-	switch (type) {
-		case SWT.DragDetect: {
-			typeString = "dragstart"; //$NON-NLS-1$
-			isMouseEvent = true;
-			break;
-		}
-		case SWT.MouseDown: {
-			typeString = "mousedown"; //$NON-NLS-1$
-			isMouseEvent = true;
-			break;
-		}
-		case SWT.MouseMove: {
-			typeString = "mousemove"; //$NON-NLS-1$
-			isMouseEvent = true;
-			break;
-		}
-		case SWT.MouseUp: {
-			typeString = "mouseup"; //$NON-NLS-1$
-			isMouseEvent = true;
-			break;
-		}
-		case SWT.MouseWheel: {
-			typeString = "mousewheel"; //$NON-NLS-1$
-			isMouseEvent = true;
-			break;
-		}
-		case SWT.KeyDown: {
-			typeString = "keydown"; //$NON-NLS-1$
-			break;
-		}
-		case SWT.KeyUp: {
-			typeString = "keyup"; //$NON-NLS-1$
-			break;
-		}
-		case SENTINEL_KEYPRESS: {
-			typeString = "keypress"; //$NON-NLS-1$
-			break;
-		}
-	}
-
-	if (isMouseEvent) {
-		int screenX = (int)WebKitGTK.webkit_dom_mouse_event_get_screen_x (event);
-		int screenY = (int)WebKitGTK.webkit_dom_mouse_event_get_screen_y (event);
-		int button = (int)WebKitGTK.webkit_dom_mouse_event_get_button (event) + 1;
-		boolean altKey = WebKitGTK.webkit_dom_mouse_event_get_alt_key (event) != 0;
-		boolean ctrlKey = WebKitGTK.webkit_dom_mouse_event_get_ctrl_key (event) != 0;
-		boolean shiftKey = WebKitGTK.webkit_dom_mouse_event_get_shift_key (event) != 0;
-		boolean metaKey = WebKitGTK.webkit_dom_mouse_event_get_meta_key (event) != 0;
-		int detail = (int)WebKitGTK.webkit_dom_ui_event_get_detail (event);
-		boolean hasRelatedTarget = false; //WebKitGTK.webkit_dom_mouse_event_get_related_target (event) != 0;
-		return handleMouseEvent(typeString, screenX, screenY, detail, button, altKey, ctrlKey, shiftKey, metaKey, hasRelatedTarget);
-	}
-
-	/* key event */
-	int keyEventState = 0;
-	long eventPtr = GTK3.gtk_get_current_event ();
-	if (eventPtr != 0) {
-		int eventType = GDK.gdk_event_get_event_type(eventPtr);
-		int [] state = new int[1];
-		if (GTK.GTK4) {
-			state[0] = GDK.gdk_event_get_modifier_state(eventPtr);
-		} else {
-			GDK.gdk_event_get_state(eventPtr, state);
-		}
-		switch (eventType) {
-			case GDK.GDK_KEY_PRESS:
-			case GDK.GDK_KEY_RELEASE:
-				keyEventState = state[0];
-				break;
-		}
-		if (GTK.GTK4) {
-			OS.g_object_unref(eventPtr);
-		} else {
-			GDK.gdk_event_free (eventPtr);
-		}
-	}
-	int keyCode = (int)WebKitGTK.webkit_dom_ui_event_get_key_code (event);
-	int charCode = (int)WebKitGTK.webkit_dom_ui_event_get_char_code (event);
-	boolean altKey = (keyEventState & GDK.GDK_MOD1_MASK) != 0;
-	boolean ctrlKey = (keyEventState & GDK.GDK_CONTROL_MASK) != 0;
-	boolean shiftKey = (keyEventState & GDK.GDK_SHIFT_MASK) != 0;
-	return handleKeyEvent(typeString, keyCode, charCode, altKey, ctrlKey, shiftKey, false);
 }
 
 boolean handleEventFromFunction (Object[] arguments) {
