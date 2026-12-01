@@ -325,7 +325,14 @@ public static long win32_getHandle(Font font) {
  * @return a new font object containing the specified device and handle
  *
  * @noreference This method is not intended to be referenced by clients.
+ * @deprecated The font is labelled with the zoom of the primary monitor at display
+ *             creation, or of the shell whose monitor scaling changed last, which
+ *             is not necessarily the zoom of the control or drawable the font is
+ *             used with when monitors with different DPIs are in use. This method
+ *             was never intended to be called outside of SWT and will be removed
+ *             without a replacement.
  */
+@Deprecated(since = "2027-03", forRemoval = true)
 public static Font win32_new(Device device, long handle) {
 	int zoom = DPIUtil.getNativeDeviceZoom();
 	return win32_new(device, handle, zoom);
