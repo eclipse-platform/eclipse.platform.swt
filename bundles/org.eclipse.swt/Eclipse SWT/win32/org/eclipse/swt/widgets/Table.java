@@ -7311,9 +7311,13 @@ void destroyImageList() {
 	// the size of the image to the minimum (1,1) and then set the imageList to 0.
 	long hImageList = OS.ImageList_Create (1, 1, 0, 0, 0);
 	long oldStateImageList = OS.SendMessage (handle, OS.LVM_SETIMAGELIST, OS.LVSIL_STATE, hImageList);
-	long oldhImageList = OS.SendMessage (handle, OS.LVM_SETIMAGELIST, OS.LVSIL_SMALL, hImageList);
-	OS.ImageList_Destroy(oldStateImageList);
-	OS.ImageList_Destroy(oldhImageList);
+	/*
+	* Only the state image list is owned by the table. The LVSIL_SMALL image
+	* list is a handle of an ImageList that the Display shares among all
+	* controls, so it is only detached here and must not be destroyed.
+	*/
+	OS.SendMessage (handle, OS.LVM_SETIMAGELIST, OS.LVSIL_SMALL, hImageList);
+	if (oldStateImageList != 0) OS.ImageList_Destroy(oldStateImageList);
 	OS.SendMessage (handle, OS.LVM_SETIMAGELIST, OS.LVSIL_STATE, 0);
 	OS.SendMessage (handle, OS.LVM_SETIMAGELIST, OS.LVSIL_SMALL, 0);
 	OS.ImageList_Destroy(hImageList);

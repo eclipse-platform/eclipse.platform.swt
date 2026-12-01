@@ -13,26 +13,21 @@
  *******************************************************************************/
 package org.eclipse.swt.widgets;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.Color;
-import org.eclipse.swt.graphics.GC;
-import org.eclipse.swt.graphics.Image;
-import org.eclipse.swt.graphics.ImageData;
-import org.eclipse.swt.graphics.RGB;
-import org.eclipse.swt.graphics.Rectangle;
-import org.eclipse.swt.internal.PlatformSpecificExecutionExtension;
-import org.eclipse.swt.internal.win32.OS;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.eclipse.swt.*;
+import org.eclipse.swt.graphics.*;
+import org.eclipse.swt.internal.*;
+import org.eclipse.swt.internal.win32.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.*;
 
-/** Pins how a Table paints an unfocused selection in the dark theme. */
+/**
+ * Pins Win32-specific behavior of a {@link Table}: how it paints an unfocused
+ * selection in the dark theme, where it places its rows and how it handles zoom
+ * changes.
+ */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
 class TableWin32Tests {
 
@@ -131,6 +126,29 @@ class TableWin32Tests {
 
 		int y = table.getItem(0).getBounds().y;
 		assertTrue(y >= table.getHeaderHeight(), "First row at y=" + y + " is behind the header of height " + table.getHeaderHeight());
+	}
+
+	@Test
+	@ExtendWith(WithMonitorSpecificScalingExtension.class)
+	public void test_zoomChangeOfCheckTableKeepsImageListSharedWithOtherControls() {
+		Image image = new Image(display, 16, 16);
+		Shell otherShell = new Shell(display);
+		try {
+			Tree tree = new Tree(otherShell, SWT.NONE);
+			new TreeItem(tree, SWT.NONE).setImage(image);
+			table = new Table(shell, SWT.CHECK);
+			new TableItem(table, SWT.NONE).setImage(image);
+			assertSame(tree.imageList, table.imageList, "the controls share one image list");
+			long hTreeImageList = OS.SendMessage(tree.handle, OS.TVM_GETIMAGELIST, OS.TVSIL_NORMAL, 0);
+
+			DPITestUtil.changeDPIZoom(shell, shell.nativeZoom == 200 ? 100 : 200);
+
+			assertEquals(1, OS.ImageList_GetImageCount(hTreeImageList), "image list shown by the tree");
+			assertEquals(0, tree.imageList.indexOf(image), "index of the tree's image");
+		} finally {
+			otherShell.dispose();
+			image.dispose();
+		}
 	}
 
 	private void processEvents() {
