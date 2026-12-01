@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2021 IBM Corporation and others. All rights reserved.
+ * Copyright (c) 2000, 2026 IBM Corporation and others. All rights reserved.
  * The contents of this file are made available under the terms
  * of the GNU Lesser General Public License (LGPL) Version 2.1 that
  * accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -901,43 +901,6 @@ void setXExposeEventFields(JNIEnv *env, jobject lpObject, XExposeEvent *lpStruct
 	(*env)->SetIntField(env, lpObject, XExposeEventFc.width, (jint)lpStruct->width);
 	(*env)->SetIntField(env, lpObject, XExposeEventFc.height, (jint)lpStruct->height);
 	(*env)->SetIntField(env, lpObject, XExposeEventFc.count, (jint)lpStruct->count);
-}
-#endif
-
-#ifndef NO_XFocusChangeEvent
-typedef struct XFocusChangeEvent_FID_CACHE {
-	int cached;
-	jclass clazz;
-	jfieldID mode, detail;
-} XFocusChangeEvent_FID_CACHE;
-
-XFocusChangeEvent_FID_CACHE XFocusChangeEventFc;
-
-void cacheXFocusChangeEventFields(JNIEnv *env, jobject lpObject)
-{
-	if (XFocusChangeEventFc.cached) return;
-	cacheXAnyEventFields(env, lpObject);
-	XFocusChangeEventFc.clazz = (*env)->GetObjectClass(env, lpObject);
-	XFocusChangeEventFc.mode = (*env)->GetFieldID(env, XFocusChangeEventFc.clazz, "mode", "I");
-	XFocusChangeEventFc.detail = (*env)->GetFieldID(env, XFocusChangeEventFc.clazz, "detail", "I");
-	XFocusChangeEventFc.cached = 1;
-}
-
-XFocusChangeEvent *getXFocusChangeEventFields(JNIEnv *env, jobject lpObject, XFocusChangeEvent *lpStruct)
-{
-	if (!XFocusChangeEventFc.cached) cacheXFocusChangeEventFields(env, lpObject);
-	getXAnyEventFields(env, lpObject, (XAnyEvent *)lpStruct);
-	lpStruct->mode = (*env)->GetIntField(env, lpObject, XFocusChangeEventFc.mode);
-	lpStruct->detail = (*env)->GetIntField(env, lpObject, XFocusChangeEventFc.detail);
-	return lpStruct;
-}
-
-void setXFocusChangeEventFields(JNIEnv *env, jobject lpObject, XFocusChangeEvent *lpStruct)
-{
-	if (!XFocusChangeEventFc.cached) cacheXFocusChangeEventFields(env, lpObject);
-	setXAnyEventFields(env, lpObject, (XAnyEvent *)lpStruct);
-	(*env)->SetIntField(env, lpObject, XFocusChangeEventFc.mode, (jint)lpStruct->mode);
-	(*env)->SetIntField(env, lpObject, XFocusChangeEventFc.detail, (jint)lpStruct->detail);
 }
 #endif
 

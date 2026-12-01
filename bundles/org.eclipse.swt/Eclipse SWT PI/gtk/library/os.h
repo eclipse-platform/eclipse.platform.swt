@@ -82,7 +82,6 @@
 /* X Structures */
 #define NO_XExposeEvent
 #define NO_XEvent
-#define NO_XFocusChangeEvent
 #define NO_X_1EVENT_1TYPE
 #define NO_X_1EVENT_1WINDOW
 
@@ -122,11 +121,8 @@
 #define NO_gtk_1socket_1new
 #define NO_memmove__JLorg_eclipse_swt_internal_gtk_XExposeEvent_2J
 #define NO_memmove__ILorg_eclipse_swt_internal_gtk_XExposeEvent_2I
-#define NO_memmove__ILorg_eclipse_swt_internal_gtk_XFocusChangeEvent_2I
 #define NO_memmove__Lorg_eclipse_swt_internal_gtk_XExposeEvent_2JJ
 #define NO_memmove__Lorg_eclipse_swt_internal_gtk_XExposeEvent_2II
-#define NO_memmove__Lorg_eclipse_swt_internal_gtk_XFocusChangeEvent_2JJ
-#define NO_memmove__Lorg_eclipse_swt_internal_gtk_XFocusChangeEvent_2II
 
 #endif
 
