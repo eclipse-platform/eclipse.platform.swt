@@ -704,7 +704,8 @@ public Color getSystemColor (int id) {
 public Font getSystemFont () {
 	checkDevice ();
 	long hFont = OS.GetStockObject (OS.SYSTEM_FONT);
-	return Font.win32_new (this, hFont);
+	// Only non-auto-scalable devices reach this (Display overrides getSystemFont), where the zoom is ignored, so the value this call has always used is kept
+	return Font.win32_new (this, hFont, DPIUtil.getNativeDeviceZoom ());
 }
 
 /**
