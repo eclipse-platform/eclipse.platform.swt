@@ -932,56 +932,6 @@ void createHandle (int index) {
 }
 
 @Override
-long filterProc (long xEvent, long gdkEvent, long data2) {
-	if (OS.isWayland()) return 0;
-	int eventType = OS.X_EVENT_TYPE (xEvent);
-	if (eventType != OS.FocusOut && eventType != OS.FocusIn) return 0;
-	XFocusChangeEvent xFocusEvent = new XFocusChangeEvent();
-	OS.memmove (xFocusEvent, xEvent, XFocusChangeEvent.sizeof);
-	switch (eventType) {
-		case OS.FocusIn:
-			if (xFocusEvent.mode == OS.NotifyNormal || xFocusEvent.mode == OS.NotifyWhileGrabbed) {
-				switch (xFocusEvent.detail) {
-					case OS.NotifyNonlinear:
-					case OS.NotifyNonlinearVirtual:
-					case OS.NotifyAncestor:
-						display.activeShell = this;
-						display.activePending = false;
-						sendEvent (SWT.Activate);
-						if (isDisposed ()) return 0;
-						if (isCustomResize ()) {
-							GDK.gdk_window_invalidate_rect (gtk_widget_get_window (shellHandle), null, false);
-						}
-						break;
-				}
-			}
-			break;
-		case OS.FocusOut:
-			if (xFocusEvent.mode == OS.NotifyNormal || xFocusEvent.mode == OS.NotifyWhileGrabbed) {
-				switch (xFocusEvent.detail) {
-					case OS.NotifyNonlinear:
-					case OS.NotifyNonlinearVirtual:
-					case OS.NotifyVirtual:
-						Display display = this.display;
-						sendEvent (SWT.Deactivate);
-						setActiveControl (null);
-						if (display.activeShell == this) {
-							display.activeShell = null;
-							display.activePending = false;
-						}
-						if (isDisposed ()) return 0;
-						if (isCustomResize ()) {
-							GDK.gdk_window_invalidate_rect (gtk_widget_get_window (shellHandle), null, false);
-						}
-						break;
-				}
-			}
-			break;
-	}
-	return 0;
-}
-
-@Override
 Control findBackgroundControl () {
 	return (state & BACKGROUND) != 0 || backgroundImage != null ? this : null;
 }

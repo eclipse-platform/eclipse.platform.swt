@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2021 IBM Corporation and others. All rights reserved.
+ * Copyright (c) 2000, 2026 IBM Corporation and others. All rights reserved.
  * The contents of this file are made available under the terms
  * of the GNU Lesser General Public License (LGPL) Version 2.1 that
  * accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -268,17 +268,5 @@ void setXExposeEventFields(JNIEnv *env, jobject lpObject, XExposeEvent *lpStruct
 #define getXExposeEventFields(a,b,c) NULL
 #define setXExposeEventFields(a,b,c)
 #define XExposeEvent_sizeof() 0
-#endif
-
-#ifndef NO_XFocusChangeEvent
-void cacheXFocusChangeEventFields(JNIEnv *env, jobject lpObject);
-XFocusChangeEvent *getXFocusChangeEventFields(JNIEnv *env, jobject lpObject, XFocusChangeEvent *lpStruct);
-void setXFocusChangeEventFields(JNIEnv *env, jobject lpObject, XFocusChangeEvent *lpStruct);
-#define XFocusChangeEvent_sizeof() sizeof(XFocusChangeEvent)
-#else
-#define cacheXFocusChangeEventFields(a,b)
-#define getXFocusChangeEventFields(a,b,c) NULL
-#define setXFocusChangeEventFields(a,b,c)
-#define XFocusChangeEvent_sizeof() 0
 #endif
 

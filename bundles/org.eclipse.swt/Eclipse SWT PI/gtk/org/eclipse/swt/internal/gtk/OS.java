@@ -856,7 +856,6 @@ public static final native int PangoRectangle_sizeof();
 public static final native int XAnyEvent_sizeof();
 public static final native int XEvent_sizeof();
 public static final native int XExposeEvent_sizeof();
-public static final native int XFocusChangeEvent_sizeof();
 public static final native long localeconv_decimal_point();
 /**
  * @param path cast=(const char *)
@@ -880,16 +879,8 @@ public static final native long X_EVENT_WINDOW(long xevent);
 /** X11 Native methods and constants */
 public static final int CurrentTime = 0;
 public static final int Expose = 12;
-public static final int FocusIn = 9;
-public static final int FocusOut = 10;
 public static final int GraphicsExpose = 13;
 public static final int ExposureMask = 1 << 15;
-public static final int NotifyNormal = 0;
-public static final int NotifyWhileGrabbed = 3;
-public static final int NotifyAncestor = 0;
-public static final int NotifyVirtual = 1;
-public static final int NotifyNonlinear = 3;
-public static final int NotifyNonlinearVirtual = 4;
 public static final int RevertToParent = 2;
 public static final native int Call(long proc, long arg1, long arg2);
 public static final native long call(long function, long arg0, long arg1, long arg2, long arg3, long arg4, long arg5, long arg6);
@@ -950,12 +941,6 @@ public static final native void memmove(long dest, XExposeEvent src, long size);
  * @param size cast=(size_t)
  */
 public static final native void memmove(XExposeEvent dest, long src, long size);
-/**
- * @param dest cast=(void *),flags=no_in
- * @param src cast=(const void *)
- * @param size cast=(size_t)
- */
-public static final native void memmove(XFocusChangeEvent dest, long src, long size);
 
 
 /** Natives */

@@ -1196,10 +1196,6 @@ int fontHeight (long font, long widgetHandle) {
 	return OS.PANGO_PIXELS (ascent + descent);
 }
 
-long filterProc(long xEvent, long gdkEvent, long data2) {
-	return 0;
-}
-
 boolean filters (int eventType) {
 	return display.filters (eventType);
 }
