@@ -2776,6 +2776,7 @@ void enableWidget (boolean enabled) {
 	updateFullSelection ();
 }
 
+/** @param index receives, if a cell is found, the index of the column holding it, not its position in the column order. */
 boolean findCell (int x, int y, TreeItem [] item, int [] index, RECT [] cellRect, RECT [] itemRect) {
 	boolean found = false;
 	TVHITTESTINFO lpht = new TVHITTESTINFO ();
@@ -2802,12 +2803,13 @@ boolean findCell (int x, int y, TreeItem [] item, int [] index, RECT [] cellRect
 		if (hwndHeader != 0 && columnCount !=0) {
 			order = getColumnOrder();
 		}
-		index [0] = 0;
 		boolean quit = false;
-		while (index [0] < count && !quit) {
-			long hFont = item [0].fontHandle (order [index [0]]);
+		int position = 0;
+		while (position < count && !quit) {
+			index [0] = order [position];
+			long hFont = item [0].fontHandle (index [0]);
 			if (hFont != -1) hFont = OS.SelectObject (hDC, hFont);
-			cellRect [0] = item [0].getBounds (order [index [0]], true, false, true, false, true, hDC);
+			cellRect [0] = item [0].getBounds (index [0], true, false, true, false, true, hDC);
 			if (cellRect [0].left > rect.right) {
 				quit = true;
 			} else {
@@ -2816,7 +2818,7 @@ boolean findCell (int x, int y, TreeItem [] item, int [] index, RECT [] cellRect
 					if (isCustomToolTip ()) {
 						int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, lpht.hItem, OS.TVIS_SELECTED);
 						int detail = (state & OS.TVIS_SELECTED) != 0 ? SWT.SELECTED : 0;
-						Event event = sendMeasureItemEvent (item [0], order [index [0]], hDC, detail);
+						Event event = sendMeasureItemEvent (item [0], index [0], hDC, detail);
 						if (isDisposed () || item [0].isDisposed ()) break;
 						Rectangle boundsInPixels = Win32DPIUtils.pointToPixel(event.getBounds(), getAutoscalingZoom());
 						itemRect [0] = new RECT ();
@@ -2825,14 +2827,14 @@ boolean findCell (int x, int y, TreeItem [] item, int [] index, RECT [] cellRect
 						itemRect [0].top = boundsInPixels.y;
 						itemRect [0].bottom = boundsInPixels.y + boundsInPixels.height;
 					} else {
-						itemRect [0] = item [0].getBounds (order [index [0]], true, true, false, false, false, hDC);
+						itemRect [0] = item [0].getBounds (index [0], true, true, false, false, false, hDC);
 					}
 					if (itemRect [0].right > cellRect [0].right) found = true;
 					quit = true;
 				}
 			}
 			if (hFont != -1) OS.SelectObject (hDC, hFont);
-			if (!found) index [0]++;
+			if (!found) position++;
 		}
 		if (newFont != 0) OS.SelectObject (hDC, oldFont);
 		OS.ReleaseDC (handle, hDC);
@@ -5603,13 +5605,11 @@ String toolTipText (NMTTDISPINFO hdr) {
 		RECT [] cellRect = new RECT [1], itemRect = new RECT [1];
 		if (findCell (pt.x, pt.y, item, index, cellRect, itemRect)) {
 			String text = null;
-			int[] columnOrder = getColumnOrder();
-			int orderedIndex = columnOrder.length != 0 ? columnOrder [index[0]] : index[0];
-			if (orderedIndex == 0) {
+			if (index [0] == 0) {
 				text = item [0].text;
 			} else {
 				String[] strings = item [0].strings;
-				if (strings != null) text = strings [orderedIndex];
+				if (strings != null) text = strings [index [0]];
 			}
 			//TEMPORARY CODE
 			if (isCustomToolTip ()) text = " ";
@@ -8175,6 +8175,7 @@ LRESULT wmNotifyToolTip (NMTTCUSTOMDRAW nmcd, long lParam) {
 					OS.POINTSTOPOINT (pt, pos);
 					OS.ScreenToClient (handle, pt);
 					if (findCell (pt.x, pt.y, item, index, cellRect, itemRect)) {
+						boolean firstColumn = index [0] == getFirstColumnIndex ();
 						long hDC = OS.GetDC (handle);
 						long hFont = item [0].fontHandle (index [0]);
 						if (hFont == -1) hFont = OS.SendMessage (handle, OS.WM_GETFONT, 0, 0);
@@ -8209,16 +8210,16 @@ LRESULT wmNotifyToolTip (NMTTCUSTOMDRAW nmcd, long lParam) {
 							data.font = SWTFontProvider.getFont (display, hFont, nativeZoom);
 							GC gc = createNewGC(nmcd.hdc, data);
 							int x = cellRect [0].left + INSET;
-							if (index [0] != 0) x -= gridWidth;
+							if (!firstColumn) x -= gridWidth;
 							Image image = item [0].getImage (index [0]);
-							if (image != null || index [0] == 0) {
+							if (image != null || firstColumn) {
 								Point size = getImageSize ();
 								RECT imageRect = item [0].getBounds (index [0], false, true, false, false, false, hDC);
 								if (imageList == null) size.x = imageRect.right - imageRect.left;
 								if (image != null) {
 									int zoom = getAutoscalingZoom();
 									gc.drawImage (image, DPIUtil.pixelToPoint(x, zoom), DPIUtil.pixelToPoint(imageRect.top, zoom), DPIUtil.pixelToPoint(size.x, zoom), DPIUtil.pixelToPoint(size.y, zoom));
-									x += INSET + (index [0] == 0 ? 1 : 0);
+									x += INSET + (firstColumn ? 1 : 0);
 								}
 								x += size.x;
 							} else {

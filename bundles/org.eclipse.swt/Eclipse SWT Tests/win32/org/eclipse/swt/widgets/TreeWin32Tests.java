@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Arrays;
@@ -31,6 +32,7 @@ import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.internal.PlatformSpecificExecutionExtension;
+import org.eclipse.swt.internal.Win32DPIUtils;
 import org.eclipse.swt.internal.win32.OS;
 import org.eclipse.swt.internal.win32.RECT;
 import org.junit.jupiter.api.AfterEach;
@@ -38,7 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-/** Pins how a Tree paints hover and selection states, including a hover through native messages public API cannot send. */
+/** Pins how a Tree paints hover and selection states, and which column it resolves for a hovered cell. */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
 class TreeWin32Tests {
 
@@ -266,6 +268,60 @@ class TreeWin32Tests {
 		paintedTree.setBackground(new Color(DARK_BACKGROUND));
 		assertEquals(DARK_UNFOCUSED_SELECTION, rgbAt(COLUMN_WIDTH - 10));
 		assertEquals(DARK_UNFOCUSED_SELECTION, rgbAt(COLUMN_WIDTH + 10));
+	}
+
+	@Test
+	public void test_cellToolTipBelongsToTheColumnInCreationOrder() {
+		Tree tree = openTruncatedTree(new int[] { 0, 1, 2 });
+
+		for (int column = 0; column < COLUMNS; column++) {
+			assertEquals(column, toolTipColumnAt(tree, column));
+		}
+	}
+
+	@Test
+	public void test_cellToolTipBelongsToTheColumnInReorderedColumns() {
+		// a rotation, so that the order differs from its own inverse
+		Tree tree = openTruncatedTree(new int[] { 2, 0, 1 });
+
+		for (int column = 0; column < COLUMNS; column++) {
+			assertEquals(column, toolTipColumnAt(tree, column));
+		}
+	}
+
+	/** @return the column the tree resolves for the centre of the given column's cell, which its cell tool tip then paints. */
+	private int toolTipColumnAt(Tree tree, int column) {
+		TreeItem item = tree.getItem(0);
+		Rectangle cell = Win32DPIUtils.pointToPixel(item.getBounds(column), tree.getAutoscalingZoom());
+		int[] index = new int[1];
+		TreeItem[] foundItem = new TreeItem[1];
+		RECT[] cellRect = new RECT[1], itemRect = new RECT[1];
+		boolean found = tree.findCell(cell.x + cell.width / 2, cell.y + cell.height / 2, foundItem, index, cellRect,
+				itemRect);
+		assertTrue(found, "no truncated cell found in column " + column);
+		assertEquals(item, foundItem[0]);
+		return index[0];
+	}
+
+	/** Opens a tree whose cells are all too narrow for their text, so that each of them has a tool tip. */
+	private Tree openTruncatedTree(int[] columnOrder) {
+		Tree tree = new Tree(shell, SWT.FULL_SELECTION);
+		tree.setBounds(0, 30, 4 * COLUMN_WIDTH, 150);
+		String[] texts = new String[columnOrder.length];
+		for (int i = 0; i < columnOrder.length; i++) {
+			new TreeColumn(tree, SWT.LEFT).setWidth(COLUMN_WIDTH / 2);
+			texts[i] = "text that is far too long for column " + i;
+		}
+		new TreeItem(tree, SWT.NONE).setText(texts);
+		// SWT only draws the cell tool tip itself for an owner-drawn tree.
+		tree.addListener(SWT.MeasureItem, event -> {});
+		tree.setColumnOrder(columnOrder);
+		shell.setSize(5 * COLUMN_WIDTH, 250);
+		shell.open();
+		while (display.readAndDispatch()) {
+			// process all pending events
+		}
+		return tree;
 	}
 
 	private static Set<Integer> allColumns() {
