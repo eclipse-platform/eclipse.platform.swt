@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2025 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -66,8 +66,6 @@ static boolean loaded, swingInitialized;
 static native final long getAWTHandle (Object canvas);
 static native final void setDebug (Frame canvas, boolean debug);
 static native final Object initFrame (long handle);
-static native final void validateWithBounds (Frame frame, int x, int y, int w, int h);
-static native final void synthesizeWindowActivation (Frame frame, boolean doActivate);
 static native final void registerListeners (Frame frame);
 
 static synchronized void loadLibrary () {
