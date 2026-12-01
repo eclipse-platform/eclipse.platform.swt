@@ -24,7 +24,6 @@
 #endif
 
 typedef enum {
-	GdkRectangle_1sizeof_FUNC,
 	JSObjectGetProperty_FUNC,
 	JSObjectGetPropertyAtIndex_FUNC,
 	JSStringCreateWithUTF8CString_FUNC,

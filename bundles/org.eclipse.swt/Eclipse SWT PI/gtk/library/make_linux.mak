@@ -96,7 +96,7 @@ endif
 SWTPI_OBJECTS = swt.o os.o os_structs.o os_custom.o os_stats.o $(GTKX_OBJECTS)
 CAIRO_OBJECTS = swt.o cairo.o cairo_structs.o cairo_stats.o
 ATK_OBJECTS = swt.o atk.o atk_structs.o atk_custom.o atk_stats.o
-WEBKIT_OBJECTS = swt.o webkitgtk.o webkitgtk_structs.o webkitgtk_stats.o webkitgtk_custom.o
+WEBKIT_OBJECTS = swt.o webkitgtk.o webkitgtk_structs.o webkitgtk_stats.o
 GLX_OBJECTS = swt.o glx.o glx_structs.o glx_stats.o
 
 CFLAGS := $(CFLAGS) \
@@ -213,7 +213,7 @@ make_webkit: $(WEBKIT_LIB)
 $(WEBKIT_LIB): $(WEBKIT_OBJECTS)
 	$(CC) $(LFLAGS) -o $(WEBKIT_LIB) $(WEBKIT_OBJECTS) $(WEBKITLIBS)
 
-webkitgtk.o: webkitgtk.c webkitgtk_custom.h
+webkitgtk.o: webkitgtk.c
 	$(CC) $(CFLAGS) $(WEBKITCFLAGS) -c webkitgtk.c
 
 webkitgtk_structs.o: webkitgtk_structs.c
@@ -221,9 +221,6 @@ webkitgtk_structs.o: webkitgtk_structs.c
 
 webkitgtk_stats.o: webkitgtk_stats.c webkitgtk_stats.h
 	$(CC) $(CFLAGS) $(WEBKITCFLAGS) -c webkitgtk_stats.c
-
-webkitgtk_custom.o: webkitgtk_custom.c
-	$(CC) $(CFLAGS) $(WEBKITCFLAGS) -c webkitgtk_custom.c
 
 #
 # GLX lib

@@ -18,7 +18,7 @@ package org.eclipse.swt.internal.webkit;
 import org.eclipse.swt.internal.*;
 import org.eclipse.swt.internal.gtk.*;
 
-public class WebKitGTK extends C {
+public class WebKitGTK {
 
 	public static boolean LibraryLoaded;
 
@@ -611,8 +611,5 @@ public static final native void webkit_find_controller_search_previous(long find
 
 /** @method flags=dynamic */
 public static final native void webkit_find_controller_search_finish(long findController);
-
-/* --------------------- start SWT natives --------------------- */
-public static final native int GdkRectangle_sizeof();
 
 }

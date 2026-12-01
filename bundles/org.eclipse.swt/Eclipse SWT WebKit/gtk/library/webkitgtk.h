@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2022 IBM Corporation and others. All rights reserved.
+ * Copyright (c) 2009, 2026 IBM Corporation and others. All rights reserved.
  * The contents of this file are made available under the terms
  * of the GNU Lesser General Public License (LGPL) Version 2.1 that
  * accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -22,9 +22,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <glib-object.h>
-
-// For JNI bindings in webkitgtk.c to properly link to custom functions:
-#include "webkitgtk_custom.h"
 
 #include "swt.h"
 
