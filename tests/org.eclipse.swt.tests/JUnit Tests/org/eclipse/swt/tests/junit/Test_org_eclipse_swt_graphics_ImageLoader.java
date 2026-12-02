@@ -261,6 +261,42 @@ public void test_loadOnePixelWideRgbPng_bug3545() throws IOException {
 	}
 }
 
+@Test
+public void test_loadLzwTiff() throws IOException {
+	assertRedBlueHalves(loadImageData("lzw_16x16.tif"));
+	assertRedBlueHalves(loadImageData("lzw_predictor_16x16.tif"));
+	// long enough for 12 bit codes and a clear code
+	ImageData lzw = loadImageData("pattern_64x48_lzw.tif");
+	ImageData uncompressed = loadImageData("pattern_64x48.tif");
+	for (int y = 0; y < uncompressed.height; y++) {
+		for (int x = 0; x < uncompressed.width; x++) {
+			assertEquals(uncompressed.palette.getRGB(uncompressed.getPixel(x, y)), lzw.palette.getRGB(lzw.getPixel(x, y)),
+					"pixel " + x + "," + y);
+		}
+	}
+}
+
+@Test
+public void test_loadDeflateTiff() throws IOException {
+	assertRedBlueHalves(loadImageData("deflate_16x16.tif"));
+}
+
+private ImageData loadImageData(String resource) throws IOException {
+	try (InputStream in = getClass().getResourceAsStream(resource)) {
+		assertNotNull(in, "Test resource " + resource + " not found");
+		return new ImageData(in);
+	}
+}
+
+private static void assertRedBlueHalves(ImageData data) {
+	assertEquals(16, data.width);
+	assertEquals(16, data.height);
+	for (int y : new int[] { 1, 14 }) {
+		assertEquals(new RGB(255, 0, 0), data.palette.getRGB(data.getPixel(2, y)), "left pixel in row " + y);
+		assertEquals(new RGB(0, 0, 255), data.palette.getRGB(data.getPixel(13, y)), "right pixel in row " + y);
+	}
+}
+
 /* custom */
 boolean loaderListenerCalled;
 }
