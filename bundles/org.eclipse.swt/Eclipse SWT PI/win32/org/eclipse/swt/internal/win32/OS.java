@@ -1067,6 +1067,7 @@ public class OS extends C {
 	public static final int SM_CYDOUBLECLK = 37;
 	public static final int SM_CXEDGE = 0x2d;
 	public static final int SM_CXFOCUSBORDER = 83;
+	public static final int SM_CYFOCUSBORDER = 84;
 	public static final int SM_CXHSCROLL = 0x15;
 	public static final int SM_CXICON = 0x0b;
 	public static final int SM_CYICON = 0x0c;
