@@ -586,6 +586,13 @@ void updateDarkSystemTheme() {
 	applyDarkSystemTheme(menuItemToolTipHandle, display.useDarkModeExplorerTheme);
 }
 
+void updateTitleColoring() {
+	setTitleColoring(display.useShellTitleColoring);
+	/* DWM does not repaint the caption by itself on all Windows versions */
+	int flags = OS.SWP_NOMOVE | OS.SWP_NOSIZE | OS.SWP_NOZORDER | OS.SWP_NOACTIVATE | OS.SWP_DRAWFRAME;
+	OS.SetWindowPos(handle, 0, 0, 0, 0, 0, flags);
+}
+
 void setTitleColoring(boolean preferred) {
 	int attributeID = 0;
 	if (OsVersion.IS_WIN10_2004) {
