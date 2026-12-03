@@ -3550,6 +3550,7 @@ public boolean post(Event event) {
 		if (isDisposed ()) error (SWT.ERROR_DEVICE_DISPOSED);
 		if (event == null) error (SWT.ERROR_NULL_ARGUMENT);
 		long eventRef = 0;
+		long modifier = 0;
 		long eventSource = OS.CGEventSourceCreate(OS.kCGEventSourceStateHIDSystemState);
 		if (eventSource == 0) return false;
 		boolean returnValue = false;
@@ -3597,6 +3598,7 @@ public boolean post(Event event) {
 				if (vKey != -1) {
 					if (!isFnKey(vKey)) clearLatchedFn(eventSource);
 					eventRef = OS.CGEventCreateKeyboardEvent(eventSource, vKey, type == SWT.KeyDown);
+					modifier = modifierFlag(vKey);
 				}
 				break;
 			}
@@ -3667,12 +3669,38 @@ public boolean post(Event event) {
 				Thread.sleep(1);
 			} catch (Exception e) {
 			}
+			if (modifier != 0) waitForModifier (modifier, type == SWT.KeyDown);
 			returnValue = true;
 		}
 
 		if (eventSource != 0) OS.CFRelease(eventSource);
 		return returnValue;
 	}
+}
+
+/*
+ * The state updates asynchronously, and an event created before a posted modifier key arrived carries the old
+ * flags: a mouse event posted right after a Shift key-up would leave Shift held for all later events.
+ */
+static void waitForModifier (long modifier, boolean down) {
+	for (int i = 0; i < 50 && ((OS.objc_msgSend (OS.class_NSEvent, OS.sel_modifierFlags) & modifier) != 0) != down; i++) {
+		try {
+			Thread.sleep (1);
+		} catch (InterruptedException e) {
+			Thread.currentThread ().interrupt ();
+		}
+	}
+}
+
+/** The NSEvent modifier flag of a modifier key, or 0 for any other key. */
+static long modifierFlag (short vKey) {
+	return switch (vKey) {
+		case 56, 60 -> OS.NSEventModifierFlagShift;
+		case 59, 62 -> OS.NSEventModifierFlagControl;
+		case 58, 61 -> OS.NSAlternateKeyMask;
+		case 54, 55 -> OS.NSEventModifierFlagCommand;
+		default -> 0;
+	};
 }
 
 /*
