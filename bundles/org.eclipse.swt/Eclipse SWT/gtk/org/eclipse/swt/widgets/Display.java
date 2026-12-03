@@ -4503,7 +4503,8 @@ public boolean post (Event event) {
 				newButtonEvent.type = type == SWT.MouseDown ? GDK.GDK_BUTTON_PRESS : GDK.GDK_BUTTON_RELEASE;
 				newButtonEvent.window = gdkWindow;
 				newButtonEvent.send_event = 1;
-				newButtonEvent.time = GDK.GDK_CURRENT_TIME;
+				// an open menu ignores a release without a later time than its activation; the X server counts monotonic milliseconds too
+				newButtonEvent.time = (int) (System.nanoTime() / 1_000_000);
 				newButtonEvent.x = x[0];
 				newButtonEvent.y = y[0];
 				newButtonEvent.state = mask[0];
