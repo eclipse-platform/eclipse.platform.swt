@@ -1,0 +1,120 @@
+/*******************************************************************************
+ * Copyright (c) 2026 vogella GmbH and others.
+ *
+ * This program and the accompanying materials
+ * are made available under the terms of the Eclipse Public License 2.0
+ * which accompanies this distribution, and is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *******************************************************************************/
+package org.eclipse.swt.tests.win32.widgets;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.layout.RowLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.DateTime;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+public class Test_org_eclipse_swt_widgets_DateTime {
+
+	private Display display;
+	private Shell shell;
+
+	@BeforeEach
+	void setUp() {
+		display = Display.getDefault();
+		shell = new Shell(display);
+	}
+
+	@AfterEach
+	void tearDown() {
+		shell.dispose();
+	}
+
+	@Test
+	void dropDownIsLaidOutWhenColorsChangeItsVisualStyles() {
+		shell.setLayout(new RowLayout());
+		DateTime dateTime = new DateTime(shell, SWT.DATE | SWT.DROP_DOWN);
+		shell.pack();
+		shell.open();
+
+		for (Color background : new Color[] { new Color(0xFB, 0xF6, 0xE9), null }) {
+			dateTime.setBackground(background);
+			while (display.readAndDispatch()) {
+				// run the deferred layout
+			}
+			Point preferred = dateTime.computeSize(SWT.DEFAULT, SWT.DEFAULT);
+			assertEquals(preferred.x, dateTime.getSize().x, "background=" + background);
+		}
+	}
+
+	@Test
+	void dropDownShowsAllFieldsAfterItsColorsAreReset() {
+		shell.setLayout(new RowLayout());
+		Button focus = new Button(shell, SWT.PUSH);
+		DateTime reset = new DateTime(shell, SWT.DATE | SWT.DROP_DOWN);
+		reset.setDate(2026, 11, 3);
+		reset.setBackground(new Color(0x2F, 0x2F, 0x2F));
+		shell.pack();
+		shell.open();
+		// the focused field is scrolled into view while the control is too narrow
+		reset.setFocus();
+		dispatchEvents();
+		reset.setBackground(null);
+		dispatchEvents();
+
+		DateTime fresh = new DateTime(shell, SWT.DATE | SWT.DROP_DOWN);
+		fresh.setDate(2026, 11, 3);
+		shell.pack();
+		focus.setFocus();
+		dispatchEvents();
+		Point size = fresh.getSize();
+		assertEquals(size.x, reset.getSize().x);
+		reset.setSize(size);
+		dispatchEvents();
+		assertEquals(0, differentPixels(print(reset, size), print(fresh, size)));
+	}
+
+	private void dispatchEvents() {
+		while (display.readAndDispatch()) {
+			// run the deferred layout and paint
+		}
+	}
+
+	private static ImageData print(DateTime dateTime, Point size) {
+		Image image = new Image(dateTime.getDisplay(), size.x, size.y);
+		try {
+			GC gc = new GC(image);
+			try {
+				dateTime.print(gc);
+			} finally {
+				gc.dispose();
+			}
+			return image.getImageData();
+		} finally {
+			image.dispose();
+		}
+	}
+
+	private static int differentPixels(ImageData a, ImageData b) {
+		int count = 0;
+		for (int y = 0; y < a.height; y++) {
+			for (int x = 0; x < a.width; x++) {
+				if (!a.palette.getRGB(a.getPixel(x, y)).equals(b.palette.getRGB(b.getPixel(x, y)))) count++;
+			}
+		}
+		return count;
+	}
+}
