@@ -253,6 +253,9 @@ public class CTabFolder extends Composite {
 	Point oldSize;
 	Font oldFont;
 
+	// client area as of the last Resize event
+	private Rectangle lastClientArea;
+
 	// internal constants
 	static final int DEFAULT_WIDTH = 64;
 	static final int DEFAULT_HEIGHT = 64;
@@ -2162,10 +2165,16 @@ void onPaint(Event event) {
 
 void onResize(Event event) {
 	if (inDispose) return;
+	// tab controls' resizes come here too, but folder listeners never see them
+	boolean folderResized = event.widget == this;
+	// a pending update that updateItems() runs must compare with the new size
+	if (folderResized && updateFlags != 0) lastClientArea = getClientArea();
 	if (ignoreResize) return;
 	if (updateItems()) {
 		redrawTabs();
 	}
+	// the new item layout can wrap the top right control differently
+	if (folderResized) lastClientArea = getClientArea();
 	Point size = getSize();
 	if (oldSize == null) {
 		redraw();
@@ -4040,7 +4049,8 @@ void runUpdate() {
 	if (updateFlags == 0) return;
 	int flags = updateFlags;
 	updateFlags = 0;
-	Rectangle rectBefore = getClientArea();
+	// setters may already have changed the client area, so compare with what listeners last saw
+	Rectangle rectBefore = lastClientArea != null ? lastClientArea : getClientArea();
 	updateButtons();
 	updateTabHeight(false);
 	updateItems(selectedIndex);
