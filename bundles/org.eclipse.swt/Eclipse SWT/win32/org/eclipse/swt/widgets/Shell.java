@@ -577,6 +577,13 @@ void createBalloonTipHandle () {
 	OS.SetWindowLongPtr (balloonTipHandle, OS.GWLP_WNDPROC, display.windowProc);
 }
 
+void updateTitleColoring() {
+	setTitleColoring(display.useShellTitleColoring);
+	/* DWM does not repaint the caption by itself on all Windows versions */
+	int flags = OS.SWP_NOMOVE | OS.SWP_NOSIZE | OS.SWP_NOZORDER | OS.SWP_NOACTIVATE | OS.SWP_DRAWFRAME;
+	OS.SetWindowPos(handle, 0, 0, 0, 0, 0, flags);
+}
+
 void setTitleColoring(boolean preferred) {
 	int attributeID = 0;
 	if (OsVersion.IS_WIN10_2004) {
@@ -599,6 +606,10 @@ void setTitleColoring(boolean preferred) {
  * Informs the operating system that the application prefers a dark
  * theme for native components such as title bars, scrollbars, and
  * native dialogs.
+ * <p>
+ * A later change of the display's dark theme preference applies to all
+ * open shells and replaces this setting.
+ * </p>
  *
  * @param preferred true if the dark theme is preferred, false otherwise.
  *
