@@ -398,6 +398,62 @@ class WidgetWin32Tests {
 		assertEquals(scaledZoom, button.getAutoscalingZoom(), "All controls must be adapted to the new zoom");
 	}
 
+	@Test
+	public void testZoomChangeCompletesWhenChildIsDisposedDuringIt() {
+		Shell shell = new Shell(Display.getDefault());
+		try {
+			CountingLayout layout = new CountingLayout();
+			shell.setLayout(layout);
+			Composite composite = createCompositeWithChildren(shell);
+			// Like an application rebuilding its children on a zoom change, after their
+			// adaptation to the new zoom has already been scheduled
+			Control disposedChild = composite.getChildren()[0];
+			composite.addListener(SWT.ZoomChanged, event -> disposedChild.dispose());
+
+			int layoutCountBefore = layout.layoutCount;
+			DPITestUtil.changeDPIZoomOnMonitorChange(shell, shell.nativeZoom * 2);
+
+			assertTrue(disposedChild.isDisposed());
+			assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+					"The zoom change must complete despite the disposed child");
+			// One layout is caused by resizing the shell for the new zoom, the other one
+			// concludes the zoom change after all controls have been adapted
+			assertEquals(layoutCountBefore + 2, layout.layoutCount, "The shell must be laid out to conclude the zoom change");
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	@Test
+	public void testZoomChangeCompletesWhenShellIsDisposedDuringIt() {
+		Shell shell = new Shell(Display.getDefault());
+		try {
+			shell.setLayout(new CountingLayout());
+			Composite composite = createCompositeWithChildren(shell);
+			// Like an application closing the shell while the adaptation of its
+			// controls to the new zoom is still pending
+			composite.addListener(SWT.ZoomChanged, event -> shell.dispose());
+
+			DPITestUtil.changeDPIZoomOnMonitorChange(shell, shell.nativeZoom * 2);
+
+			assertTrue(shell.isDisposed());
+			assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+					"The zoom change of a disposed shell must complete");
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	private static Composite createCompositeWithChildren(Shell shell) {
+		Composite composite = new Composite(shell, SWT.NONE);
+		composite.setLayout(new CountingLayout());
+		for (int i = 0; i < 3; i++) {
+			new Button(composite, SWT.PUSH);
+		}
+		shell.setSize(400, 300);
+		return composite;
+	}
+
 	private static final class CountingLayout extends Layout {
 		int layoutCount;
 
