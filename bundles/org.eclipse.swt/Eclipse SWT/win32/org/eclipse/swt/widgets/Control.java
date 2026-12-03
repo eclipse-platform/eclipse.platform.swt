@@ -6155,11 +6155,8 @@ static class DPIChangeExecution {
 	private void enqueue(Control control, Runnable operation) {
 		display = control.display;
 		boolean processingScheduled = !queue.isEmpty();
-		queue.add(() -> {
-			if (!control.isDisposed()) {
-				operation.run();
-			}
-		});
+		// Never skipped for a disposed control, as the operation must still complete its task of the zoom change
+		queue.add(operation);
 		if (!processingScheduled) {
 			scheduleQueueProcessing();
 		}
