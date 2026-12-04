@@ -117,7 +117,7 @@ public class OleBrowserView extends ViewPart {
 		webCommandBackward.setText(OlePlugin.getResourceString("browser.Back.text"));
 		webCommandBackward.setImage(OlePlugin.images[OlePlugin.biBack]);
 		webCommandBackward.setEnabled(false);
-		webCommandBackward.addListener(SWT.Selection, e -> {
+		webCommandBackward.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.GoBack();
 		});
@@ -128,7 +128,7 @@ public class OleBrowserView extends ViewPart {
 		webCommandForward.setText(OlePlugin.getResourceString("browser.Forward.text"));
 		webCommandForward.setImage(OlePlugin.images[OlePlugin.biForward]);
 		webCommandForward.setEnabled(false);
-		webCommandForward.addListener(SWT.Selection, e -> {
+		webCommandForward.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.GoForward();
 		});
@@ -142,7 +142,7 @@ public class OleBrowserView extends ViewPart {
 		webCommandHome.setText(OlePlugin.getResourceString("browser.Home.text"));
 		webCommandHome.setImage(OlePlugin.images[OlePlugin.biHome]);
 		webCommandHome.setEnabled(false);
-		webCommandHome.addListener(SWT.Selection, e -> {
+		webCommandHome.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.GoHome();
 		});
@@ -153,7 +153,7 @@ public class OleBrowserView extends ViewPart {
 		webCommandStop.setText(OlePlugin.getResourceString("browser.Stop.text"));
 		webCommandStop.setImage(OlePlugin.images[OlePlugin.biStop]);
 		webCommandStop.setEnabled(false);
-		webCommandStop.addListener(SWT.Selection, e -> {
+		webCommandStop.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.Stop();
 		});
@@ -164,7 +164,7 @@ public class OleBrowserView extends ViewPart {
 		webCommandRefresh.setText(OlePlugin.getResourceString("browser.Refresh.text"));
 		webCommandRefresh.setImage(OlePlugin.images[OlePlugin.biRefresh]);
 		webCommandRefresh.setEnabled(false);
-		webCommandRefresh.addListener(SWT.Selection, e -> {
+		webCommandRefresh.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.Refresh();
 		});
@@ -178,7 +178,7 @@ public class OleBrowserView extends ViewPart {
 		webCommandSearch.setText(OlePlugin.getResourceString("browser.Search.text"));
 		webCommandSearch.setImage(OlePlugin.images[OlePlugin.biSearch]);
 		webCommandSearch.setEnabled(false);
-		webCommandSearch.addListener(SWT.Selection, e -> {
+		webCommandSearch.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.GoSearch();
 		});
@@ -203,7 +203,7 @@ public class OleBrowserView extends ViewPart {
 		gridData = new GridData(GridData.FILL_HORIZONTAL | GridData.VERTICAL_ALIGN_FILL);
 		webUrl.setLayoutData(gridData);
 		webUrl.addFocusListener(FocusListener
-				.focusGainedAdapter(e -> webNavigateButton.getShell().setDefaultButton(webNavigateButton)));
+				.focusGainedAdapter(_ -> webNavigateButton.getShell().setDefaultButton(webNavigateButton)));
 	
 		// Add a button to navigate to the web site specified in the Text area defined above
 		webNavigateButton = new Button(addressBar, SWT.PUSH);
@@ -211,7 +211,7 @@ public class OleBrowserView extends ViewPart {
 		webNavigateButton.setLayoutData(gridData);
 		webNavigateButton.setText(OlePlugin.getResourceString("browser.Go.text"));
 		webNavigateButton.setFont(OlePlugin.browserFont);
-		webNavigateButton.addListener(SWT.Selection, event -> {
+		webNavigateButton.addListener(SWT.Selection, _ -> {
 			if (webBrowser == null) return;
 			webBrowser.Navigate(webUrl.getText());
 		});

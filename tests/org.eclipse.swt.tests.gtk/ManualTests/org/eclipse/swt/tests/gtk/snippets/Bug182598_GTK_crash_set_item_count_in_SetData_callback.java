@@ -36,7 +36,7 @@ public class Bug182598_GTK_crash_set_item_count_in_SetData_callback {
 		shell.setLayout(new FillLayout());
 
 		final Tree tree = new Tree(shell, SWT.VIRTUAL);
-		tree.addListener(SWT.SetData, event -> {
+		tree.addListener(SWT.SetData, _ -> {
 			int itemCount = CRASH_WITH_DUMP ? 0 : 1;
 			// JVM will crash now without the patch for bug 182598
 			tree.setItemCount(itemCount);
@@ -57,7 +57,7 @@ public class Bug182598_GTK_crash_set_item_count_in_SetData_callback {
 
 		Button button = new Button(shell, SWT.NONE);
 		button.setText("Tree.clearAll()");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> tree.clearAll(true)));
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> tree.clearAll(true)));
 
 		shell.open();
 

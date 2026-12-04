@@ -146,7 +146,7 @@ public static void main(String [] args) {
 }
 
 static Image createImage(Display display, int width, int height) {
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		for (int x = -height; x < width; x += 4) {
 			gc.drawLine(x, 0, x + height, height);
 		}

@@ -93,7 +93,7 @@ public class Bug527564_exec_hang {
 		loadNewPage.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		loadNewPage.setText("Load new Page");
 		loadNewPage.addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> browser.setText("New page!" + count++)));
+				SelectionListener.widgetSelectedAdapter(_ -> browser.setText("New page!" + count++)));
 		return browser;
 	}
 

@@ -96,7 +96,7 @@ public Shell open(Display display) {
 	table = new Table(shell, SWT.SINGLE | SWT.BORDER | SWT.FULL_SELECTION);
 	table.setHeaderVisible(true);
 	table.setMenu(createPopUpMenu());
-	table.addSelectionListener(widgetDefaultSelectedAdapter(e -> {
+	table.addSelectionListener(widgetDefaultSelectedAdapter(_ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length > 0) editEntry(items[0]);
 	}));
@@ -105,7 +105,7 @@ public Shell open(Display display) {
 		column.setText(columnNames[i]);
 		column.setWidth(150);
 		final int columnIndex = i;
-		column.addSelectionListener(widgetSelectedAdapter(e -> sort(columnIndex)));
+		column.addSelectionListener(widgetSelectedAdapter(_ -> sort(columnIndex)));
 	}
 
 	newAddressBook();
@@ -444,11 +444,11 @@ private void createFileMenu(Menu menuBar) {
 	MenuItem subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("New_contact"));
 	subItem.setAccelerator(SWT.MOD1 + 'N');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> newEntry()));
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> newEntry()));
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Edit_contact"));
 	subItem.setAccelerator(SWT.MOD1 + 'E');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		editEntry(items[0]);
@@ -461,7 +461,7 @@ private void createFileMenu(Menu menuBar) {
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("New_address_book"));
 	subItem.setAccelerator(SWT.MOD1 + 'B');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		if (closeAddressBook()) {
 			newAddressBook();
 		}
@@ -471,7 +471,7 @@ private void createFileMenu(Menu menuBar) {
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Open_address_book"));
 	subItem.setAccelerator(SWT.MOD1 + 'O');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		if (closeAddressBook()) {
 			openAddressBook();
 		}
@@ -481,13 +481,13 @@ private void createFileMenu(Menu menuBar) {
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Save_address_book"));
 	subItem.setAccelerator(SWT.MOD1 + 'S');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> save()));
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> save()));
 
 	//File -> Save As.
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Save_book_as"));
 	subItem.setAccelerator(SWT.MOD1 + 'A');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> saveAs()));
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> saveAs()));
 
 
 	new MenuItem(menu, SWT.SEPARATOR);
@@ -495,7 +495,7 @@ private void createFileMenu(Menu menuBar) {
 	//File -> Exit.
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Exit"));
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> shell.close()));
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> shell.close()));
 }
 
 /**
@@ -535,7 +535,7 @@ private MenuItem createEditMenu(Menu menuBar) {
 	MenuItem subItem = new MenuItem(menu, SWT.PUSH);
 	subItem.setText(resAddressBook.getString("Edit"));
 	subItem.setAccelerator(SWT.MOD1 + 'E');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		editEntry(items[0]);
@@ -545,7 +545,7 @@ private MenuItem createEditMenu(Menu menuBar) {
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Copy"));
 	subItem.setAccelerator(SWT.MOD1 + 'C');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		copyBuffer = new String[table.getColumnCount()];
@@ -558,7 +558,7 @@ private MenuItem createEditMenu(Menu menuBar) {
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Paste"));
 	subItem.setAccelerator(SWT.MOD1 + 'V');
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		if (copyBuffer == null) return;
 		TableItem tableItem = new TableItem(table, SWT.NONE);
 		tableItem.setText(copyBuffer);
@@ -568,7 +568,7 @@ private MenuItem createEditMenu(Menu menuBar) {
 	//Edit -> Delete
 	subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("Delete"));
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		items[0].dispose();
@@ -602,7 +602,7 @@ private Menu createSortMenu() {
 		subitem = new MenuItem (submenu, SWT.NONE);
 		subitem.setText(columnNames [i]);
 		final int column = i;
-		subitem.addSelectionListener(widgetSelectedAdapter( e -> sort(column)));
+		subitem.addSelectionListener(widgetSelectedAdapter( _ -> sort(column)));
 
 	}
 
@@ -629,7 +629,7 @@ private void createSearchMenu(Menu menuBar) {
 	item = new MenuItem(searchMenu, SWT.NONE);
 	item.setText(resAddressBook.getString("Find"));
 	item.setAccelerator(SWT.MOD1 + 'F');
-	item.addSelectionListener(widgetSelectedAdapter( e -> {
+	item.addSelectionListener(widgetSelectedAdapter( _ -> {
 		searchDialog.setMatchCase(false);
 		searchDialog.setMatchWord(false);
 		searchDialog.setSearchDown(true);
@@ -642,7 +642,7 @@ private void createSearchMenu(Menu menuBar) {
 	item = new MenuItem(searchMenu, SWT.NONE);
 	item.setText(resAddressBook.getString("Find_next"));
 	item.setAccelerator(SWT.F3);
-	item.addSelectionListener(widgetSelectedAdapter( e -> searchDialog.open()));
+	item.addSelectionListener(widgetSelectedAdapter( _ -> searchDialog.open()));
 }
 
 /**
@@ -673,14 +673,14 @@ private Menu createPopUpMenu() {
 	//New
 	MenuItem item = new MenuItem(popUpMenu, SWT.PUSH);
 	item.setText(resAddressBook.getString("Pop_up_new"));
-	item.addSelectionListener(widgetSelectedAdapter( e -> newEntry()));
+	item.addSelectionListener(widgetSelectedAdapter( _ -> newEntry()));
 
 	new MenuItem(popUpMenu, SWT.SEPARATOR);
 
 	//Edit
 	item = new MenuItem(popUpMenu, SWT.PUSH);
 	item.setText(resAddressBook.getString("Pop_up_edit"));
-	item.addSelectionListener(widgetSelectedAdapter( e -> {
+	item.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		editEntry(items[0]);
@@ -689,7 +689,7 @@ private Menu createPopUpMenu() {
 	//Copy
 	item = new MenuItem(popUpMenu, SWT.PUSH);
 	item.setText(resAddressBook.getString("Pop_up_copy"));
-	item.addSelectionListener(widgetSelectedAdapter( e -> {
+	item.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		copyBuffer = new String[table.getColumnCount()];
@@ -701,7 +701,7 @@ private Menu createPopUpMenu() {
 	//Paste
 	item = new MenuItem(popUpMenu, SWT.PUSH);
 	item.setText(resAddressBook.getString("Pop_up_paste"));
-	item.addSelectionListener(widgetSelectedAdapter( e -> {
+	item.addSelectionListener(widgetSelectedAdapter( _ -> {
 		if (copyBuffer == null) return;
 		TableItem tableItem = new TableItem(table, SWT.NONE);
 		tableItem.setText(copyBuffer);
@@ -711,7 +711,7 @@ private Menu createPopUpMenu() {
 	//Delete
 	item = new MenuItem(popUpMenu, SWT.PUSH);
 	item.setText(resAddressBook.getString("Pop_up_delete"));
-	item.addSelectionListener(widgetSelectedAdapter( e -> {
+	item.addSelectionListener(widgetSelectedAdapter( _ -> {
 		TableItem[] items = table.getSelection();
 		if (items.length == 0) return;
 		items[0].dispose();
@@ -723,7 +723,7 @@ private Menu createPopUpMenu() {
 	//Find...
 	item = new MenuItem(popUpMenu, SWT.PUSH);
 	item.setText(resAddressBook.getString("Pop_up_find"));
-	item.addSelectionListener(widgetSelectedAdapter( e -> searchDialog.open()));
+	item.addSelectionListener(widgetSelectedAdapter( _ -> searchDialog.open()));
 
 	return popUpMenu;
 }
@@ -748,7 +748,7 @@ private void createHelpMenu(Menu menuBar) {
 	//Help -> About Text Editor
 	MenuItem subItem = new MenuItem(menu, SWT.NONE);
 	subItem.setText(resAddressBook.getString("About"));
-	subItem.addSelectionListener(widgetSelectedAdapter( e -> {
+	subItem.addSelectionListener(widgetSelectedAdapter( _ -> {
 		MessageBox box = new MessageBox(shell, SWT.NONE);
 		box.setText(resAddressBook.getString("About_1") + shell.getText());
 		box.setMessage(shell.getText() + resAddressBook.getString("About_2"));

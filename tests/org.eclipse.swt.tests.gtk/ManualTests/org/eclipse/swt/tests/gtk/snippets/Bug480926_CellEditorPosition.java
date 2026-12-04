@@ -50,13 +50,13 @@ public class Bug480926_CellEditorPosition {
 		treeEditor.horizontalAlignment = SWT.LEFT;
 		treeEditor.grabHorizontal = true;
 
-		tree.addMouseListener(MouseListener.mouseUpAdapter(e -> {
+		tree.addMouseListener(MouseListener.mouseUpAdapter(_ -> {
 			TreeItem item1 = tree.getSelection()[0];
 			Text text = new Text(tree, SWT.NONE);
 			treeEditor.setEditor(text, item1, 1);
 		}));
 
-		tree.addListener(SWT.PaintItem, event -> {
+		tree.addListener(SWT.PaintItem, _ -> {
 
 		});
 

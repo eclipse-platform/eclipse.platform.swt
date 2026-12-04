@@ -33,7 +33,7 @@ public class Bug552215_TreeFlickering_getClientArea {
 		tree.setHeaderVisible(true);
 
 		// This is what causes flickering
-		tree.addListener(SWT.EraseItem, event -> {
+		tree.addListener(SWT.EraseItem, _ -> {
 			tree.getClientArea();
 		});
 

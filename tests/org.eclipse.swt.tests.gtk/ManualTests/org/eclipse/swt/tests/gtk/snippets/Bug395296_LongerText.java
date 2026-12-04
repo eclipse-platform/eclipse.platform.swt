@@ -46,7 +46,7 @@ public class Bug395296_LongerText {
 
 		Button setItemText = new Button(shell, SWT.PUSH);
 		setItemText.setText("Set Item Text");
-		setItemText.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		setItemText.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			String text = textEntry.getText();
 			if (itemChange != null) {
 				itemChange.setText(text);

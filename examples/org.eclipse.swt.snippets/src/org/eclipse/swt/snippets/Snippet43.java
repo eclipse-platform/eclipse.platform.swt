@@ -32,7 +32,7 @@ public static void main (String [] args) {
 	Caret caret = new Caret (shell, SWT.NONE);
 	Color white = display.getSystemColor (SWT.COLOR_WHITE);
 	Color black = display.getSystemColor (SWT.COLOR_BLACK);
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		gc.setBackground (black);
 		gc.fillRectangle (0, 0, 20, 20);
 		gc.setForeground (white);

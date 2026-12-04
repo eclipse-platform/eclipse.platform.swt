@@ -30,7 +30,7 @@ public class Issue0254_NpeInComboMouseDownTest {
 		combo.setText("click me");
 		combo.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
 
-		combo.addListener(SWT.MouseDown, event -> combo.dispose());
+		combo.addListener(SWT.MouseDown, _ -> combo.dispose());
 
 		shell.setSize(400, 200);
 		shell.open();

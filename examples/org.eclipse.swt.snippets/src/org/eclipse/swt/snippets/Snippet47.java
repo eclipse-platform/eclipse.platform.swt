@@ -30,21 +30,21 @@ public static void main (String [] args) {
 	Shell shell = new Shell (display);
 	shell.setText("Snippet 47");
 
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		Color color = display.getSystemColor(SWT.COLOR_BLUE);
 		gc.setBackground(color);
 		gc.fillRectangle(new Rectangle(0, 0, 20, 20));
 	};
 	Image image = new Image(display, imageGcDrawer, 20, 20);
 
-	imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	imageGcDrawer = (gc, _, _) -> {
 		Color color = display.getSystemColor(SWT.COLOR_GREEN);
 		gc.setBackground(color);
 		gc.fillRectangle(new Rectangle(0, 0, 20, 20));
 	};
 	Image disabledImage = new Image(display, imageGcDrawer, 20, 20);
 
-	imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	imageGcDrawer = (gc, _, _) -> {
 		Color color = display.getSystemColor(SWT.COLOR_RED);
 		gc.setBackground(color);
 		gc.fillRectangle(new Rectangle(0, 0, 20, 20));

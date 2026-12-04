@@ -72,7 +72,7 @@ public class Bug262971_EraseItemNotSentScrolling {
 		});
 
 		table.getHorizontalBar().addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> System.out.println("scroll.selection")));
+				SelectionListener.widgetSelectedAdapter(_ -> System.out.println("scroll.selection")));
 
 		shell.pack();
 		shell.open();

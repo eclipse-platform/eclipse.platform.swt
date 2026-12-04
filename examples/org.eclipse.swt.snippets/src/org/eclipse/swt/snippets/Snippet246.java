@@ -49,7 +49,7 @@ public class Snippet246 {
 
 	private static void createImage() {
 		Font font = new Font(display, "Comic Sans MS", 48, SWT.BOLD);
-		ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+		ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			gc.setBackground(display.getSystemColor(SWT.COLOR_WHITE));
 			gc.fillRectangle(new Rectangle(0, 0, 174, 96));
 			gc.setFont(font);

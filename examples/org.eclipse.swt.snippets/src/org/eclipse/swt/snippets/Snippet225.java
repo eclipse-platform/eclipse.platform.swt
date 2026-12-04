@@ -47,7 +47,7 @@ public static void main(String[] args) {
 	}
 	Button button = new Button (shell, SWT.PUSH);
 	button.setText("Press for balloon tip");
-	button.addListener(SWT.Selection, event -> tip.setVisible(true));
+	button.addListener(SWT.Selection, _ -> tip.setVisible(true));
 	Rectangle clientArea = shell.getClientArea();
 	button.setLocation(clientArea.x, clientArea.y);
 	button.pack();

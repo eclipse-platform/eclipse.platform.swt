@@ -29,7 +29,7 @@ public class Bug517214_ComboReadOnlyWrongText {
 	combo.setItems ("Alpha");
 	Rectangle clientArea = shell.getClientArea ();
 	combo.setBounds (clientArea.x, clientArea.y, 200, 200);
-	shell.addMouseListener(MouseListener.mouseDownAdapter(e -> System.out.println("hello")));
+	shell.addMouseListener(MouseListener.mouseDownAdapter(_ -> System.out.println("hello")));
 	shell.pack ();
 	shell.open ();
 	while (!shell.isDisposed ()) {

@@ -36,7 +36,7 @@ public class Bug552096_TreeShowItemUnreliable {
 		final Tree tree = new Tree(shell, SWT.BORDER);
 		tree.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			final TreeItem rootNode = new TreeItem(tree, SWT.NONE, 0);
 			// Code below appends to the bottom of the Tree
 //			final TreeItem rootNode = new TreeItem(tree, SWT.NONE, tree.getItemCount());

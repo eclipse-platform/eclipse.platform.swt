@@ -39,7 +39,7 @@ public static void main(String[] args) {
 	final Text text = new Text(shell, SWT.MULTI | SWT.WRAP | SWT.BORDER);
 	text.setLayoutData(new GridData(TEXT_WIDTH, 10));
 	text.setText("Eclipse very good IDE to develop multiple RCP apps and other products");
-	text.addListener(SWT.Modify, event -> {
+	text.addListener(SWT.Modify, _ -> {
 		int currentHeight = text.getSize().y;
 		int preferredHeight = text.computeSize(TEXT_WIDTH, SWT.DEFAULT).y;
 		if (currentHeight != preferredHeight) {

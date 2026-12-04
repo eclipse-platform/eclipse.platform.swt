@@ -51,9 +51,9 @@ public static void main (String [] args) {
 				break;
 		}
 	});
-	c.addListener (SWT.FocusIn, e -> c.setBackground (red));
-	c.addListener (SWT.FocusOut, e -> c.setBackground (blue));
-	c.addListener (SWT.KeyDown, e -> System.out.println ("KEY"));
+	c.addListener (SWT.FocusIn, _ -> c.setBackground (red));
+	c.addListener (SWT.FocusOut, _ -> c.setBackground (blue));
+	c.addListener (SWT.KeyDown, _ -> System.out.println ("KEY"));
 	Text t = new Text (shell, SWT.SINGLE | SWT.BORDER);
 	t.setBounds (10, 85, 100, 32);
 

@@ -96,18 +96,18 @@ public class Bug528549_browser_MouseFocusEventListeners {
 		Button jsOnButton = new Button(shell, SWT.PUSH);
 		jsOnButton.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		jsOnButton.setText("JS Off");
-		jsOnButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> browser.setJavascriptEnabled(false)));
+		jsOnButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> browser.setJavascriptEnabled(false)));
 
 		Button jsOffButton = new Button(shell, SWT.PUSH);
 		jsOffButton.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		jsOffButton.setText("JS On");
-		jsOffButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> browser.setJavascriptEnabled(true)));
+		jsOffButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> browser.setJavascriptEnabled(true)));
 
 
 		Button loadNextPage = new Button(shell, SWT.PUSH);
 		loadNextPage.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		loadNextPage.setText("Load next page");
-		loadNextPage.addSelectionListener( SelectionListener.widgetSelectedAdapter(e -> browser.setText(getNewText())));
+		loadNextPage.addSelectionListener( SelectionListener.widgetSelectedAdapter(_ -> browser.setText(getNewText())));
 
 		browser.setText(getNewText());
 

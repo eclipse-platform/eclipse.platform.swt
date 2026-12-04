@@ -22,7 +22,7 @@ public class Bug79462_ChildShellsPositions {
 public static void main(String[] args) {
 	final Display display = new Display();
 	final Shell shell = new Shell(display);
-	shell.addListener (SWT.MouseDown, event -> {
+	shell.addListener (SWT.MouseDown, _ -> {
 		Shell dialog = new Shell (shell, SWT.DIALOG_TRIM);
 		dialog.setBounds (10, 10, 100, 100);
 		dialog.open();

@@ -35,7 +35,7 @@ public class Snippet315 {
 		button.setLayoutData(new GridData(GridData.GRAB_VERTICAL | GridData.GRAB_HORIZONTAL | GridData.HORIZONTAL_ALIGN_CENTER));
 		button.setText ("Tri-state");
 		/* Make the button toggle between three states */
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			if (button.getSelection()) {
 				if (!button.getGrayed()) {
 					button.setGrayed(true);
@@ -48,7 +48,7 @@ public class Snippet315 {
 			}
 		});
 		/* Read the tri-state button (application code) */
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			if (button.getGrayed()) {
 				System.out.println("Grayed");
 			} else {

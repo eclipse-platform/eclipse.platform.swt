@@ -138,7 +138,7 @@ public void test_setBackgroundSameValueDoesNotRedraw() throws InterruptedExcepti
 	cTabItem.setBackground(blue);
 	cTabItem.setSelectionBackground(blue);
 	AtomicInteger paints = new AtomicInteger();
-	cTabFolder.addListener(SWT.Paint, e -> paints.incrementAndGet());
+	cTabFolder.addListener(SWT.Paint, _ -> paints.incrementAndGet());
 	waitUntilNoPaints(paints);
 
 	paints.set(0);

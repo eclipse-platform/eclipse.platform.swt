@@ -365,7 +365,7 @@ public class MJ_Tree extends MJ_root {
 				System.err.println("COL_SIZE_ERROR 2 Expected:" + c2w + " actual:" + column2.getWidth());
 		};
 
-		comp.addControlListener(ControlListener.controlResizedAdapter(e -> {
+		comp.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 			Rectangle area = tree.getParent().getClientArea();
 			Point preferredSize = tree.computeSize(SWT.DEFAULT, SWT.DEFAULT);
 			int width = area.width - 2 * tree.getBorderWidth();

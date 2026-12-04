@@ -574,7 +574,7 @@ public static void processEvents(int timeoutMs, BooleanSupplier breakCondition) 
  */
 public static boolean waitEvent(Runnable trigger, Control control, int swtEvent, int timeoutMsec) {
 	AtomicBoolean eventReceived = new AtomicBoolean(false);
-	Listener listener = event -> {
+	Listener listener = _ -> {
 		eventReceived.set(true);
 	};
 
@@ -610,7 +610,7 @@ public static boolean waitEvent(Runnable trigger, Control control, int swtEvent,
 public static boolean waitAllEvents(Runnable trigger, Control control, Set<Integer> swtEvents, int timeoutMsec) {
 	Map<Integer, Listener> eventsLeftToReceive = new HashMap<>();
 	for (Integer swtEvent : swtEvents) {
-		Listener listener = event -> {
+		Listener listener = _ -> {
 			control.removeListener(swtEvent, eventsLeftToReceive.get(swtEvent));
 			eventsLeftToReceive.remove(swtEvent);
 		};
@@ -710,7 +710,7 @@ public static boolean hasPixel(Control control, Color expectedColor) {
  *         widget
  */
 public static boolean hasPixel(Control control, Color expectedColor, Rectangle rect) {
-	ImageGcDrawer noOpGcDrawer = (gc, height, width) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	GC gc = new GC(control);
 	final Image image = new Image(control.getDisplay(), noOpGcDrawer, control.getSize().x, control.getSize().y);
 	gc.copyArea(image, 0, 0);

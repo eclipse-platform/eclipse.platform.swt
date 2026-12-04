@@ -281,11 +281,11 @@ public class FileViewer {
 		final MenuItem simulateItem = new MenuItem(menu, SWT.CHECK);
 		simulateItem.setText(getResourceString("menu.File.SimulateOnly.text"));
 		simulateItem.setSelection(simulateOnly);
-		simulateItem.addSelectionListener(widgetSelectedAdapter(e -> simulateOnly = simulateItem.getSelection()));
+		simulateItem.addSelectionListener(widgetSelectedAdapter(_ -> simulateOnly = simulateItem.getSelection()));
 
 		MenuItem item = new MenuItem(menu, SWT.PUSH);
 		item.setText(getResourceString("menu.File.Close.text"));
-		item.addSelectionListener(widgetSelectedAdapter(e -> shell.close()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> shell.close()));
 	}
 
 	/**
@@ -301,7 +301,7 @@ public class FileViewer {
 
 		MenuItem item = new MenuItem(menu, SWT.PUSH);
 		item.setText(getResourceString("menu.Help.About.text"));
-		item.addSelectionListener(widgetSelectedAdapter(e -> {
+		item.addSelectionListener(widgetSelectedAdapter(_ -> {
 			MessageBox box = new MessageBox(shell, SWT.ICON_INFORMATION | SWT.OK);
 			box.setText(getResourceString("dialog.About.title"));
 			box.setMessage(getResourceString("dialog.About.description",
@@ -323,12 +323,12 @@ public class FileViewer {
 		item = new ToolItem(toolBar, SWT.PUSH);
 		item.setImage(iconCache.stockImages[iconCache.cmdParent]);
 		item.setToolTipText(getResourceString("tool.Parent.tiptext"));
-		item.addSelectionListener(widgetSelectedAdapter(e -> doParent()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> doParent()));
 		item = new ToolItem(toolBar, SWT.PUSH);
 		item.setImage(iconCache.stockImages[iconCache.cmdRefresh]);
 		item.setToolTipText(getResourceString("tool.Refresh.tiptext"));
-		item.addSelectionListener(widgetSelectedAdapter(e -> doRefresh()));
-		SelectionListener unimplementedListener = widgetSelectedAdapter(e -> {
+		item.addSelectionListener(widgetSelectedAdapter(_ -> doRefresh()));
+		SelectionListener unimplementedListener = widgetSelectedAdapter(_ -> {
 			MessageBox box = new MessageBox(shell, SWT.ICON_INFORMATION | SWT.OK);
 			box.setText(getResourceString("dialog.NotImplemented.title"));
 			box.setMessage(getResourceString("dialog.ActionNotImplemented.description"));
@@ -1629,7 +1629,7 @@ public class FileViewer {
 			GridLayout gridLayout = new GridLayout();
 			shell.setLayout(gridLayout);
 			shell.setText(getResourceString("progressDialog." + operationKeyName[style] + ".title"));
-			shell.addShellListener(ShellListener.shellClosedAdapter(e -> isCancelled = true));
+			shell.addShellListener(ShellListener.shellClosedAdapter(_ -> isCancelled = true));
 
 			messageLabel = new Label(shell, SWT.HORIZONTAL);
 			messageLabel.setLayoutData(new GridData(GridData.FILL_HORIZONTAL | GridData.VERTICAL_ALIGN_FILL));
@@ -1648,7 +1648,7 @@ public class FileViewer {
 			cancelButton = new Button(shell, SWT.PUSH);
 			cancelButton.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_END | GridData.VERTICAL_ALIGN_FILL));
 			cancelButton.setText(getResourceString("progressDialog.cancelButton.text"));
-			cancelButton.addSelectionListener(widgetSelectedAdapter(e -> {
+			cancelButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 				isCancelled = true;
 				cancelButton.setEnabled(false);
 			}));

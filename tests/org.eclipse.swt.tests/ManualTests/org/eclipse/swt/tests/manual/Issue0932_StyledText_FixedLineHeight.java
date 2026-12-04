@@ -164,7 +164,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 
 			final Button btnPopulate = new Button(cmpControls, SWT.PUSH);
 			btnPopulate.setText("Populate (may be slow)");
-			btnPopulate.addListener(SWT.Selection, e -> {
+			btnPopulate.addListener(SWT.Selection, _ -> {
 				class CharInfo {
 					public char character;
 					public int  ascent;
@@ -314,7 +314,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 		};
 		onChosenFont.run();
 
-		btnChooseFont.addListener(SWT.Selection, e -> {
+		btnChooseFont.addListener(SWT.Selection, _ -> {
 			final FontDialog fontDialog = new FontDialog(shell);
 			FontData newFontData = fontDialog.open();
 			if (null != newFontData) {
@@ -323,7 +323,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 			}
 		});
 
-		btnCreate.addListener(SWT.Selection, e -> {
+		btnCreate.addListener(SWT.Selection, _ -> {
 			final boolean useFixedHeight = btnUseFixedHeight.getSelection();
 			final boolean useBackgrounds = btnUseBackgrounds.getSelection();
 
@@ -367,7 +367,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 
 				final Button btnSetStyles = new Button(textControls, SWT.PUSH);
 				btnSetStyles.setText("Set styles");
-				btnSetStyles.addListener(SWT.Selection, e2 -> {
+				btnSetStyles.addListener(SWT.Selection, _ -> {
 					StyleRange style = new StyleRange();
 					style.start = styledText.getSelection().x;
 					style.length = styledText.getSelection().y - styledText.getSelection().x;
@@ -401,7 +401,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 
 				final Button btnResetLineHeight = new Button(textControls, SWT.PUSH);
 				btnResetLineHeight.setText("Reset line height");
-				btnResetLineHeight.addListener(SWT.Selection, e2 -> {
+				btnResetLineHeight.addListener(SWT.Selection, _ -> {
 					String oldText = styledText.getText();
 					// Hack: setText() + setFont() causes StyledText to forget cached line height.
 					// Setting empty text is needed, because 'StyledText.resetCache()' recalculates
@@ -415,7 +415,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 
 				final Label lblCurHeight = new Label(textControls, 0);
 				lblCurHeight.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false));
-				styledText.addListener(SWT.Paint, e2 -> {
+				styledText.addListener(SWT.Paint, _ -> {
 					final int lineH = styledText.getLineHeight();
 					final int lineA = styledText.getBaseline();
 					final int lineD = lineH - lineA;
@@ -426,7 +426,7 @@ public class Issue0932_StyledText_FixedLineHeight {
 			// Set selected font
 			final Font font = new Font(display, selectedFontData[0]);
 			styledText.setFont(font);
-			styledText.addListener(SWT.Dispose, e2 -> font.dispose());
+			styledText.addListener(SWT.Dispose, _ -> font.dispose());
 
 			if (btnUseAdvancedGC.getSelection()) {
 				// Our listener must be first to trigger GDI+ mode in GC

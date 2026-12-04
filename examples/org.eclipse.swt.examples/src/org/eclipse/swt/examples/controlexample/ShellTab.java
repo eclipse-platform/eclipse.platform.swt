@@ -106,11 +106,11 @@ class ShellTab extends Tab {
 		final Button button = new Button(currentShell, SWT.CHECK);
 		button.setBounds(20, 20, 120, 30);
 		button.setText(ControlExample.getResourceString("FullScreen"));
-		button.addSelectionListener(widgetSelectedAdapter(e -> currentShell.setFullScreen(button.getSelection())));
+		button.addSelectionListener(widgetSelectedAdapter(_ -> currentShell.setFullScreen(button.getSelection())));
 		Button close = new Button(currentShell, SWT.PUSH);
 		close.setBounds(160, 20, 120, 30);
 		close.setText(ControlExample.getResourceString("Close"));
-		close.addListener(SWT.Selection, event1 -> {currentShell.dispose(); shellCount--;});
+		close.addListener(SWT.Selection, _ -> {currentShell.dispose(); shellCount--;});
 
 		/* Set the size, title, and image, and open the shell */
 		currentShell.setSize (300, 100);
@@ -235,7 +235,7 @@ class ShellTab extends Tab {
 
 		/* Add the listeners */
 		createButton.addSelectionListener(widgetSelectedAdapter(this::createButtonSelected));
-		closeAllButton.addSelectionListener(widgetSelectedAdapter(e -> closeAllShells ()));
+		closeAllButton.addSelectionListener(widgetSelectedAdapter(_ -> closeAllShells ()));
 		SelectionListener decorationButtonListener = widgetSelectedAdapter(this::decorationButtonSelected);
 		noTrimButton.addSelectionListener (decorationButtonListener);
 		noMoveButton.addSelectionListener(decorationButtonListener);

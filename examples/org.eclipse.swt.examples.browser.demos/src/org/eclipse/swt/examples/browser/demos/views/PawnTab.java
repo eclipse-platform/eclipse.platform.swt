@@ -77,7 +77,7 @@ public class PawnTab {
 		Menu menu = new Menu(browser.getShell(), SWT.POP_UP);
 		MenuItem item2 = new MenuItem(menu, SWT.PUSH);
 		item2.setText("End Game");
-		item2.addListener(SWT.Selection, e -> {
+		item2.addListener(SWT.Selection, _ -> {
 			game = null;
 			isWhite = true;
 			cntWhite = 0; cntBlack = 0;

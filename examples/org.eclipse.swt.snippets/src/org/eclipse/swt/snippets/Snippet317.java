@@ -73,7 +73,7 @@ public static void main(String [] args) {
 		}
 	});
 
-	Listener navigateListener = event -> browser.setUrl(location.getText());
+	Listener navigateListener = _ -> browser.setUrl(location.getText());
 	go.addListener(SWT.Selection, navigateListener);
 	location.addListener(SWT.DefaultSelection, navigateListener);
 

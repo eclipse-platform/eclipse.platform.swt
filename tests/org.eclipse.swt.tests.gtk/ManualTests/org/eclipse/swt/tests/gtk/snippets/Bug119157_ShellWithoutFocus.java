@@ -33,7 +33,7 @@ public class Bug119157_ShellWithoutFocus {
 		main.setLayout(new FillLayout());
 		Button button = new Button(main, SWT.PUSH);
 		button.setText("Press me");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			if (dialog == null) {
 				dialog = new Shell(main);
 				dialog.setLayout(new FillLayout());
@@ -45,7 +45,7 @@ public class Bug119157_ShellWithoutFocus {
 				list.add("the second time.");
 				Button button1 = new Button(dialog, SWT.PUSH);
 				button1.setText("OK");
-				button1.addListener(SWT.Selection, event1 -> dialog.setVisible(false));
+				button1.addListener(SWT.Selection, _ -> dialog.setVisible(false));
 				dialog.setSize(400, 200);
 			}
 			dialog.setVisible(true);

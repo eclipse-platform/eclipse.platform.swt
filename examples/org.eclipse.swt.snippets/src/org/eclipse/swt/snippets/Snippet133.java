@@ -74,24 +74,24 @@ public class Snippet133 {
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText("&Open...");
 		item.setAccelerator(SWT.CTRL + 'O');
-		item.addSelectionListener(widgetSelectedAdapter(e-> menuOpen()));
+		item.addSelectionListener(widgetSelectedAdapter(_-> menuOpen()));
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText("Font...");
-		item.addSelectionListener(widgetSelectedAdapter(e-> menuFont()));
+		item.addSelectionListener(widgetSelectedAdapter(_-> menuFont()));
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText("Foreground Color...");
-		item.addSelectionListener(widgetSelectedAdapter(e-> menuForegroundColor()));
+		item.addSelectionListener(widgetSelectedAdapter(_-> menuForegroundColor()));
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText("Background Color...");
-		item.addSelectionListener(widgetSelectedAdapter(e-> menuBackgroundColor()));
+		item.addSelectionListener(widgetSelectedAdapter(_-> menuBackgroundColor()));
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText("&Print...");
 		item.setAccelerator(SWT.CTRL + 'P');
-		item.addSelectionListener(widgetSelectedAdapter(e-> menuPrint()));
+		item.addSelectionListener(widgetSelectedAdapter(_-> menuPrint()));
 		new MenuItem(fileMenu, SWT.SEPARATOR);
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText("E&xit");
-		item.addSelectionListener(widgetSelectedAdapter(e->	shell.dispose()));
+		item.addSelectionListener(widgetSelectedAdapter(_->	shell.dispose()));
 
 		shell.open();
 		while (!shell.isDisposed()) {

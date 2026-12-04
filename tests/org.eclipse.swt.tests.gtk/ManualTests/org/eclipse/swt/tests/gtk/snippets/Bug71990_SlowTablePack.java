@@ -55,7 +55,7 @@ public class Bug71990_SlowTablePack {
 		final Table t1 = makeTable(c1);
 		final Table t2 = makeTable(c2);
 
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			long st = System.currentTimeMillis();
 
 			if (layout.topControl == c1) {

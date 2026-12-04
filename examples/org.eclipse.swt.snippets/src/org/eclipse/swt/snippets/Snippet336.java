@@ -81,7 +81,7 @@ public static void main(String[] args) {
 	label.setText("Progress");
 	final Scale scale = new Scale (group, SWT.NONE);
 	scale.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
-	scale.addListener(SWT.Selection, event -> {
+	scale.addListener(SWT.Selection, _ -> {
 		TaskItem item1 = getTaskBarItem();
 		if (item1 != null) item1.setProgress(scale.getSelection());
 	});
@@ -102,13 +102,13 @@ public static void main(String[] args) {
 	text.setLayoutData(data);
 	button = new Button(group, SWT.PUSH);
 	button.setText("Set");
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		TaskItem item1 = getTaskBarItem();
 		if (item1 != null) item1.setOverlayText(text.getText());
 	});
 	button = new Button(group, SWT.PUSH);
 	button.setText("Clear");
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		text.setText("");
 		TaskItem item1 = getTaskBarItem();
 		if (item1 != null) item1.setOverlayText("");

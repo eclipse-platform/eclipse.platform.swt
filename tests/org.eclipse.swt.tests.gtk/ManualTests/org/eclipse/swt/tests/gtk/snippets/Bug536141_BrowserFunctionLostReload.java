@@ -67,7 +67,7 @@ public class Bug536141_BrowserFunctionLostReload {
 		loadNewPage.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
 		loadNewPage.setText("Load new page");
 		loadNewPage.addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> browser.setText("New page!" + count++)));
+				SelectionListener.widgetSelectedAdapter(_ -> browser.setText("New page!" + count++)));
 
 
 		// BrowserFunction Code
@@ -76,7 +76,7 @@ public class Bug536141_BrowserFunctionLostReload {
 		Button create = new Button (shell, SWT.PUSH);
 		create.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
 		create.setText("Create function");
-		create.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		create.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			System.out.println("creating function");
 			@SuppressWarnings("unused")
 			final BrowserFunction function2 = new CustomFunction(browser, "theJavaFunction2");
@@ -85,7 +85,7 @@ public class Bug536141_BrowserFunctionLostReload {
 		Button destroy = new Button (shell, SWT.PUSH);
 		destroy.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
 		destroy.setText("Destroy function");
-		destroy.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		destroy.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			System.out.println("destroying function");
 			function.dispose();
 		}));

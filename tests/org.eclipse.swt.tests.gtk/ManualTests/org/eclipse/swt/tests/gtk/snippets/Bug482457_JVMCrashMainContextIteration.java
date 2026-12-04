@@ -36,11 +36,11 @@ public class Bug482457_JVMCrashMainContextIteration {
 		final Button button = new Button(shell, SWT.PUSH);
 		button.setText("buttontext");
 		button.setToolTipText("tooltiptext");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 
 			for (int i = 0; i < 3; i++) {
 				final Shell s = new Shell(display, SWT.TOOL);
-				s.addShellListener(ShellListener.shellDeactivatedAdapter(e1 -> {
+				s.addShellListener(ShellListener.shellDeactivatedAdapter(_ -> {
 					if (s != null && !s.isDisposed()) {
 						s.close();
 					}

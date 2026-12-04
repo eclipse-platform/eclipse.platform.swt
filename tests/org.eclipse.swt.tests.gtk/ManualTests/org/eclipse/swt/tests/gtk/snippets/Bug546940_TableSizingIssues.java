@@ -124,7 +124,7 @@ public class Bug546940_TableSizingIssues {
 		shell.setText("Table, never resized");
 		shell.pack();
 		shell.open();
-		shell.addControlListener(ControlListener.controlResizedAdapter(e -> shell.setText("Table, has been resized")));
+		shell.addControlListener(ControlListener.controlResizedAdapter(_ -> shell.setText("Table, has been resized")));
 		while (!shell.isDisposed()) {
 			if (!display.readAndDispatch()) {
 				display.sleep();

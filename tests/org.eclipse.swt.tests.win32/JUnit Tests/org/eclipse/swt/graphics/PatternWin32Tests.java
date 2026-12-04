@@ -95,7 +95,7 @@ public class PatternWin32Tests {
 			gc.setBackground(color(SWT.COLOR_WHITE));
 			gc.fillRectangle(0, 0, WIDTH, HEIGHT);
 		}, () -> new Pattern(display, 0, 0, WIDTH, 0, color(SWT.COLOR_RED), 255, color(SWT.COLOR_BLUE), 0),
-				(target, pattern) -> {
+				(target, _) -> {
 					ImageData imageData = target.getImageData(UNSCALED_ZOOM);
 					assertColorEquals(RED, colorAt(imageData, 0, HEIGHT / 2), "opaque start of gradient");
 					assertColorEquals(WHITE, colorAt(imageData, WIDTH - 1, HEIGHT / 2),
@@ -254,12 +254,12 @@ public class PatternWin32Tests {
 	}
 
 	private static void paintWithBackgroundPattern(Supplier<Pattern> patternFactory, Consumer<Image> inspection) {
-		paintWithBackgroundPattern(gc -> {}, patternFactory, (target, pattern) -> inspection.accept(target));
+		paintWithBackgroundPattern(_ -> {}, patternFactory, (target, _) -> inspection.accept(target));
 	}
 
 	private static void paintWithDisposedBackgroundPattern(Supplier<Pattern> patternFactory,
 			Consumer<Image> inspection) {
-		paintWithBackgroundPattern(gc -> {}, patternFactory, (target, pattern) -> {
+		paintWithBackgroundPattern(_ -> {}, patternFactory, (target, pattern) -> {
 			pattern.dispose();
 			inspection.accept(target);
 		});

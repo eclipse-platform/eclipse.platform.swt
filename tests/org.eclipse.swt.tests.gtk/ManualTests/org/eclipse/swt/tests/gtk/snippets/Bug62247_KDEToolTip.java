@@ -28,7 +28,7 @@ public static void main (String [] args) {
 	Shell shell = new Shell (display);
 	shell.setLayout(new FillLayout());
 	Composite c = new Composite(shell, SWT.NONE);
-	c.addListener(SWT.Paint, e -> System.out.println("Paint"));
+	c.addListener(SWT.Paint, _ -> System.out.println("Paint"));
 	shell.open ();
 	while (!shell.isDisposed ()) {
 		if (!display.readAndDispatch ()) display.sleep ();

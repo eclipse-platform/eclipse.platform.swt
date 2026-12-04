@@ -34,7 +34,7 @@ public class Bug568501_JniWarningDisposingAccessible {
 
 		final Button btnTest = new Button(shell, SWT.PUSH);
 		btnTest.setText("Show me the bug");
-		btnTest.addListener(SWT.Selection, event1 -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell2 = new Shell(shell, SWT.SHELL_TRIM);
 
 			// Somehow 2 is not enough, let's have more to be sure.

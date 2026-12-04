@@ -36,7 +36,7 @@ public static void main (String [] args) {
 		TreeItem item = new TreeItem (tree, SWT.NONE);
 		item.setText ("Item " + i);
 	}
-	menu.addListener (SWT.Show, event -> {
+	menu.addListener (SWT.Show, _ -> {
 		MenuItem [] menuItems = menu.getItems ();
 		for (MenuItem menuItem : menuItems) {
 			menuItem.dispose ();

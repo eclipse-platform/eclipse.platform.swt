@@ -49,7 +49,7 @@ public static void main(String[] args) {
 		}
 	}
 
-	tree.addSelectionListener(widgetSelectedAdapter(e -> {
+	tree.addSelectionListener(widgetSelectedAdapter(_ -> {
 			TreeItem[] revisedSelection = new TreeItem[0];
 			for (TreeItem item : tree.getSelection()) {
 				String text = item.getText();

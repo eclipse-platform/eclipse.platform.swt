@@ -45,7 +45,7 @@ public class Test_cocoa_GLCanvas {
 		GLData data = new GLData();
 		data.doubleBuffer = true;
 		canvas = new GLCanvas(shell, SWT.NONE, data);
-		canvas.addListener(SWT.Paint, e -> {
+		canvas.addListener(SWT.Paint, _ -> {
 			canvas.setCurrent();
 			canvas.swapBuffers();
 			paintCount++;

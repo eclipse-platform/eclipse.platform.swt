@@ -135,7 +135,7 @@ public void test_setImageLorg_eclipse_swt_graphics_Image() {
 	caret.setImage(null);
 	assertNull(caret.getImage());
 
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image image = new Image(shell.getDisplay(), noOpGcDrawer, 10, 10);
 	caret.setImage(image);
 	assertEquals(image, caret.getImage());

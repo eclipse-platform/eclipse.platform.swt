@@ -72,7 +72,7 @@ public void createControlPanel(Composite parent) {
 	petalSpinner.setSelection(8);
 	petalSpinner.setMinimum(3);
 	petalSpinner.setMaximum(20);
-	petalSpinner.addListener(SWT.Selection, event -> example.redraw());
+	petalSpinner.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create color button
 	comp = new Composite(parent, SWT.NONE);

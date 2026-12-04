@@ -45,7 +45,7 @@ public class Snippet182 {
 
 		Button setButton = new Button(shell, SWT.PUSH);
 		setButton.setText("Choose link color");
-		setButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		setButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			System.out.println("default link color " + link.getLinkForeground());
 			ColorDialog colorDialog = new ColorDialog(shell);
 			RGB color = colorDialog.open();
@@ -55,7 +55,7 @@ public class Snippet182 {
 
 		Button resetButton = new Button(shell, SWT.PUSH);
 		resetButton.setText("Reset link color");
-		resetButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		resetButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			System.out.println("link color reset to system default");
 			link.setLinkForeground(null);
 		}));

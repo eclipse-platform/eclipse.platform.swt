@@ -72,12 +72,12 @@ public class Bug225725_GCDrawing {
 		});
 
 		final ScrollBar hBar = composite.getHorizontalBar();
-		hBar.addListener(SWT.Selection, e -> composite.redraw());
+		hBar.addListener(SWT.Selection, _ -> composite.redraw());
 
 		final ScrollBar vBar = composite.getVerticalBar();
-		vBar.addListener(SWT.Selection, e -> composite.redraw());
+		vBar.addListener(SWT.Selection, _ -> composite.redraw());
 
-		composite.addControlListener(ControlListener.controlResizedAdapter(arg0 -> {
+		composite.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 			Rectangle bounds = composite.getBounds();
 			Rectangle client = composite.getClientArea();
 			ScrollBar h = composite.getHorizontalBar();

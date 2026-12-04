@@ -69,7 +69,7 @@ public static void main(String[] args) {
 			// The control that will be the editor must be a child of the Table
 			Text newEditor = new Text(table, SWT.NONE);
 			newEditor.setText(item.getText(EDITABLECOLUMN));
-			newEditor.addModifyListener(me -> {
+			newEditor.addModifyListener(_ -> {
 				Text text = (Text) editor.getEditor();
 				editor.getItem().setText(EDITABLECOLUMN, text.getText());
 			});

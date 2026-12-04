@@ -71,7 +71,7 @@ abstract class RangeTab extends Tab {
 		maximumSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		maximumSpinner.addSelectionListener(widgetSelectedAdapter(event -> setWidgetMaximum ()));
+		maximumSpinner.addSelectionListener(widgetSelectedAdapter(_ -> setWidgetMaximum ()));
 	}
 
 	/**
@@ -95,7 +95,7 @@ abstract class RangeTab extends Tab {
 		minimumSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		minimumSpinner.addSelectionListener (widgetSelectedAdapter(event -> setWidgetMinimum ()));
+		minimumSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetMinimum ()));
 
 	}
 
@@ -121,7 +121,7 @@ abstract class RangeTab extends Tab {
 		selectionSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		selectionSpinner.addSelectionListener(widgetSelectedAdapter(event -> setWidgetSelection ()));
+		selectionSpinner.addSelectionListener(widgetSelectedAdapter(_ -> setWidgetSelection ()));
 
 	}
 

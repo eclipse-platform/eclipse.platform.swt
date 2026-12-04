@@ -33,7 +33,7 @@ public class Bug78888_ToolBarEventInconsistency {
 		bar.setBounds(10,10,150,30);
 		ToolItem item = new ToolItem(bar, SWT.PUSH);
 		item.setText("&item 1");
-		bar.addTraverseListener(e -> System.out.println("traverse"));
+		bar.addTraverseListener(_ -> System.out.println("traverse"));
 		bar.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseDown(MouseEvent e) {
@@ -44,7 +44,7 @@ public class Bug78888_ToolBarEventInconsistency {
 				System.out.println("mouse up");
 			}
 		});
-		item.addListener(SWT.Selection, event -> System.out.println("selection"));
+		item.addListener(SWT.Selection, _ -> System.out.println("selection"));
 		bar.addKeyListener(new KeyListener() {
 			@Override
 			public void keyPressed(KeyEvent e) {

@@ -57,7 +57,7 @@ public class Bug262974_ModalBrowserDialog extends JFrame {
 					final Browser browser = new Browser(shell, SWT.NONE);
 					browser.setUrl("http://www.google.com");
 					browser.addLocationListener(LocationListener
-							.changedAdapter(e -> display.asyncExec(() -> browser.execute("alert('some dialog');"))));
+							.changedAdapter(_ -> display.asyncExec(() -> browser.execute("alert('some dialog');"))));
 					// The initial size is wrong on Windows so we have to force it
 					shell.setSize(canvas_.getWidth(), canvas_.getHeight());
 				});

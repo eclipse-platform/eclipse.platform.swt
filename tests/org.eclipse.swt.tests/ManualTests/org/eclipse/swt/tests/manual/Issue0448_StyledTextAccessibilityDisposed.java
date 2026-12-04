@@ -49,7 +49,7 @@ public final class Issue0448_StyledTextAccessibilityDisposed {
 
 		Button button = new Button(shell, 0);
 		button.setText("Test");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			int numErrors = 0;
 			for (int iIteration = 1; ; iIteration++) {
 				try {

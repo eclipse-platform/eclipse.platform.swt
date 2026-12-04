@@ -35,11 +35,11 @@ public class Bug510183_javadocHang {
 		Button button = new Button(shell, SWT.PUSH);
 		final Browser browser = new Browser(shell, SWT.NONE);
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> {
-			browser.addLocationListener(LocationListener.changingAdapter(e -> {
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
+			browser.addLocationListener(LocationListener.changingAdapter(_ -> {
 				browser.dispose();
 //						System.out.println("KILLING OF THE BROWSER");
 //

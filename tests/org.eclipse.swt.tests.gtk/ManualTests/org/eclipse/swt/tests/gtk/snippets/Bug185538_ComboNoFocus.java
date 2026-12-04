@@ -32,7 +32,7 @@ public class Bug185538_ComboNoFocus {
 		combo.setItems(new String[] { "do nothing", "dispose this widget.combo" });
 		Point size = combo.computeSize(-1, -1);
 		combo.setBounds(5, 5, size.x, size.y);
-		combo.addListener(SWT.Selection, event -> {
+		combo.addListener(SWT.Selection, _ -> {
 			if (combo.getSelectionIndex() == 1)
 				combo.dispose();
 		});

@@ -120,7 +120,7 @@ public final class Bug548982_TreeAddRemoveMany {
 		col.setText("Column 1");
 		col.setWidth(400);
 
-		tree.addListener(SWT.Collapse, event -> {
+		tree.addListener(SWT.Collapse, _ -> {
 			if (!DELETE_AFTER_COLLAPSE) {
 				DeleteTreeItems();
 			} else {
@@ -133,7 +133,7 @@ public final class Bug548982_TreeAddRemoveMany {
 			}
 		});
 
-		tree.addListener(SWT.Expand, event -> {
+		tree.addListener(SWT.Expand, _ -> {
 			if (!CREATE_AFTER_EXPAND) {
 				CreateTreeItems();
 			} else {

@@ -56,7 +56,7 @@ public class Snippet385 {
 		int width = loadedImage.getBounds().width;
 		int height = loadedImage.getBounds().height;
 
-		Image composedImage = new Image(display, (gc, iX, iY) -> {
+		Image composedImage = new Image(display, (gc, _, _) -> {
 			gc.drawImage(loadedImage, 0, 0);
 
 			gc.setForeground(display.getSystemColor(SWT.COLOR_WHITE));

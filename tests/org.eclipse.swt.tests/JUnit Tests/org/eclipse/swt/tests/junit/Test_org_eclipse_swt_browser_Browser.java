@@ -392,7 +392,7 @@ public void test_Constructor_multipleInstantiationsInDifferentThreads() {
 public void test_evalute_Cookies () throws IOException {
 	try (var server = new EchoHttpServer()) {
 		final AtomicBoolean loaded = new AtomicBoolean(false);
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> loaded.set(true)));
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> loaded.set(true)));
 
 		// Using JavaScript Cookie API on local (file) URL gives DOM Exception 18
 		browser.setUrl(server.getEchoUrl("test_evalute_Cookies"));
@@ -416,7 +416,7 @@ public void test_evalute_Cookies () throws IOException {
 public void test_ClearAllSessionCookies () throws IOException {
 	try (var server = new EchoHttpServer()) {
 		final AtomicBoolean loaded = new AtomicBoolean(false);
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> loaded.set(true)));
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> loaded.set(true)));
 
 		// Using JavaScript Cookie API on local (file) URL gives DOM Exception 18
 		String url = server.getEchoUrl("test_ClearAllSessionCookies");
@@ -449,7 +449,7 @@ public void test_ClearAllSessionCookies () throws IOException {
 public void test_get_set_Cookies() throws IOException {
 	try (var server = new EchoHttpServer()) {
 		final AtomicBoolean loaded = new AtomicBoolean(false);
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> loaded.set(true)));
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> loaded.set(true)));
 
 		// Using JavaScript Cookie API on local (file) URL gives DOM Exception 18
 		String url = server.getEchoUrl("test_ClearAllSessionCookies");
@@ -488,7 +488,7 @@ public void test_CloseWindowListener_closeShell() {
 	Display display = Display.getCurrent();
 	Shell shell = new Shell(display);
 	Browser browser = createBrowser(shell, swtBrowserSettings);
-	browser.addCloseWindowListener(event -> {}); // shouldn't throw
+	browser.addCloseWindowListener(_ -> {}); // shouldn't throw
 	shell.close();
 }
 
@@ -504,7 +504,7 @@ public void test_CloseWindowListener_removeWithNullArg() {
 
 @Test
 public void test_CloseWindowListener_addAndRemove () {
-	CloseWindowListener listener = event -> {};
+	CloseWindowListener listener = _ -> {};
 	for (int i = 0; i < 100; i++) browser.addCloseWindowListener(listener);
 	for (int i = 0; i < 100; i++) browser.removeCloseWindowListener(listener);
 }
@@ -512,7 +512,7 @@ public void test_CloseWindowListener_addAndRemove () {
 @Test
 public void test_CloseWindowListener_close () {
 	AtomicBoolean browserCloseListenerFired = new AtomicBoolean(false);
-	browser.addCloseWindowListener(	e -> {
+	browser.addCloseWindowListener(	_ -> {
 		disposedIntentionally= true;
 		browserCloseListenerFired.set(true);
 	});
@@ -559,7 +559,7 @@ public void test_LocationListener_addAndRemove() {
 @Test
 public void test_LocationListener_changing() {
 	AtomicBoolean changingFired = new AtomicBoolean(false);
-	browser.addLocationListener(changingAdapter(e -> changingFired.set(true)));
+	browser.addLocationListener(changingAdapter(_ -> changingFired.set(true)));
 	shell.open();
 	browser.setText("Hello world");
 	boolean passed = waitForPassCondition(changingFired::get);
@@ -569,7 +569,7 @@ public void test_LocationListener_changing() {
 @Test
 public void test_LocationListener_changed() {
 	AtomicBoolean changedFired = new AtomicBoolean(false);
-	browser.addLocationListener(changedAdapter(e ->	changedFired.set(true)));
+	browser.addLocationListener(changedAdapter(_ ->	changedFired.set(true)));
 	shell.open();
 	browser.setText("Hello world");
 	boolean passed = waitForPassCondition(changedFired::get);
@@ -581,7 +581,7 @@ public void test_LocationListener_changed() {
 @Test
 public void test_LocationListener_changed_twoSetTextCycles() {
 	AtomicInteger changedCount = new AtomicInteger();
-	browser.addLocationListener(changedAdapter(e -> changedCount.incrementAndGet()));
+	browser.addLocationListener(changedAdapter(_ -> changedCount.incrementAndGet()));
 	shell.open();
 	browser.setText("Hello world");
 	boolean passed = waitForPassCondition(() -> changedCount.get() == 1);
@@ -641,9 +641,9 @@ public void test_LocationListener_then_ProgressListener() {
 	AtomicBoolean progressChangedAfterLocationChanged = new AtomicBoolean(false);
 	AtomicReference<String> browserTextOnCompletedEvent = new AtomicReference<>();
 
-	browser.addLocationListener(changedAdapter(event ->	locationChanged.set(true)));
+	browser.addLocationListener(changedAdapter(_ ->	locationChanged.set(true)));
 
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		browserTextOnCompletedEvent.set(browser.getText());
 		if (locationChanged.get()) {
 			progressChangedAfterLocationChanged.set(true);
@@ -692,7 +692,7 @@ public void test_LocationListener_ProgressListener_canceledLoad () {
 		}
 	});
 
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		String location = browser.getUrl();
 		if (!location.isEmpty()) { // See footnote 1
 			unexpectedProgressCompleted.set(true);
@@ -763,9 +763,9 @@ public void test_LocationListener_ProgressListener_noExtraEvents() {
 	AtomicInteger changedCount = new AtomicInteger(0);
 	AtomicInteger completedCount = new AtomicInteger(0);
 
-	browser.addLocationListener(changedAdapter(e ->	changedCount.incrementAndGet()));
+	browser.addLocationListener(changedAdapter(_ ->	changedCount.incrementAndGet()));
 
-	browser.addProgressListener(completedAdapter(e -> completedCount.incrementAndGet()));
+	browser.addProgressListener(completedAdapter(_ -> completedCount.incrementAndGet()));
 
 	shell.open();
 	browser.setText("Hello world");
@@ -788,7 +788,7 @@ public void test_OpenWindowListener_closeShell() {
 	Display display = Display.getCurrent();
 	Shell shell = new Shell(display);
 	Browser browser = createBrowser(shell, swtBrowserSettings);
-	browser.addOpenWindowListener(event -> {});
+	browser.addOpenWindowListener(_ -> {});
 	shell.close();
 }
 
@@ -804,7 +804,7 @@ public void test_OpenWindowListener_removeWithNullArg() {
 
 @Test
 public void test_OpenWindowListener_addAndRemove() {
-	OpenWindowListener listener = event -> {};
+	OpenWindowListener listener = _ -> {};
 	for (int i = 0; i < 100; i++) browser.addOpenWindowListener(listener);
 	for (int i = 0; i < 100; i++) browser.removeOpenWindowListener(listener);
 }
@@ -843,12 +843,12 @@ public void test_OpenWindowListener_open_ChildPopup() {
 
 	browser.addOpenWindowListener(event -> {
 		Browser browserChild = createBrowser(childShell, swtBrowserSettings);
-		browserChild.addVisibilityWindowListener(showAdapter(event2 -> {
+		browserChild.addVisibilityWindowListener(showAdapter(_ -> {
 			childShell.open();
 			browserChild.setText("Child Browser");
 		}));
 		//Triggers test to finish.
-		browserChild.addProgressListener(completedAdapter(event2 -> childCompleted.set(true)));
+		browserChild.addProgressListener(completedAdapter(_ -> childCompleted.set(true)));
 		event.browser = browserChild;
 	});
 
@@ -887,13 +887,13 @@ public void test_OpenWindow_Progress_Listener_ValidateEventOrder() {
 		final Browser browserChild = createBrowser(childShell, swtBrowserSettings);
 		event.browser = browserChild;
 
-		browserChild.addVisibilityWindowListener(showAdapter(event2 -> {
+		browserChild.addVisibilityWindowListener(showAdapter(_ -> {
 			eventOrder.add("Visibility.show");
 			visibilityShowed.set(true);
 			childShell.open();
 		}));
 
-		browserChild.addProgressListener(completedAdapter(event2 -> {
+		browserChild.addProgressListener(completedAdapter(_ -> {
 			eventOrder.add("Progress.completed");
 			childCompleted.set(true); // Triggers test to finish.
 			browserChild.setText("Child Browser!");
@@ -1012,7 +1012,7 @@ public void test_StatusTextListener_removeWithNullArg() {
 
 @Test
 public void test_StatusTextListener_addAndRemove() {
-	StatusTextListener listener = event -> {
+	StatusTextListener listener = _ -> {
 	};
 	for (int i = 0; i < 100; i++) browser.addStatusTextListener(listener);
 	for (int i = 0; i < 100; i++) browser.removeStatusTextListener(listener);
@@ -1072,7 +1072,7 @@ public void test_StatusTextListener_hoverMouseOverLink() {
 
 	}));
 
-	browser.addStatusTextListener(event -> {
+	browser.addStatusTextListener(_ -> {
 		statusChanged.set(true);
 	});
 
@@ -1087,7 +1087,7 @@ public void test_TitleListener_addListener_closeShell() {
 	Display display = Display.getCurrent();
 	Shell shell = new Shell(display);
 	Browser browser = createBrowser(shell, swtBrowserSettings);
-	browser.addTitleListener(event -> {
+	browser.addTitleListener(_ -> {
 	});
 	shell.close();
 }
@@ -1104,7 +1104,7 @@ public void test_TitleListener_removeWithNullArg() {
 
 @Test
 public void test_TitleListener_addAndRemove() {
-	TitleListener listener = event -> {};
+	TitleListener listener = _ -> {};
 	for (int i = 0; i < 100; i++) browser.addTitleListener(listener);
 	for (int i = 0; i < 100; i++) browser.removeTitleListener(listener);
 }
@@ -1112,7 +1112,7 @@ public void test_TitleListener_addAndRemove() {
 @Test
 public void test_TitleListener_event() {
 	AtomicBoolean titleListenerFired = new AtomicBoolean(false);
-	browser.addTitleListener(event -> titleListenerFired.set(true));
+	browser.addTitleListener(_ -> titleListenerFired.set(true));
 	browser.setText("<html><title>Hello world</title><body>Page with a title</body></html>");
 	shell.open();
 	boolean passed = waitForPassCondition(titleListenerFired::get);
@@ -1138,7 +1138,7 @@ public void test_setText() {
 @Test
 public void test_setTextContainingScript_applicationLayerProgressListenerMustSeeUpToDateDom() {
 	AtomicBoolean completed = new AtomicBoolean();
-	browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+	browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 		String script = """
 				var h1s = document.getElementsByTagName("h1");
 				// extract the information from the DOM via the document's title
@@ -1257,7 +1257,7 @@ public void test_setUrl_remote_with_post() throws IOException {
 		};
 
 		final AtomicReference<Boolean> completed = new AtomicReference<>(false);
-		browser.addProgressListener(completedAdapter(event -> {
+		browser.addProgressListener(completedAdapter(_ -> {
 			testLog.append("ProgressListener fired");
 			completed.set(true);
 		}));
@@ -1292,7 +1292,7 @@ public void test_setUrl_remote_with_post_no_content_type() throws IOException {
 			};
 
 			final AtomicReference<Boolean> completed = new AtomicReference<>(false);
-			browser.addProgressListener(completedAdapter(event -> {
+			browser.addProgressListener(completedAdapter(_ -> {
 				testLog.append("ProgressListener fired");
 				completed.set(true);
 			}));
@@ -1325,7 +1325,7 @@ public void test_setUrl_post_invalid_url() {
 	};
 
 	final AtomicReference<Boolean> completed = new AtomicReference<>(false);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		testLog.append("ProgressListener fired");
 		completed.set(true);
 	}));
@@ -1366,7 +1366,7 @@ public void test_setUrl_post_connection_closes_prematurely() throws IOException 
 		};
 
 		final AtomicReference<Boolean> completed = new AtomicReference<>(false);
-		browser.addProgressListener(completedAdapter(event -> {
+		browser.addProgressListener(completedAdapter(_ -> {
 			testLog.append("ProgressListener fired");
 			completed.set(true);
 		}));
@@ -1396,7 +1396,7 @@ public void test_setUrl_post_file_url() {
 	};
 
 	final AtomicReference<Boolean> completed = new AtomicReference<>(false);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		testLog.append("ProgressListener fired");
 		completed.set(true);
 	}));
@@ -1636,7 +1636,7 @@ public void test_setJavascriptEnabled() {
 	AtomicBoolean testFinished = new AtomicBoolean(false);
 	AtomicBoolean testPassed = new AtomicBoolean(false);
 
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		pageLoadCount.incrementAndGet();
 		if (pageLoadCount.get() == 1) {
 			browser.setJavascriptEnabled(false);
@@ -1675,7 +1675,7 @@ public void test_setJavascriptEnabled_multipleInstances() {
 
 	Browser browserSecondInsance = createBrowser(shell, swtBrowserSettings);
 
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		if (pageLoadCount.get() == 1) {
 			browser.setJavascriptEnabled(false);
 
@@ -1961,7 +1961,7 @@ private void getText_helper(String testString, String expectedOutput) {
 	AtomicReference<String> returnString= new AtomicReference<>("");
 	AtomicBoolean finished = new AtomicBoolean(false);
 	browser.setText(testString);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		returnString.set(browser.getText());
 		if (debug_verbose_output)
 			System.out.println(returnString.get());
@@ -2006,7 +2006,7 @@ public void test_stop() throws IOException {
 		shell.open();
 
 		final AtomicBoolean completed = new AtomicBoolean(false);
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> completed.set(true)));
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> completed.set(true)));
 		browser.setUrl(server.getEchoUrl("test_stop"));
 		waitForMilliseconds(1000);
 		assertFalse(completed.get());
@@ -2029,7 +2029,7 @@ public void test_stop() throws IOException {
 
 		// Make sure that after stop we can issue a fresh call
 		final AtomicBoolean loaded = new AtomicBoolean(false);
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> loaded.set(true)));
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> loaded.set(true)));
 		browser.setUrl(server.getEchoUrl("test_stop - after the stop"));
 		assertTrue(waitForPassCondition(loaded::get));
 		String lowerCase = browser.getText().toLowerCase();
@@ -2052,7 +2052,7 @@ public void test_execute_and_closeListener () {
 	AtomicBoolean hasClosed = new AtomicBoolean(false);
 
 	browser.setText("You should not see this page, it should have been closed by javascript");
-	browser.addCloseWindowListener(e -> {
+	browser.addCloseWindowListener(_ -> {
 		hasClosed.set(true);
 	});
 
@@ -2075,7 +2075,7 @@ public void test_execute_and_closeListener () {
 @Test
 public void test_evaluate_string() {
 	final AtomicReference<String> returnValue = new AtomicReference<>();
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		String evalResult = (String) browser
 				.evaluate("return document.getElementById('myid').childNodes[0].nodeValue;");
 		returnValue.set(evalResult);
@@ -2093,7 +2093,7 @@ public void test_evaluate_string() {
 @Test
 public void test_evaluate_returnMoved() {
 	final AtomicReference<String> returnValue = new AtomicReference<>();
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		String evalResult = (String) browser.evaluate("var x = 1; return 'hello'");
 		returnValue.set(evalResult);
 	}));
@@ -2136,7 +2136,7 @@ public void test_evaluate_number_big() {
 
 boolean evaluate_number_helper(Double testNum) {
 	final AtomicReference<Double> returnValue = new AtomicReference<>();
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		Double evalResult = (Double) browser.evaluate("return " + testNum.toString());
 		returnValue.set(evalResult);
 		if (debug_verbose_output)
@@ -2156,7 +2156,7 @@ boolean evaluate_number_helper(Double testNum) {
 @Test
 public void test_evaluate_boolean() {
 	final AtomicBoolean atomicBoolean = new AtomicBoolean(false);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		Boolean evalResult = (Boolean) browser.evaluate("return true");
 		atomicBoolean.set(evalResult);
 		if (debug_verbose_output)
@@ -2177,7 +2177,7 @@ public void test_evaluate_boolean() {
 public void test_evaluate_null() {
 	// Boolean only used as dummy placeholder so the object is not null.
 	final AtomicReference<Object> returnValue = new AtomicReference<>(true);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		returnValue.set(false);
 		Object evalResult = browser.evaluate("return null");
 		returnValue.set(evalResult);
@@ -2205,7 +2205,7 @@ public void test_evaluate_invalid_return_value() {
 	}
 
 	final AtomicInteger exception = new AtomicInteger(-1);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		try {
 			browser.evaluate("return new Date()"); // Date is not supported as return value.
 		} catch (SWTException e) {
@@ -2243,7 +2243,7 @@ public void test_evaluate_invalid_return_value() {
 @Test
 public void test_evaluate_evaluation_failed_exception() {
 	final AtomicInteger exception = new AtomicInteger(-1);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		try {
 			browser.evaluate("return runSomeUndefinedFunctionInJavaScriptWhichCausesUndefinedError()");
 		} catch (SWTException e) {
@@ -2281,7 +2281,7 @@ public void test_evaluate_afterWebProcessTerminated() {
  	int webKitMinor = Integer.parseInt(webKitVersion[1]);
  	assumeTrue(webKitMajor > 2 || webKitMajor == 2 && webKitMinor >= 20, "web-process-terminated requires WebKitGTK 2.20+");
 	AtomicBoolean loaded = new AtomicBoolean();
-	browser.addProgressListener(completedAdapter(event -> loaded.set(true)));
+	browser.addProgressListener(completedAdapter(_ -> loaded.set(true)));
 	browser.setText("<html><body>HelloWorld</body></html>");
 	shell.open();
 	assertTrue(waitForPassCondition(loaded::get), "Initial page did not load");
@@ -2330,7 +2330,7 @@ public void test_evaluate_array_numbers() {
 	// for convenience we simply convert double to int as we're dealing with integers anyway.
 	final AtomicIntegerArray atomicIntArray = new AtomicIntegerArray(3);
 	atomicIntArray.set(0, -1);
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		Object[] evalResult = (Object[]) browser.evaluate("return new Array(1,2,3)");
 		atomicIntArray.set(0, ((Double) evalResult[0]).intValue());
 		atomicIntArray.set(1, ((Double) evalResult[1]).intValue());
@@ -2363,7 +2363,7 @@ public void test_evaluate_array_numbers() {
 @Test
 public void test_evaluate_array_pageReplacesReflect() {
 	AtomicBoolean loaded = new AtomicBoolean();
-	browser.addProgressListener(completedAdapter(event -> loaded.set(true)));
+	browser.addProgressListener(completedAdapter(_ -> loaded.set(true)));
 	browser.setText("<html><body><script>window.Reflect = 1;</script>HelloWorld</body></html>");
 	shell.open();
 	assertTrue(waitForPassCondition(loaded::get), "Page did not load");
@@ -2380,7 +2380,7 @@ public void test_evaluate_array_strings () {
 
 	final AtomicReferenceArray<String> atomicStringArray = new AtomicReferenceArray<>(3);
 	atomicStringArray.set(0, "executing");
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		Object[] evalResult = (Object[]) browser.evaluate("return new Array(\"str1\", \"str2\", \"str3\")");
 		atomicStringArray.set(0, (String) evalResult[0]);
 		atomicStringArray.set(1, (String) evalResult[1]);
@@ -2418,7 +2418,7 @@ public void test_evaluate_array_strings () {
 public void test_evaluate_array_mixedTypes () {
 	final AtomicReferenceArray<Object> atomicArray = new AtomicReferenceArray<>(3);
 	atomicArray.set(0, "executing");
-	browser.addProgressListener(completedAdapter(event -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		Object[] evalResult = (Object[]) browser.evaluate("return new Array(\"str1\", 2, true)");
 		atomicArray.set(2, evalResult[2]);
 		atomicArray.set(1, evalResult[1]);
@@ -2456,7 +2456,7 @@ public void test_evaluate_OpeningNewWindow() throws Exception {
 	try (var server = new EchoHttpServer()) {
 		AtomicBoolean initialLoad = new AtomicBoolean();
 		AtomicBoolean openWindowListenerCalled = new AtomicBoolean();
-		browser.addProgressListener(ProgressListener.completedAdapter(e -> initialLoad.set(true)));
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> initialLoad.set(true)));
 		browser.addOpenWindowListener(event -> {
 			event.required = true; // block default
 			openWindowListenerCalled.set(true);
@@ -2475,7 +2475,7 @@ public void test_evaluate_OpeningNewWindow() throws Exception {
 	}
 }
 
-ProgressListener callCustomFunctionUponLoad = completedAdapter(event ->	browser.execute("callCustomFunction()"));
+ProgressListener callCustomFunctionUponLoad = completedAdapter(_ ->	browser.execute("callCustomFunction()"));
 
 /**
  * Test that javascript can call java.
@@ -2945,7 +2945,7 @@ public void test_BrowserFunction_callback_afterPageReload() {
 	new JavascriptCallback(browser, "jsCallbackToJava");
 	browser.execute("jsCallbackToJava()");
 	// see if function still works after a page change:
-	browser.addProgressListener(completedAdapter(e -> browser.execute("jsCallbackToJava()")));
+	browser.addProgressListener(completedAdapter(_ -> browser.execute("jsCallbackToJava()")));
 
 	shell.open();
 	boolean passed = waitForPassCondition(javaCallbackExecuted::get);
@@ -3020,7 +3020,7 @@ public void test_BrowserFunction_availableBeforePageScripts_issue20() {
 	// Navigate to a page whose inline <script> calls options() immediately.
 	// With the fix, options() is injected before any page scripts via
 	// AddScriptToExecuteOnDocumentCreated and is therefore guaranteed to be defined.
-	browser.addProgressListener(completedAdapter(e -> pageLoadCompleted.set(true)));
+	browser.addProgressListener(completedAdapter(_ -> pageLoadCompleted.set(true)));
 	browser.setText("<html><body><script>options();</script></body></html>");
 
 	shell.open();
@@ -3054,7 +3054,7 @@ public void test_BrowserFunction_availableOnLoad_concurrentInstances_issue20() {
 		public Object function(Object[] arguments) { return null; }
 	};
 	AtomicReference<SWTException> exceptionInBrowser1 = new AtomicReference<>();
-	b1.addProgressListener(completedAdapter(e -> {
+	b1.addProgressListener(completedAdapter(_ -> {
 		try {
 			b1.evaluate("options();");
 			browser1FuncAvailable.set(true);
@@ -3072,7 +3072,7 @@ public void test_BrowserFunction_availableOnLoad_concurrentInstances_issue20() {
 		public Object function(Object[] arguments) { return null; }
 	};
 	AtomicReference<SWTException> exceptionInBrowser2 = new AtomicReference<>();
-	b2.addProgressListener(completedAdapter(e -> {
+	b2.addProgressListener(completedAdapter(_ -> {
 		try {
 			b2.evaluate("options();");
 			browser2FuncAvailable.set(true);
@@ -3137,7 +3137,7 @@ public void test_BrowserFunction_createFunctionInsideCallback() {
 
 	// Trigger outer() once, after the first page has loaded.
 	AtomicBoolean outerTriggered = new AtomicBoolean(false);
-	browser.addProgressListener(completedAdapter(e -> {
+	browser.addProgressListener(completedAdapter(_ -> {
 		if (outerTriggered.compareAndSet(false, true)) {
 			browser.execute("outer();");
 		}
@@ -3205,7 +3205,7 @@ public void test_BrowserFunction_multipleFunctionsDuringConcurrentInit_issue20()
 			return 2;
 		}
 	};
-	b.addProgressListener(completedAdapter(e -> {
+	b.addProgressListener(completedAdapter(_ -> {
 		try {
 			result.set(b.evaluate("return f1() + f2();"));
 		} catch (SWTException ex) {
@@ -3238,7 +3238,7 @@ public void test_BrowserFunction_disposedFunctionRemovedAfterNavigation() {
 	};
 
 	AtomicBoolean firstPageLoaded = new AtomicBoolean(false);
-	ProgressListener firstPageListener = completedAdapter(e -> firstPageLoaded.set(true));
+	ProgressListener firstPageListener = completedAdapter(_ -> firstPageLoaded.set(true));
 	browser.addProgressListener(firstPageListener);
 	browser.setText("<html><body>first page</body></html>");
 	shell.open();
@@ -3250,7 +3250,7 @@ public void test_BrowserFunction_disposedFunctionRemovedAfterNavigation() {
 	// Dispose the function, then navigate: it must be gone on the new page.
 	function.dispose();
 	AtomicBoolean secondPageLoaded = new AtomicBoolean(false);
-	browser.addProgressListener(completedAdapter(e -> secondPageLoaded.set(true)));
+	browser.addProgressListener(completedAdapter(_ -> secondPageLoaded.set(true)));
 	browser.setText("<html><body>second page</body></html>");
 	assertTrue(waitForPassCondition(secondPageLoaded::get), "Second page did not load");
 
@@ -3280,7 +3280,7 @@ public void test_BrowserFunction_redefineSameNameSurvivesNavigation() {
 	};
 
 	AtomicBoolean firstPageLoaded = new AtomicBoolean(false);
-	ProgressListener firstPageListener = completedAdapter(e -> firstPageLoaded.set(true));
+	ProgressListener firstPageListener = completedAdapter(_ -> firstPageLoaded.set(true));
 	browser.addProgressListener(firstPageListener);
 	browser.setText("<html><body>first page</body></html>");
 	shell.open();
@@ -3289,7 +3289,7 @@ public void test_BrowserFunction_redefineSameNameSurvivesNavigation() {
 	browser.removeProgressListener(firstPageListener);
 
 	AtomicBoolean secondPageLoaded = new AtomicBoolean(false);
-	browser.addProgressListener(completedAdapter(e -> secondPageLoaded.set(true)));
+	browser.addProgressListener(completedAdapter(_ -> secondPageLoaded.set(true)));
 	browser.setText("<html><body>second page</body></html>");
 	assertTrue(waitForPassCondition(secondPageLoaded::get), "Second page did not load");
 	assertEquals("v2", browser.evaluate("return f();"),
@@ -3311,7 +3311,7 @@ public void test_TabTraversalOutOfBrowser() {
 
 	// wait for browser to fully load
 	AtomicBoolean changedFired = new AtomicBoolean(false);
-	browser.addLocationListener(changedAdapter(e ->	changedFired.set(true)));
+	browser.addLocationListener(changedAdapter(_ ->	changedFired.set(true)));
 	browser.setText("Hello world");
 	assertTrue(waitForPassCondition(changedFired::get));
 
@@ -3321,7 +3321,7 @@ public void test_TabTraversalOutOfBrowser() {
 
 	// send tab key via low-level event -> focus should move to Text control
 	AtomicBoolean textGainedFocus = new AtomicBoolean(false);
-	text.addFocusListener(FocusListener.focusGainedAdapter(e -> textGainedFocus.set(true)));
+	text.addFocusListener(FocusListener.focusGainedAdapter(_ -> textGainedFocus.set(true)));
 	// make sure the browser's shell is active
 	browser.getShell().forceActive();
 	Event event = new Event();

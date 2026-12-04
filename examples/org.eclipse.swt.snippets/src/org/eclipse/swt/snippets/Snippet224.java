@@ -39,7 +39,7 @@ public static void main (String [] args) {
 	}
 	Button button = new Button (shell, SWT.PUSH);
 	button.setText ("Set Selection to B4");
-	button.addListener (SWT.Selection, event -> {
+	button.addListener (SWT.Selection, _ -> {
 		Control [] children = shell.getChildren ();
 		Button newButton = (Button) children [4];
 		for (Control child : children) {

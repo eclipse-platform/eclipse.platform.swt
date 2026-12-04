@@ -32,10 +32,10 @@ public static void main (String [] args) {
 
 	DateTime date = new DateTime (shell, SWT.DATE);
 	date.addSelectionListener (
-		widgetSelectedAdapter(e -> System.out.println ("Date changed")));
+		widgetSelectedAdapter(_ -> System.out.println ("Date changed")));
 
 	DateTime time = new DateTime (shell, SWT.TIME);
-	time.addSelectionListener (widgetSelectedAdapter(e -> System.out.println ("time changed")));
+	time.addSelectionListener (widgetSelectedAdapter(_ -> System.out.println ("time changed")));
 
 	shell.pack ();
 	shell.open ();

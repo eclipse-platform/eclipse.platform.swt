@@ -56,7 +56,7 @@ public static void main(String[] args) {
 	scrollComposite.setContent(parent);
 	scrollComposite.setExpandVertical(true);
 	scrollComposite.setExpandHorizontal(true);
-	scrollComposite.addControlListener(ControlListener.controlResizedAdapter(e -> {
+	scrollComposite.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 		Rectangle r = scrollComposite.getClientArea();
 		scrollComposite.setMinSize(parent.computeSize(r.width, SWT.DEFAULT));
 	}));

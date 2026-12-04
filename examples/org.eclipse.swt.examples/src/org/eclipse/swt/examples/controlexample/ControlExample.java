@@ -71,7 +71,7 @@ public class ControlExample {
 		scrollComposite.setExpandVertical (true);
 		scrollComposite.setExpandHorizontal (true);
 		scrollComposite.setAlwaysShowScrollBars (true);
-		scrollComposite.addControlListener (ControlListener.controlResizedAdapter(e -> {
+		scrollComposite.addControlListener (ControlListener.controlResizedAdapter(_ -> {
 			Rectangle r = scrollComposite.getClientArea ();
 			scrollComposite.setMinSize(tabFolder.computeSize (r.width, SWT.DEFAULT));
 		}));

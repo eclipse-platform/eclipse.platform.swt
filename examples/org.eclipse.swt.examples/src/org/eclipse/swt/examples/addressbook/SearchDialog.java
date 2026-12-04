@@ -76,7 +76,7 @@ public SearchDialog(Shell parent) {
 	GridData gridData = new GridData(GridData.FILL_HORIZONTAL);
 	gridData.widthHint = 200;
 	searchText.setLayoutData(gridData);
-	searchText.addModifyListener(e -> {
+	searchText.addModifyListener(_ -> {
 		boolean enableFind = (searchText.getCharCount() != 0);
 		findButton.setEnabled(enableFind);
 	});
@@ -127,7 +127,7 @@ public SearchDialog(Shell parent) {
 	findButton.setText(resAddressBook.getString("Dialog_find"));
 	findButton.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_END));
 	findButton.setEnabled(false);
-	findButton.addSelectionListener(widgetSelectedAdapter(e -> {
+	findButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 		if (!findHandler.find()) {
 			MessageBox box = new MessageBox(shell, SWT.ICON_INFORMATION | SWT.OK | SWT.PRIMARY_MODAL);
 			box.setText(shell.getText());
@@ -139,7 +139,7 @@ public SearchDialog(Shell parent) {
 	Button cancelButton = new Button(composite, SWT.PUSH);
 	cancelButton.setText(resAddressBook.getString("Cancel"));
 	cancelButton.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_BEGINNING));
-	cancelButton.addSelectionListener(widgetSelectedAdapter(e -> shell.setVisible(false)));
+	cancelButton.addSelectionListener(widgetSelectedAdapter(_ -> shell.setVisible(false)));
 	shell.pack();
 }
 public String getSearchAreaLabel(String label) {

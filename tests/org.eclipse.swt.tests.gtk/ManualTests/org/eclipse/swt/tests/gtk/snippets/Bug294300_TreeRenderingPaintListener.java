@@ -161,7 +161,7 @@ public class Bug294300_TreeRenderingPaintListener implements Listener {
 		final Button button = new Button(shell, SWT.CHECK);
 		button.setText("Enable custom painter");
 		button.addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> painer.setListeners(button.getSelection())));
+				SelectionListener.widgetSelectedAdapter(_ -> painer.setListeners(button.getSelection())));
 
 		shell.open();
 		while (!shell.isDisposed()) {

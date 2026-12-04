@@ -57,14 +57,14 @@ public class Issue346_JvmCrashRemovingMenuItemAccelerators {
 		fileItem.setMenu(submenu);
 		MenuItem addItem = new MenuItem(submenu, SWT.PUSH);
 		MenuItem removeItem = new MenuItem(submenu, SWT.PUSH);
-		addItem.addListener(SWT.Selection, e -> {
+		addItem.addListener(SWT.Selection, _ -> {
 			System.out.println("Adding Accelerators");
 			addItem.setText("&Add Accelerators\tCtrl+A");
 			addItem.setAccelerator(SWT.MOD1 | 'A');
 			removeItem.setText("&Remove Accelerators\tCtrl+R");
 			removeItem.setAccelerator(SWT.MOD1 | 'R');
 		});
-		removeItem.addListener(SWT.Selection, e -> {
+		removeItem.addListener(SWT.Selection, _ -> {
 			System.out.println("Removing Accelerators");
 			addItem.setText("&Add Accelerators");
 			addItem.setAccelerator(0);

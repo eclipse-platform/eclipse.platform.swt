@@ -31,7 +31,7 @@ public class Bug147320_ShellSetBounds {
 		Button button = new Button(shell, SWT.PUSH);
 		button.setBounds(10, 10, 50, 30);
 		button.setText("Push");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			Rectangle bounds = DIMENSIONS[counter++];
 			if (counter == 4)
 				counter = 0;

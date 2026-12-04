@@ -504,7 +504,7 @@ public void test_drawImageLorg_eclipse_swt_graphics_ImageIIII_ImageDataProvider(
 
 @Test
 public void test_drawImageLorg_eclipse_swt_graphics_ImageIIII_ImageDataAtSizeProvider_invalid() {
-	ImageDataAtSizeProvider provider = (width, height) -> null;
+	ImageDataAtSizeProvider provider = (_, _) -> null;
 	Image image = new Image(display, provider);
 	Image drawToImage = new Image(display, 1, 1);
 	try {

@@ -241,7 +241,7 @@ class ToolBarTab extends Tab {
 		comboChildButton.setText (ControlExample.getResourceString("Combo_child"));
 
 		/* Add the listeners */
-		comboChildButton.addSelectionListener (widgetSelectedAdapter(event -> recreateExampleWidgets ()));
+		comboChildButton.addSelectionListener (widgetSelectedAdapter(_ -> recreateExampleWidgets ()));
 	}
 
 	/**

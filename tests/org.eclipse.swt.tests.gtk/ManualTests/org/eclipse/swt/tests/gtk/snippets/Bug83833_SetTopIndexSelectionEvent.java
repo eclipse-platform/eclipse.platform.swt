@@ -30,7 +30,7 @@ public class Bug83833_SetTopIndexSelectionEvent {
 		ScrollBar scrollBar = table.getVerticalBar();
 		scrollBar.setEnabled(false);
 		scrollBar.addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> System.out.println("Selection event")));
+				SelectionListener.widgetSelectedAdapter(_ -> System.out.println("Selection event")));
 		for(int i = 0; i < 500; i++) {
 			TableItem item = new TableItem(table, SWT.NONE);
 			item.setText(0, "This is item " + i);

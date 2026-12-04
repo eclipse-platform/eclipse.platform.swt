@@ -87,7 +87,7 @@ public void createControlPanel(Composite parent) {
 	clippingCb.add(GraphicsExample.getResourceString("Sub")); //$NON-NLS-1$
 	clippingCb.add(GraphicsExample.getResourceString("Inter")); //$NON-NLS-1$
 	clippingCb.select(0);
-	clippingCb.addListener(SWT.Selection, event -> example.redraw());
+	clippingCb.addListener(SWT.Selection, _ -> example.redraw());
 
 	// color menu
 	ColorMenu cm = new ColorMenu();

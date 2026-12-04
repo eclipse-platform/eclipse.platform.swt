@@ -40,7 +40,7 @@ public class Bug514483_SelectionEventLostFocus {
 
 		Button open = new Button (shell, SWT.PUSH);
 		open.setText ("Prompt for a String");
-		open.addSelectionListener(widgetSelectedAdapter(e -> {
+		open.addSelectionListener(widgetSelectedAdapter(_ -> {
 			final Shell dialog = new Shell (shell, SWT.TOOL | SWT.ON_TOP | SWT.RESIZE);
 			dialog.setText("Dialog Shell");
 			FormLayout formLayout = new FormLayout ();
@@ -62,7 +62,7 @@ public class Bug514483_SelectionEventLostFocus {
 			data.right = new FormAttachment (100, 0);
 			data.bottom = new FormAttachment (100, 0);
 			cancel.setLayoutData (data);
-			cancel.addSelectionListener (widgetSelectedAdapter(event -> {
+			cancel.addSelectionListener (widgetSelectedAdapter(_ -> {
 				System.out.println("User cancelled dialog");
 				dialog.close ();
 			}));
@@ -86,7 +86,7 @@ public class Bug514483_SelectionEventLostFocus {
 			data.right = new FormAttachment (cancel, 0, SWT.DEFAULT);
 			data.bottom = new FormAttachment (100, 0);
 			ok.setLayoutData (data);
-			ok.addSelectionListener (widgetSelectedAdapter(event -> {
+			ok.addSelectionListener (widgetSelectedAdapter(_ -> {
 				dialog.close ();
 			}));
 

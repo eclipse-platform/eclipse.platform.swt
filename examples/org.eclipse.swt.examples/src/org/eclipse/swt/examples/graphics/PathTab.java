@@ -75,7 +75,7 @@ public void createControlPanel(Composite parent) {
 
 	drawButton = new Button(comp, SWT.TOGGLE);
 	drawButton.setText(GraphicsExample.getResourceString("DrawPath")); //$NON-NLS-1$
-	drawButton.addListener(SWT.Selection, event -> example.redraw());
+	drawButton.addListener(SWT.Selection, _ -> example.redraw());
 	drawButton.setSelection(true);
 
 	// create fill button
@@ -84,7 +84,7 @@ public void createControlPanel(Composite parent) {
 
 	fillButton = new Button(comp, SWT.TOGGLE);
 	fillButton.setText(GraphicsExample.getResourceString("FillPath")); //$NON-NLS-1$
-	fillButton.addListener(SWT.Selection, event -> example.redraw());
+	fillButton.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create close button
 	comp = new Composite(parent, SWT.NONE);
@@ -92,7 +92,7 @@ public void createControlPanel(Composite parent) {
 
 	closeButton = new Button(comp, SWT.TOGGLE);
 	closeButton.setText(GraphicsExample.getResourceString("ClosePath")); //$NON-NLS-1$
-	closeButton.addListener(SWT.Selection, event -> example.redraw());
+	closeButton.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create color button
 	comp = new Composite(parent, SWT.NONE);

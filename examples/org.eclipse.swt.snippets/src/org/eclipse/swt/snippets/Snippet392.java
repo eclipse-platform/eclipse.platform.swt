@@ -50,7 +50,7 @@ public class Snippet392 {
 		Button toggleButton = new Button(shell, SWT.PUSH);
 		toggleButton.setText("Toggle dirty on selected tab");
 		toggleButton.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		toggleButton.addListener(SWT.Selection, e -> {
+		toggleButton.addListener(SWT.Selection, _ -> {
 			CTabItem selected = folder.getSelection();
 			if (selected != null) {
 				selected.setShowDirty(!selected.getShowDirty());
@@ -61,7 +61,7 @@ public class Snippet392 {
 		Button toggleThemeButton = new Button(shell, SWT.PUSH);
 		toggleThemeButton.setText("Switch to Dark Theme");
 		toggleThemeButton.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		toggleThemeButton.addListener(SWT.Selection, e -> {
+		toggleThemeButton.addListener(SWT.Selection, _ -> {
 			isDark[0] = !isDark[0];
 			if (isDark[0]) {
 				Color tabBg = new Color(display, 43, 43, 43);

@@ -90,10 +90,10 @@ public class Bug529431_SetRegionTesting {
 		widget.setRegion(region);
 
 		// test input handling
-		widget.addListener(SWT.Selection, e -> System.out.println("SWT.Selection sent"));
-		widget.addListener(SWT.MouseDown, e -> System.out.println("SWT.MouseDown sent"));
-		widget.addListener(SWT.MouseExit, e -> System.out.println("SWT.MouseExit sent"));
-		widget.addListener(SWT.MouseEnter, e -> System.out.println("SWT.MouseEnter sent"));
+		widget.addListener(SWT.Selection, _ -> System.out.println("SWT.Selection sent"));
+		widget.addListener(SWT.MouseDown, _ -> System.out.println("SWT.MouseDown sent"));
+		widget.addListener(SWT.MouseExit, _ -> System.out.println("SWT.MouseExit sent"));
+		widget.addListener(SWT.MouseEnter, _ -> System.out.println("SWT.MouseEnter sent"));
 
 		shell.setSize(200,200);
 		shell.open();

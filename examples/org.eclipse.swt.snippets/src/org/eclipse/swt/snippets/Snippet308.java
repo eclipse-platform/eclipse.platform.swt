@@ -41,7 +41,7 @@ public class Snippet308 {
 			display.dispose();
 			return;
 		}
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 			String value = (String) browser.evaluate("return document.getElementById('myid').childNodes[0].nodeValue;");
 			System.out.println("Node value: " + value);
 		}));

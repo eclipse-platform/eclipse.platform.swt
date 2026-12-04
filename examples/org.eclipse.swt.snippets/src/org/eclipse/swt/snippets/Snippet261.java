@@ -64,7 +64,7 @@ public class Snippet261 {
 		fileMenu.setMenu(menuFile);
 		MenuItem menuFileControl = new MenuItem(menuFile, SWT.CASCADE);
 		menuFileControl.setText("Exit");
-		menuFileControl.addSelectionListener(widgetSelectedAdapter(e-> shell.dispose()));
+		menuFileControl.addSelectionListener(widgetSelectedAdapter(_-> shell.dispose()));
 		frame.setFileMenus(new MenuItem[] { fileMenu });
 	}
 }

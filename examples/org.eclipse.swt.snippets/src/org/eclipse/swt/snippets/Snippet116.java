@@ -35,7 +35,7 @@ public static void main(String[] args) {
 	Text text = new Text(shell, SWT.SINGLE | SWT.BORDER);
 	text.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 	text.setText("Here is some text");
-	text.addSelectionListener(widgetDefaultSelectedAdapter(e-> System.out.println("Text default selected (overrides default button)")));
+	text.addSelectionListener(widgetDefaultSelectedAdapter(_-> System.out.println("Text default selected (overrides default button)")));
 	text.addTraverseListener(e -> {
 		if (e.detail == SWT.TRAVERSE_RETURN) {
 			e.doit = false;
@@ -44,7 +44,7 @@ public static void main(String[] args) {
 	});
 	Button button = new Button(shell, SWT.PUSH);
 	button.setText("Ok");
-	button.addSelectionListener(widgetSelectedAdapter(e-> System.out.println("Button selected")));
+	button.addSelectionListener(widgetSelectedAdapter(_-> System.out.println("Button selected")));
 	shell.setDefaultButton(button);
 	shell.pack();
 	shell.open();

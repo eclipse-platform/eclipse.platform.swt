@@ -64,7 +64,7 @@ public class Snippet294 {
 		b2.setRegion(region);
 		b2.setLocation(100,50);
 
-		b2.addListener(SWT.Selection, e -> shell.close());
+		b2.addListener(SWT.Selection, _ -> shell.close());
 
 		shell.setSize(200,200);
 		shell.open();

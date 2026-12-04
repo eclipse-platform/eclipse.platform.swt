@@ -43,13 +43,13 @@ public static void main (String [] args) {
 			}
 		}
 	}
-	tree.addListener (SWT.Selection, e -> {
+	tree.addListener (SWT.Selection, _ -> {
 		String string = "";
 		for (TreeItem item : tree.getSelection ())
 			string += item + " ";
 		System.out.println ("Selection={" + string + "}");
 	});
-	tree.addListener (SWT.DefaultSelection, e -> {
+	tree.addListener (SWT.DefaultSelection, _ -> {
 		String string = "";
 		for (TreeItem item : tree.getSelection ())
 			string += item + " ";

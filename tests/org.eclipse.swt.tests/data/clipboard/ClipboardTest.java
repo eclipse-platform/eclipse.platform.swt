@@ -79,7 +79,7 @@ public class ClipboardTest extends JFrame {
 		JButton copyButton = new JButton("Copy");
 		JButton pasteButton = new JButton("Paste");
 		JButton pressToContinue = new JButton("Press To Continue Test");
-		copyButton.addActionListener(e -> {
+		copyButton.addActionListener(_ -> {
 			String text = textArea.getSelectedText();
 			if (text != null) {
 				StringSelection selection = new StringSelection(text);
@@ -87,7 +87,7 @@ public class ClipboardTest extends JFrame {
 			}
 		});
 
-		pasteButton.addActionListener(e -> {
+		pasteButton.addActionListener(_ -> {
 			Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
 			try {
 				String data = (String) clipboard.getData(DataFlavor.stringFlavor);
@@ -99,7 +99,7 @@ public class ClipboardTest extends JFrame {
 		});
 
 		pressToContinue.setEnabled(false);
-		pressToContinue.addActionListener(e -> {
+		pressToContinue.addActionListener(_ -> {
 			commands.buttonPressed.countDown();
 		});
 

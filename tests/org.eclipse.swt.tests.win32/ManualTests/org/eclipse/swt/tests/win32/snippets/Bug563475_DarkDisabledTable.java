@@ -162,7 +162,7 @@ public class Bug563475_DarkDisabledTable {
 					// Test for Bug 547989, where sort column ignores
 					// `Table#setBackground`
 					{
-						table.addListener(SWT.PaintItem, event -> {});
+						table.addListener(SWT.PaintItem, _ -> {});
 
 						table.setRedraw(false);
 						table.setSortColumn(table.getColumn(1));

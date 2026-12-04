@@ -39,7 +39,7 @@ public static void main(String args[]) {
 	pageComposite.setLayout(new GridLayout());
 	pageComposite.setLayoutData(new GridData());
 
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		if ((pageComposite != null) && (!pageComposite.isDisposed())) {
 			pageComposite.dispose();
 		}

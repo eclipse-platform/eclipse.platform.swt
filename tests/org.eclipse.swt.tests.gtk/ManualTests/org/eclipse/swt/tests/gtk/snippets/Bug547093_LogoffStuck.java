@@ -28,7 +28,7 @@ public class Bug547093_LogoffStuck {
 		shell.setLayout(new FillLayout());
 		shell.setSize(300, 200);
 
-		display.addListener(SWT.Dispose, event -> {
+		display.addListener(SWT.Dispose, _ -> {
 			/*
 			 * System.exit() prevents org.eclipse.swt.internal.SessionManagerDBus
 			 * from sending reply to session manager and it gets stuck waiting for
@@ -41,7 +41,7 @@ public class Bug547093_LogoffStuck {
 		label.setText("\n\n\nWhen you logoff, GNOME session manager will get stuck for 90 seconds");
 
 		// Test for deadlock with shutdown hook on regular closing
-		shell.addListener(SWT.Close, event -> {
+		shell.addListener(SWT.Close, _ -> {
 			System.exit(0);
 		});
 

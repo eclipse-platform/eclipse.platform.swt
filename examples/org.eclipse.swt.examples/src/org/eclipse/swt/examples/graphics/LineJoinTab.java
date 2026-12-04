@@ -84,7 +84,7 @@ public void createControlPanel(Composite parent) {
 	joinCb.add(GraphicsExample
 			.getResourceString("round")); //$NON-NLS-1$
 	joinCb.select(1);
-	joinCb.addListener(SWT.Selection, event -> example.redraw());
+	joinCb.addListener(SWT.Selection, _ -> example.redraw());
 
 	// color menu
 	ColorMenu cm = new ColorMenu();

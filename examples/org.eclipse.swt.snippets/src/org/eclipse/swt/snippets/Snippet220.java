@@ -35,7 +35,7 @@ public static void main(String [] args) {
 	Shell shell = new Shell(display);
 	shell.setText("Snippet 220");
 	shell.setBounds(10, 10, 350, 200);
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		gc.setForeground(display.getSystemColor(SWT.COLOR_RED));
 		gc.drawLine(1, 1, 14, 14);
 		gc.drawLine(1, 14, 14, 1);

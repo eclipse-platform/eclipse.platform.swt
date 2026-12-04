@@ -70,7 +70,7 @@ public class Bug127132_TableColumnPackVirtual {
 
 			Button action = new Button(shell, SWT.PUSH);
 			action.setText("Pack Columns");
-			action.addListener(SWT.Selection,  e -> {
+			action.addListener(SWT.Selection,  _ -> {
 				column1.pack();
 				column2.pack();
 				column3.pack();

@@ -36,7 +36,7 @@ public class Snippet380 {
 		Label label = new Label(shell, SWT.NONE);
 		label.setLayoutData(new BorderData(SWT.CENTER));
 		button.setText("Calculate");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			button.setEnabled(false);
 			button.setText("Calculating...");
 			CompletableFuture.supplyAsync(() -> {
@@ -53,7 +53,7 @@ public class Snippet380 {
 			}).thenApply(result -> NumberFormat.getInstance().format(result))//
 					.thenApply(formatedNumber -> String.format("The result is %s", formatedNumber))//
 					.thenAcceptAsync(label::setText, label.getDisplay())//
-					.whenCompleteAsync((x, y) -> button.setEnabled(true), label.getDisplay());
+					.whenCompleteAsync((_, _) -> button.setEnabled(true), label.getDisplay());
 		}));
 		shell.open();
 		while (!shell.isDisposed()) {

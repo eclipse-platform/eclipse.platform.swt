@@ -198,7 +198,7 @@ public class Snippet195 {
 		GLCapabilities caps = GL.createCapabilities();
 		init(caps);
 
-		canvas.addListener(SWT.Resize, event -> {
+		canvas.addListener(SWT.Resize, _ -> {
 			Rectangle bounds = canvas.getBounds();
 			float fAspect = (float) bounds.width / (float) bounds.height;
 			canvas.setCurrent();
@@ -249,7 +249,7 @@ public class Snippet195 {
 				}
 			}
 		};
-		canvas.addListener(SWT.Paint, event -> run.run());
+		canvas.addListener(SWT.Paint, _ -> run.run());
 		display.asyncExec(run);
 
 		while (!shell.isDisposed()) {

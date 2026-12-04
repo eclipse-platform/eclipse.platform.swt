@@ -38,7 +38,7 @@ public static void main(String[] args) {
 	int[] colors  = {SWT.COLOR_BLUE, SWT.COLOR_MAGENTA, SWT.COLOR_GREEN};
 	for (int i = 0; i < images.length; i++) {
 		final int index = i;
-		ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+		ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			gc.setBackground(display.getSystemColor(colors[index]));
 			gc.fillRectangle(rects[index]);
 		};

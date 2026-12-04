@@ -86,7 +86,7 @@ public void createControlPanel(Composite parent) {
 	rotateSpinner.setMinimum(-720);
 	rotateSpinner.setMaximum(720);
 	rotateSpinner.setIncrement(30);
-	rotateSpinner.addListener(SWT.Selection, event -> example.redraw());
+	rotateSpinner.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create a spinner for translating along the x axis
 	comp = new Composite(parent, SWT.NONE);
@@ -99,7 +99,7 @@ public void createControlPanel(Composite parent) {
 	translateSpinnerX.setMaximum(500);
 	translateSpinnerX.setSelection(0);
 	translateSpinnerX.setIncrement(10);
-	translateSpinnerX.addListener(SWT.Selection, event -> example.redraw());
+	translateSpinnerX.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create a spinner for translating along the y axis
 	comp = new Composite(parent, SWT.NONE);
@@ -112,7 +112,7 @@ public void createControlPanel(Composite parent) {
 	translateSpinnerY.setMaximum(500);
 	translateSpinnerY.setSelection(0);
 	translateSpinnerY.setIncrement(10);
-	translateSpinnerY.addListener(SWT.Selection, event -> example.redraw());
+	translateSpinnerY.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create a spinner for scaling along the x axis
 	comp = new Composite(parent, SWT.NONE);
@@ -126,7 +126,7 @@ public void createControlPanel(Composite parent) {
 	scaleSpinnerX.setMaximum(400);
 	scaleSpinnerX.setSelection(100);
 	scaleSpinnerX.setIncrement(10);
-	scaleSpinnerX.addListener(SWT.Selection, event -> example.redraw());
+	scaleSpinnerX.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create a spinner for scaling along the y axis
 	comp = new Composite(parent, SWT.NONE);
@@ -140,14 +140,14 @@ public void createControlPanel(Composite parent) {
 	scaleSpinnerY.setMaximum(400);
 	scaleSpinnerY.setSelection(100);
 	scaleSpinnerY.setIncrement(10);
-	scaleSpinnerY.addListener(SWT.Selection, event -> example.redraw());
+	scaleSpinnerY.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create a button for inverting the transform matrix
 	comp = new Composite(parent, SWT.NONE);
 	comp.setLayout(new GridLayout());
 	invertButton = new Button(comp, SWT.TOGGLE);
 	invertButton.setText(GraphicsExample.getResourceString("Invert")); //$NON-NLS-1$
-	invertButton.addListener(SWT.Selection, event -> example.redraw());
+	invertButton.addListener(SWT.Selection, _ -> example.redraw());
 }
 
 @Override

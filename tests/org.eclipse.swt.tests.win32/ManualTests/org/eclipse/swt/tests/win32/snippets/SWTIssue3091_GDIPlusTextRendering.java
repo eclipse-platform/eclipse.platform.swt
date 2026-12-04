@@ -249,8 +249,8 @@ public class SWTIssue3091_GDIPlusTextRendering {
 			canvas.redraw();
 		};
 
-		advancedCheckbox.addListener(SWT.Selection, e -> refresh.run());
-		legacyCheckbox.addListener(SWT.Selection, e -> refresh.run());
+		advancedCheckbox.addListener(SWT.Selection, _ -> refresh.run());
+		legacyCheckbox.addListener(SWT.Selection, _ -> refresh.run());
 		refresh.run();
 
 		canvas.addPaintListener(e -> {
@@ -263,7 +263,7 @@ public class SWTIssue3091_GDIPlusTextRendering {
 			}
 		});
 
-		canvas.addDisposeListener(e -> {
+		canvas.addDisposeListener(_ -> {
 			samplesHolder.get().values().forEach(Image::dispose);
 			fonts.values().forEach(Font::dispose);
 		});

@@ -30,7 +30,7 @@ public class Bug535075_WaylandOffset {
 
 		Button b = new Button(shell, SWT.NONE);
 		b.setText("pushme");
-		b.addListener(SWT.Selection, event -> {
+		b.addListener(SWT.Selection, _ -> {
 			shell.requestLayout();
 		});
 		shell.open();

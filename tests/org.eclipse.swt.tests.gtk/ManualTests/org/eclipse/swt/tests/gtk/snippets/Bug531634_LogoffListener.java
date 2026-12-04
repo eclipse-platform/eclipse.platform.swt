@@ -35,7 +35,7 @@ public class Bug531634_LogoffListener {
 			event.doit = (SWT.YES == answer);
 		});
 
-		display.addListener(SWT.Dispose, event -> {
+		display.addListener(SWT.Dispose, _ -> {
 			if (!isUserClosed && !shell.isDisposed()) {
 				MessageBox dialog = new MessageBox(shell, SWT.ICON_INFORMATION);
 				dialog.setMessage("EndSession received.\nI will exit when you close this box. Time limit is 10 sec.");
@@ -49,7 +49,7 @@ public class Bug531634_LogoffListener {
 		// The first version of the patch had deadlock when System.exit() was called in response to UI action.
 		// This happened because 'SWT.Close' is called from inside 'OS.g_main_context_iteration' and
 		// Platform.lock is held by main thread, locking all OS.xxx calls from other threads.
-		shell.addListener(SWT.Close, event -> {
+		shell.addListener(SWT.Close, _ -> {
 			isUserClosed = true;
 			display.dispose();
 			System.exit(0);

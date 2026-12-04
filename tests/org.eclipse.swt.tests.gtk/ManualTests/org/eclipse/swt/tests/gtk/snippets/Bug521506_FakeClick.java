@@ -40,7 +40,7 @@ public class Bug521506_FakeClick {
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Test Button"); //$NON-NLS-1$
 		button.addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> System.err.println("TEST BUTTON CLICKED") //$NON-NLS-1$
+				SelectionListener.widgetSelectedAdapter(_ -> System.err.println("TEST BUTTON CLICKED") //$NON-NLS-1$
 				));
 
 		// create shell menu bar
@@ -54,7 +54,7 @@ public class Bug521506_FakeClick {
 
 		MenuItem clickItem = new MenuItem(menu, SWT.PUSH);
 		clickItem.setText("Item"); //$NON-NLS-1$
-		clickItem.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> System.err.println("ITEM CLICKED") //$NON-NLS-1$
+		clickItem.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> System.err.println("ITEM CLICKED") //$NON-NLS-1$
 		));
 
 		shell.setMenuBar(menuBar);

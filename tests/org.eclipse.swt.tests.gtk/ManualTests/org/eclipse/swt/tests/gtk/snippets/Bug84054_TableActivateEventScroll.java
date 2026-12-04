@@ -37,13 +37,13 @@ public class Bug84054_TableActivateEventScroll {
 			new TableItem(table2, SWT.NONE).setText("item " + i);
 		}
 		
-		table.addListener(SWT.Activate, arg0 -> System.out.println(" 1 activated"));
+		table.addListener(SWT.Activate, _ -> System.out.println(" 1 activated"));
 		
-		table.addListener(SWT.Deactivate, arg0 -> System.out.println(" 1 deactivated"));
+		table.addListener(SWT.Deactivate, _ -> System.out.println(" 1 deactivated"));
 		
-		table2.addListener(SWT.Activate, arg0 -> System.out.println(" 2 activated"));
+		table2.addListener(SWT.Activate, _ -> System.out.println(" 2 activated"));
 		
-		table2.addListener(SWT.Deactivate, arg0 -> System.out.println(" 2 deactivated"));
+		table2.addListener(SWT.Deactivate, _ -> System.out.println(" 2 deactivated"));
 		
 		shell.open();
 		

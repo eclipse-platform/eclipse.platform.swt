@@ -52,7 +52,7 @@ class GroupTab extends Tab {
 		titleButton.setText (ControlExample.getResourceString("Title_Text"));
 
 		/* Add the listeners */
-		titleButton.addSelectionListener (widgetSelectedAdapter(event -> setTitleText ()));
+		titleButton.addSelectionListener (widgetSelectedAdapter(_ -> setTitleText ()));
 	}
 
 	/**

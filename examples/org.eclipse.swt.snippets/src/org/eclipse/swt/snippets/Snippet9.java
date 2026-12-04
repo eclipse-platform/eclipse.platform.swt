@@ -37,18 +37,18 @@ public static void main (String [] args) {
 		e.gc.fillOval (5, 5, 690, 590);
 	});
 	final ScrollBar hBar = shell.getHorizontalBar ();
-	hBar.addListener (SWT.Selection, e -> {
+	hBar.addListener (SWT.Selection, _ -> {
 		Point location = composite.getLocation ();
 		location.x = -hBar.getSelection ();
 		composite.setLocation (location);
 	});
 	final ScrollBar vBar = shell.getVerticalBar ();
-	vBar.addListener (SWT.Selection, e -> {
+	vBar.addListener (SWT.Selection, _ -> {
 		Point location = composite.getLocation ();
 		location.y = -vBar.getSelection ();
 		composite.setLocation (location);
 	});
-	shell.addListener (SWT.Resize,  e -> {
+	shell.addListener (SWT.Resize,  _ -> {
 		Point size = composite.getSize ();
 		Rectangle rect = shell.getClientArea ();
 		hBar.setMaximum (size.x);

@@ -101,7 +101,7 @@ class ComboTab extends Tab {
 		 * its preferred size, and then resizes the shell, we
 		 * recalculate the preferred size correctly.
 		 */
-		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(e ->	setExampleWidgetSize ()));
+		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(_ ->	setExampleWidgetSize ()));
 
 		return tabFolderPage;
 	}

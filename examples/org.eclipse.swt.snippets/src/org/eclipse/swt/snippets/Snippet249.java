@@ -59,7 +59,7 @@ public static void main (String [] args) {
 	Button pageButton = new Button (shell, SWT.PUSH);
 	pageButton.setText ("Push");
 	pageButton.setBounds (clientArea.x + 10, clientArea.y + 10, 80, 25);
-	pageButton.addListener (SWT.Selection, event -> {
+	pageButton.addListener (SWT.Selection, _ -> {
 		pageNum = ++pageNum % 2;
 		layout.topControl = pageNum == 0 ? page0 : page1;
 		contentPanel.layout ();

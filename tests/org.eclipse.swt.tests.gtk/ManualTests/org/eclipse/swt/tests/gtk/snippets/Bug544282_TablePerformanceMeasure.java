@@ -72,7 +72,7 @@ public class Bug544282_TablePerformanceMeasure {
 		table.setLayoutData (new RowData (400, 300));
 		Button button = new Button (shell, SWT.PUSH);
 		button.setText ("Add Items");
-		button.addListener (SWT.Selection, event -> {
+		button.addListener (SWT.Selection, _ -> {
 			table.setItemCount (COUNT);
 			shell.layout ();
 		});
@@ -81,7 +81,7 @@ public class Bug544282_TablePerformanceMeasure {
 		removeButton.setText("Remove All");
 		final Label label = new Label(shell, SWT.NONE);
 		label.setLayoutData(new RowData (400, 30));
-		removeButton.addListener(SWT.Selection, e -> {
+		removeButton.addListener(SWT.Selection, _ -> {
 			long t1 = System.currentTimeMillis ();
 			table.remove(0, COUNT - 1);
 			long t2 = System.currentTimeMillis ();
@@ -90,7 +90,7 @@ public class Bug544282_TablePerformanceMeasure {
 
 		Button removeSome = new Button(shell, SWT.PUSH);
 		removeSome.setText("Remove Some");
-		removeSome.addListener(SWT.Selection, e -> {
+		removeSome.addListener(SWT.Selection, _ -> {
 			long t1 = System.currentTimeMillis();
 			table.remove(indices);
 			long t2 = System.currentTimeMillis();
@@ -99,7 +99,7 @@ public class Bug544282_TablePerformanceMeasure {
 
 		Button removeMiddle = new Button(shell, SWT.PUSH);
 		removeMiddle.setText("Remove Start-End");
-		removeMiddle.addListener(SWT.Selection, e -> {
+		removeMiddle.addListener(SWT.Selection, _ -> {
 			long t1 = System.currentTimeMillis();
 			table.remove(START, END);
 			long t2 = System.currentTimeMillis();

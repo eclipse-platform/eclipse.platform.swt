@@ -101,7 +101,7 @@ public class Bug510803_TabFolder_TreeEditor_Regression {
 		tableEditorControl.setBackground(Display.getCurrent().getSystemColor(SWT.COLOR_YELLOW));
 		tableEditorControl.setForeground(Display.getCurrent().getSystemColor(SWT.COLOR_RED));
 		tableEditorControl.setText("Click some row");
-		tableEditorControl.addModifyListener(me -> {
+		tableEditorControl.addModifyListener(_ -> {
 			if (tableEditor.getItem() != null) {
 				table.getSelection()[0].setText(tableEditorControl.getText());
 			}

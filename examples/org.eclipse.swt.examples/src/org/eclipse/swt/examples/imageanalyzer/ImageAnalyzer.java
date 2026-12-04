@@ -169,7 +169,7 @@ public class ImageAnalyzer {
 			data = new GridData();
 			data.widthHint = 75;
 			ok.setLayoutData(data);
-			ok.addSelectionListener(widgetSelectedAdapter(e -> {
+			ok.addSelectionListener(widgetSelectedAdapter(_ -> {
 				result = text.getText();
 				dialog.dispose();
 			}));
@@ -178,7 +178,7 @@ public class ImageAnalyzer {
 			data = new GridData();
 			data.widthHint = 75;
 			cancel.setLayoutData(data);
-			cancel.addSelectionListener(widgetSelectedAdapter(e -> dialog.dispose()));
+			cancel.addSelectionListener(widgetSelectedAdapter(_ -> dialog.dispose()));
 			dialog.setDefaultButton(ok);
 			dialog.pack();
 			dialog.open();
@@ -218,7 +218,7 @@ public class ImageAnalyzer {
 			}
 			e.doit = true;
 		}));
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			// Clean up.
 			if (image != null)
 				image.dispose();
@@ -241,7 +241,7 @@ public class ImageAnalyzer {
 
 		// Create a GC for drawing, and hook the listener to dispose it.
 		imageCanvasGC = new GC(imageCanvas);
-		imageCanvas.addDisposeListener(e -> imageCanvasGC.dispose());
+		imageCanvas.addDisposeListener(_ -> imageCanvasGC.dispose());
 
 		// Open the window
 		shell.open();
@@ -278,7 +278,7 @@ public class ImageAnalyzer {
 			bundle.getString("Green"),
 			bundle.getString("Blue"));
 		backgroundCombo.select(backgroundCombo.indexOf(bundle.getString("White")));
-		backgroundCombo.addSelectionListener(widgetSelectedAdapter(event -> changeBackground()));
+		backgroundCombo.addSelectionListener(widgetSelectedAdapter(_ -> changeBackground()));
 
 		// Combo to change the compression ratio.
 		group = new Group(controls, SWT.NONE);
@@ -290,7 +290,7 @@ public class ImageAnalyzer {
 			imageTypeCombo.add(type);
 		}
 		imageTypeCombo.select(imageTypeCombo.indexOf("JPEG"));
-		imageTypeCombo.addSelectionListener(widgetSelectedAdapter(event -> {
+		imageTypeCombo.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int index = imageTypeCombo.getSelectionIndex();
 			switch(index) {
 			case 0:
@@ -345,7 +345,7 @@ public class ImageAnalyzer {
 			scaleXCombo.add(value);
 		}
 		scaleXCombo.select(scaleXCombo.indexOf("1"));
-		scaleXCombo.addSelectionListener(widgetSelectedAdapter(event -> scaleX()));
+		scaleXCombo.addSelectionListener(widgetSelectedAdapter(_ -> scaleX()));
 
 		// Combo to change the y scale.
 		group = new Group(controls, SWT.NONE);
@@ -356,7 +356,7 @@ public class ImageAnalyzer {
 			scaleYCombo.add(value);
 		}
 		scaleYCombo.select(scaleYCombo.indexOf("1"));
-		scaleYCombo.addSelectionListener(widgetSelectedAdapter(event -> scaleY()));
+		scaleYCombo.addSelectionListener(widgetSelectedAdapter(_ -> scaleY()));
 
 		// Combo to change the alpha value.
 		group = new Group(controls, SWT.NONE);
@@ -367,7 +367,7 @@ public class ImageAnalyzer {
 			alphaCombo.add(String.valueOf(i));
 		}
 		alphaCombo.select(alphaCombo.indexOf("255"));
-		alphaCombo.addSelectionListener(widgetSelectedAdapter(event -> alpha()));
+		alphaCombo.addSelectionListener(widgetSelectedAdapter(_ -> alpha()));
 
 		// Check box to request incremental display.
 		group = new Group(controls, SWT.NONE);
@@ -415,19 +415,19 @@ public class ImageAnalyzer {
 		previousButton = new Button(group, SWT.PUSH);
 		previousButton.setText(bundle.getString("Previous"));
 		previousButton.setEnabled(false);
-		previousButton.addSelectionListener(widgetSelectedAdapter(event -> previous()));
+		previousButton.addSelectionListener(widgetSelectedAdapter(_ -> previous()));
 
 		// Push button to display the next image in a multi-image file.
 		nextButton = new Button(group, SWT.PUSH);
 		nextButton.setText(bundle.getString("Next"));
 		nextButton.setEnabled(false);
-		nextButton.addSelectionListener(widgetSelectedAdapter(event -> next()));
+		nextButton.addSelectionListener(widgetSelectedAdapter(_ -> next()));
 
 		// Push button to toggle animation of a multi-image file.
 		animateButton = new Button(group, SWT.PUSH);
 		animateButton.setText(bundle.getString("Animate"));
 		animateButton.setEnabled(false);
-		animateButton.addSelectionListener(widgetSelectedAdapter(event -> animate()));
+		animateButton.addSelectionListener(widgetSelectedAdapter(_ -> animate()));
 
 		// Label to show the image file type.
 		typeLabel = new Label(shell, SWT.NONE);
@@ -652,18 +652,18 @@ public class ImageAnalyzer {
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("OpenFile"));
 		item.setAccelerator(SWT.MOD1 + 'O');
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuOpenFile()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuOpenFile()));
 
 		// File -> Open URL...
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("OpenURL"));
 		item.setAccelerator(SWT.MOD1 + 'U');
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuOpenURL()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuOpenURL()));
 
 		// File -> Reopen
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("Reopen"));
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuReopen()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuReopen()));
 
 		new MenuItem(fileMenu, SWT.SEPARATOR);
 
@@ -671,7 +671,7 @@ public class ImageAnalyzer {
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("LoadFile"));
 		item.setAccelerator(SWT.MOD1 + 'L');
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuLoad()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuLoad()));
 
 		new MenuItem(fileMenu, SWT.SEPARATOR);
 
@@ -679,17 +679,17 @@ public class ImageAnalyzer {
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("Save"));
 		item.setAccelerator(SWT.MOD1 + 'S');
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuSave()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuSave()));
 
 		// File -> Save As...
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("Save_as"));
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuSaveAs()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuSaveAs()));
 
 		// File -> Save Mask As...
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("Save_mask_as"));
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuSaveMaskAs()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuSaveMaskAs()));
 
 		new MenuItem(fileMenu, SWT.SEPARATOR);
 
@@ -697,14 +697,14 @@ public class ImageAnalyzer {
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("Print"));
 		item.setAccelerator(SWT.MOD1 + 'P');
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuPrint()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuPrint()));
 
 		new MenuItem(fileMenu, SWT.SEPARATOR);
 
 		// File -> Exit
 		item = new MenuItem(fileMenu, SWT.PUSH);
 		item.setText(bundle.getString("Exit"));
-		item.addSelectionListener(widgetSelectedAdapter(event -> shell.close()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> shell.close()));
 
 	}
 
@@ -718,17 +718,17 @@ public class ImageAnalyzer {
 		// Alpha -> K
 		item = new MenuItem(alphaMenu, SWT.PUSH);
 		item.setText("K");
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuComposeAlpha(ALPHA_CONSTANT)));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuComposeAlpha(ALPHA_CONSTANT)));
 
 		// Alpha -> (K + x) % 256
 		item = new MenuItem(alphaMenu, SWT.PUSH);
 		item.setText("(K + x) % 256");
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuComposeAlpha(ALPHA_X)));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuComposeAlpha(ALPHA_X)));
 
 		// Alpha -> (K + y) % 256
 		item = new MenuItem(alphaMenu, SWT.PUSH);
 		item.setText("(K + y) % 256");
-		item.addSelectionListener(widgetSelectedAdapter(event -> menuComposeAlpha(ALPHA_Y)));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> menuComposeAlpha(ALPHA_Y)));
 	}
 
 	void menuComposeAlpha(int alpha_op) {
@@ -2112,7 +2112,7 @@ public class ImageAnalyzer {
 		data.horizontalAlignment = SWT.CENTER;
 		data.widthHint = 75;
 		ok.setLayoutData(data);
-		ok.addSelectionListener(widgetSelectedAdapter(e -> dialog.close()));
+		ok.addSelectionListener(widgetSelectedAdapter(_ -> dialog.close()));
 
 		dialog.pack();
 		dialog.open();

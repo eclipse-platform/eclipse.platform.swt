@@ -44,8 +44,8 @@ public class Bug569752_DetectNonDisposedOsResources {
 
 		Button btnTest = new Button(shell, SWT.PUSH);
 		btnTest.setText("Leak Image");
-		btnTest.addListener(SWT.Selection, event -> {
-			ImageGcDrawer noOpGcDrawer = (gc, height, width) -> {};
+		btnTest.addListener(SWT.Selection, _ -> {
+			ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 			Image image = new Image(display, noOpGcDrawer, 10, 10);
 
 			if (chkDispose.getSelection())

@@ -91,7 +91,7 @@ public class Bug505418_Listeners_evals {
 		Button button = new Button(shell, SWT.PUSH);
 		final Browser browser = new Browser(shell, SWT.NONE);
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
 		browser.addProgressListener(new ProgressListener() {
@@ -125,10 +125,10 @@ public class Bug505418_Listeners_evals {
 		Button button = new Button(shell, SWT.PUSH);
 		final Browser browser = new Browser(shell, SWT.NONE);
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
-		browser.addStatusTextListener(event -> {
+		browser.addStatusTextListener(_ -> {
 			System.out.println("Status has changed");
 			evalTest(browser, "Status changed");
 		});
@@ -149,12 +149,12 @@ public class Bug505418_Listeners_evals {
 		Button closeBrowserButton = new Button(shell, SWT.PUSH);
 		final Browser browser = new Browser(shell, SWT.NONE);
 		closeBrowserButton.setText("Close widget.browser button");
-		closeBrowserButton.addMouseListener(MouseListener.mouseDownAdapter(e -> browser.execute("window.close()")));
+		closeBrowserButton.addMouseListener(MouseListener.mouseDownAdapter(_ -> browser.execute("window.close()")));
 
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
-		browser.addCloseWindowListener(event -> {
+		browser.addCloseWindowListener(_ -> {
 			System.out.println("closing...");
 			evalTest(browser, "closing...");
 			System.out.println("Browser getText(): "+ browser.getText());
@@ -175,12 +175,12 @@ public class Bug505418_Listeners_evals {
 		Button closeBrowserButton = new Button(shell, SWT.PUSH);
 		final Browser browser = new Browser(shell, SWT.NONE);
 		closeBrowserButton.setText("Close widget.browser button");
-		closeBrowserButton.addMouseListener(MouseListener.mouseDownAdapter(e -> browser.execute("window.open()")));
+		closeBrowserButton.addMouseListener(MouseListener.mouseDownAdapter(_ -> browser.execute("window.open()")));
 
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
-		browser.addOpenWindowListener(event -> {
+		browser.addOpenWindowListener(_ -> {
 			System.out.println("opening...");
 			evalTest(browser, "opening...");
 		});
@@ -204,7 +204,7 @@ public class Bug505418_Listeners_evals {
 		});
 
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
 		shell.open();
 		while (!shell.isDisposed()) {
@@ -225,7 +225,7 @@ public class Bug505418_Listeners_evals {
 		final Shell shell2 = new Shell(display);
 		shell2.setLayout(new FillLayout());
 		final Browser browser2 = new Browser(shell2, SWT.NONE);
-		browser2.addVisibilityWindowListener(VisibilityWindowListener.showAdapter(event -> {
+		browser2.addVisibilityWindowListener(VisibilityWindowListener.showAdapter(_ -> {
 			System.out.println("showing...");
 			shell2.open();
 			evalTest(browser2, "browse2 show");
@@ -233,13 +233,13 @@ public class Bug505418_Listeners_evals {
 		}));
 
 		closeBrowserButton.setText("Close widget.browser button");
-		closeBrowserButton.addMouseListener(MouseListener.mouseDownAdapter(e -> {
+		closeBrowserButton.addMouseListener(MouseListener.mouseDownAdapter(_ -> {
 			browser.execute("document.body.style.backgroundColor = 'red'");
 			browser.execute("window.open('https://www.google.com', 'Dialog')");
 		}));
 
 		button.setText("Click to increase count.");
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> shell.setText("Count: " + count++)));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> shell.setText("Count: " + count++)));
 		browser.setText("<html><title>Snippet</title><body><a href=\"https://eclipse.org/\">Eclipse.org  Disposing on link change causes hang</a></body></html>");
 		browser.addOpenWindowListener(event -> {
 			System.out.println("opening...");

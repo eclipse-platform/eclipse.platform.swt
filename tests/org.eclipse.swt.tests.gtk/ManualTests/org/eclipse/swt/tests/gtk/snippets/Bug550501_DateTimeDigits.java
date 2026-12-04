@@ -37,7 +37,7 @@ public class Bug550501_DateTimeDigits {
 		button.setText("Print date");
 		Label label = new Label(shell, SWT.NONE);
 		label.setLayoutData(new GridData(SWT.FILL, SWT.FILL, false, false));
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			label.setText(String.format("%s:%s:%s", datetime.getHours(), datetime.getMinutes(), datetime.getSeconds()));
 		}));
 

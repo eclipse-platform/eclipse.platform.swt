@@ -55,7 +55,7 @@ public static void main(String[] args) {
 
 	final Button button = new Button(shell, SWT.PUSH);
 	button.setText("Invoke Browser.close()");
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		boolean result = browser.close();
 		System.out.println("was Browser disposed: " + result);
 		if (result) {

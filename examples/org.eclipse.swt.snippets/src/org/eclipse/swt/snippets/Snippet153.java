@@ -42,7 +42,7 @@ public static void main(String[] args) {
 	new ToolItem(bar, SWT.CHECK).setText("Check Button");
 	new ToolItem(bar, SWT.DROP_DOWN).setText("Drop Down");
 
-	toggle.addListener(SWT.Selection, event -> {
+	toggle.addListener(SWT.Selection, _ -> {
 		if (toggle.getSelection()) {
 			bar.setForeground(display.getSystemColor(SWT.COLOR_GREEN));
 			bar.setBackground(display.getSystemColor(SWT.COLOR_BLUE));

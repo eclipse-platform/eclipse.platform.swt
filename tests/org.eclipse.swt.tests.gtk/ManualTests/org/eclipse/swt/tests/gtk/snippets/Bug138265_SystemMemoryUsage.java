@@ -58,7 +58,7 @@ public class Bug138265_SystemMemoryUsage {
 		gridData.grabExcessVerticalSpace = false;
 		button.setLayoutData(gridData);
 
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(arg0 -> createComposites(true)));
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> createComposites(true)));
 
 		Button button2 = new Button(buttonComposite, SWT.PUSH);
 		button2.setText("Without setBackground");
@@ -66,7 +66,7 @@ public class Bug138265_SystemMemoryUsage {
 		gridData.grabExcessVerticalSpace = false;
 		button2.setLayoutData(gridData);
 
-		button2.addSelectionListener(SelectionListener.widgetSelectedAdapter(arg0 -> createComposites(false)));
+		button2.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> createComposites(false)));
 
 		color = new Color(31, 150, 192);
 

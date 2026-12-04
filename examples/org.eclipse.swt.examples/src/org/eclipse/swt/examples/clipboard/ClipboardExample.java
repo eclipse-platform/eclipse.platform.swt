@@ -167,7 +167,7 @@ void createTextTransfer(Composite copyParent, Composite pasteParent) {
 	copyText.setLayoutData(data);
 	Button b = new Button(copyParent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		String textData = copyText.getText();
 		if (textData.length() > 0) {
 			status.setText("");
@@ -187,7 +187,7 @@ void createTextTransfer(Composite copyParent, Composite pasteParent) {
 	b = new Button(pasteParent, SWT.PUSH);
 	pasteTextButton = b;
 	b.setText("Paste");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		clipboard.getContentsAsync(TextTransfer.getInstance()).thenAccept((contents) -> {
 			if (contents instanceof String textData && textData.length() > 0) {
 				status.setText("");
@@ -210,7 +210,7 @@ void createRTFTransfer(Composite copyParent, Composite pasteParent){
 	copyRtfText.setLayoutData(data);
 	Button b = new Button(copyParent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		String textData = copyRtfText.getText();
 		if (textData.length() > 0) {
 			status.setText("");
@@ -231,7 +231,7 @@ void createRTFTransfer(Composite copyParent, Composite pasteParent){
 	b = new Button(pasteParent, SWT.PUSH);
 	pasteRtfButton = b;
 	b.setText("Paste");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		clipboard.getContentsAsync(RTFTransfer.getInstance()).thenAccept((contents) -> {
 			if (contents instanceof String textData && textData.length() > 0) {
 				status.setText("");
@@ -278,7 +278,7 @@ void createHTMLTransfer(Composite copyParent, Composite pasteParent){
 	copyHtmlText.setLayoutData(data);
 	Button b = new Button(copyParent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		String textData = copyHtmlText.getText();
 		if (textData.length() > 0) {
 			status.setText("");
@@ -298,7 +298,7 @@ void createHTMLTransfer(Composite copyParent, Composite pasteParent){
 	b = new Button(pasteParent, SWT.PUSH);
 	pasteHtmlButton = b;
 	b.setText("Paste");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		clipboard.getContentsAsync(HTMLTransfer.getInstance()).thenAccept((contents) -> {
 			if (contents instanceof String textData && textData.length() > 0) {
 				status.setText("");
@@ -326,7 +326,7 @@ void createFileTransfer(Composite copyParent, Composite pasteParent){
 
 	Button b = new Button(copyParent, SWT.PUSH);
 	b.setText("Select file(s)");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		FileDialog dialog = new FileDialog(shell, SWT.OPEN | SWT.MULTI);
 		String result = dialog.open();
 		if (result != null && result.length() > 0){
@@ -340,7 +340,7 @@ void createFileTransfer(Composite copyParent, Composite pasteParent){
 	}));
 	b = new Button(copyParent, SWT.PUSH);
 	b.setText("Select directory");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		DirectoryDialog dialog = new DirectoryDialog(shell, SWT.OPEN);
 		String result = dialog.open();
 		if (result != null && result.length() > 0){
@@ -352,7 +352,7 @@ void createFileTransfer(Composite copyParent, Composite pasteParent){
 
 	b = new Button(copyParent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		TableItem[] items = copyFileTable.getItems();
 		if (items.length > 0){
 			status.setText("");
@@ -373,7 +373,7 @@ void createFileTransfer(Composite copyParent, Composite pasteParent){
 	b = new Button(pasteParent, SWT.PUSH);
 	b.setText("Paste");
 	pasteFileButton = b;
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		clipboard.getContentsAsync(FileTransfer.getInstance()).thenAccept((contents) -> {
 			if (contents instanceof String[] textData && textData.length > 0) {
 				status.setText("");
@@ -413,7 +413,7 @@ void createImageTransfer(Composite copyParent, Composite pasteParent){
 	final Point copyOrigin = new Point(0, 0);
 	final ScrollBar copyHBar = copyImageCanvas.getHorizontalBar();
 	copyHBar.setEnabled(false);
-	copyHBar.addListener(SWT.Selection, e -> {
+	copyHBar.addListener(SWT.Selection, _ -> {
 		if (copyImage != null) {
 			int hSelection = copyHBar.getSelection();
 			int destX = -hSelection - copyOrigin.x;
@@ -424,7 +424,7 @@ void createImageTransfer(Composite copyParent, Composite pasteParent){
 	});
 	final ScrollBar copyVBar = copyImageCanvas.getVerticalBar();
 	copyVBar.setEnabled(false);
-	copyVBar.addListener(SWT.Selection, e -> {
+	copyVBar.addListener(SWT.Selection, _ -> {
 		if (copyImage != null) {
 			int vSelection = copyVBar.getSelection();
 			int destY = -vSelection - copyOrigin.y;
@@ -479,7 +479,7 @@ void createImageTransfer(Composite copyParent, Composite pasteParent){
 	}));
 	Button b = new Button(copyParent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		if (copyImage != null) {
 			status.setText("");
 			// Fetch ImageData and save in the clip-board
@@ -500,7 +500,7 @@ void createImageTransfer(Composite copyParent, Composite pasteParent){
 	final Point pasteOrigin = new Point(0, 0);
 	final ScrollBar pasteHBar = pasteImageCanvas.getHorizontalBar();
 	pasteHBar.setEnabled(false);
-	pasteHBar.addListener(SWT.Selection, e -> {
+	pasteHBar.addListener(SWT.Selection, _ -> {
 		if (pasteImage[0] != null) {
 			int hSelection = pasteHBar.getSelection();
 			int destX = -hSelection - pasteOrigin.x;
@@ -511,7 +511,7 @@ void createImageTransfer(Composite copyParent, Composite pasteParent){
 	});
 	final ScrollBar pasteVBar = pasteImageCanvas.getVerticalBar();
 	pasteVBar.setEnabled(false);
-	pasteVBar.addListener(SWT.Selection, e -> {
+	pasteVBar.addListener(SWT.Selection, _ -> {
 		if (pasteImage[0] != null) {
 			int vSelection = pasteVBar.getSelection();
 			int destY = -vSelection - pasteOrigin.y;
@@ -577,13 +577,13 @@ void createControlTransfer(Composite parent){
 	l.setText("Text:");
 	Button b = new Button(parent, SWT.PUSH);
 	b.setText("Cut");
-	b.addSelectionListener(widgetSelectedAdapter(e -> text.cut()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> text.cut()));
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> text.copy()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> text.copy()));
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Paste");
-	b.addSelectionListener(widgetSelectedAdapter(e -> text.paste()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> text.paste()));
 	text = new Text(parent, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 	GridData data = new GridData(GridData.FILL_HORIZONTAL);
 	data.widthHint = HSIZE;
@@ -594,13 +594,13 @@ void createControlTransfer(Composite parent){
 	l.setText("Combo:");
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Cut");
-	b.addSelectionListener(widgetSelectedAdapter(e -> combo.cut()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> combo.cut()));
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> combo.copy()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> combo.copy()));
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Paste");
-	b.addSelectionListener(widgetSelectedAdapter(e -> combo.paste()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> combo.paste()));
 	combo = new Combo(parent, SWT.NONE);
 	combo.setItems("Item 1", "Item 2", "Item 3", "A longer Item");
 	combo.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
@@ -609,13 +609,13 @@ void createControlTransfer(Composite parent){
 	l.setText("StyledText:");
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Cut");
-	b.addSelectionListener(widgetSelectedAdapter(e -> styledText.cut()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> styledText.cut()));
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Copy");
-	b.addSelectionListener(widgetSelectedAdapter(e -> styledText.copy()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> styledText.copy()));
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Paste");
-	b.addSelectionListener(widgetSelectedAdapter(e -> styledText.paste()));
+	b.addSelectionListener(widgetSelectedAdapter(_ -> styledText.paste()));
 	styledText = new StyledText(parent, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 	data = new GridData(GridData.FILL_HORIZONTAL);
 	data.widthHint = HSIZE;
@@ -629,7 +629,7 @@ void createAvailableTypes(Composite parent){
 	list.setLayoutData(data);
 	Button b = new Button(parent, SWT.PUSH);
 	b.setText("Get Available Types");
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		list.removeAll();
 		String[] names = clipboard.getAvailableTypeNames();
 		for (String name : names) {
@@ -651,12 +651,12 @@ void createCommands(Group commandsGroup) {
 
 	Button clearContents = new Button(commandsGroup, SWT.PUSH);
 	clearContents.setText("Clear Clipboard Contents");
-	clearContents.addListener(SWT.Selection, (e) -> clipboard.clearContents());
+	clearContents.addListener(SWT.Selection, (_) -> clipboard.clearContents());
 
 	Button enablePastesBySupported = new Button(commandsGroup, SWT.PUSH);
 	enablePastesBySupported.setText("Update Paste Enablements");
 	enablePastesBySupported.setToolTipText("Set the Paste button enablements to be based on the current clipboard content types.");
-	enablePastesBySupported.addListener(SWT.Selection, (e) -> {
+	enablePastesBySupported.addListener(SWT.Selection, (_) -> {
 		TransferData[] availableTypes = clipboard.getAvailableTypes();
 
 		pasteTextButton.setEnabled(Arrays.stream(availableTypes).anyMatch(TextTransfer.getInstance()::isSupportedType));
@@ -668,7 +668,7 @@ void createCommands(Group commandsGroup) {
 
 	Button enableAllPastes = new Button(commandsGroup, SWT.PUSH);
 	enableAllPastes.setText("Enable all Paste Buttons");
-	enableAllPastes.addListener(SWT.Selection, (e) -> {
+	enableAllPastes.addListener(SWT.Selection, (_) -> {
 		pasteTextButton.setEnabled(true);
 		pasteRtfButton.setEnabled(true);
 		pasteHtmlButton.setEnabled(true);

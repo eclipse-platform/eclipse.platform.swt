@@ -45,7 +45,7 @@ public static void main(String args[]) {
 		JPanel mainPanel = new JPanel();
 		mainPanel.setLayout(new FlowLayout());
 		JButton launchBrowserButton = new JButton("Launch Browser");
-		launchBrowserButton.addActionListener(e -> {
+		launchBrowserButton.addActionListener(_ -> {
 			JFrame childFrame = new JFrame();
 			final Canvas canvas = new Canvas();
 			childFrame.setSize(850, 650);
@@ -68,7 +68,7 @@ public static void main(String args[]) {
 		mainFrame.pack();
 		mainFrame.setVisible(true);
 	});
-	display.addListener(SWT.Close, event -> EventQueue.invokeLater(() -> {
+	display.addListener(SWT.Close, _ -> EventQueue.invokeLater(() -> {
 		Frame[] frames = Frame.getFrames();
 		for (Frame frame : frames) {
 			frame.dispose();

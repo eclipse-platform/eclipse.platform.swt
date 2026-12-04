@@ -283,7 +283,7 @@ public void test_setKeyBindingII(){
 @Test
 public void test_addBidiSegmentListenerLorg_eclipse_swt_custom_BidiSegmentListener() {
 	String line = "Line1";
-	BidiSegmentListener listener = event -> listenerCalled = true;
+	BidiSegmentListener listener = _ -> listenerCalled = true;
 
 	assertThrows( IllegalArgumentException.class, ()->
 		text.addBidiSegmentListener(null));
@@ -313,7 +313,7 @@ public void test_addCaretListener_passingNullThrowsException() {
 @Test
 public void test_addCaretListener_CaretListenerCalled() {
 	listenerCalled = false;
-	CaretListener listener = event -> listenerCalled = true;
+	CaretListener listener = _ -> listenerCalled = true;
 	text.setText("Line1");
 	text.addCaretListener(listener);
 	text.setCaretOffset(1);
@@ -323,7 +323,7 @@ public void test_addCaretListener_CaretListenerCalled() {
 @Test
 public void test_removeCaretListener_CaretListenerNotCalled() {
 	listenerCalled = false;
-	CaretListener listener = event -> listenerCalled = true;
+	CaretListener listener = _ -> listenerCalled = true;
 	text.addCaretListener(listener);
 	text.removeCaretListener(listener);
 	text.setCaretOffset(1);
@@ -334,7 +334,7 @@ public void test_removeCaretListener_CaretListenerNotCalled() {
 @Test
 public void test_addLineBackgroundListenerLorg_eclipse_swt_custom_LineBackgroundListener() {
 	String line = "Line1";
-	LineBackgroundListener listener = event -> listenerCalled = true;
+	LineBackgroundListener listener = _ -> listenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, ()->
 		text.addLineBackgroundListener(null));
@@ -360,7 +360,7 @@ public void test_addLineBackgroundListenerLorg_eclipse_swt_custom_LineBackground
 @Test
 public void test_addLineStyleListenerLorg_eclipse_swt_custom_LineStyleListener() {
 	String line = "Line1";
-	LineStyleListener listener = event -> listenerCalled = true;
+	LineStyleListener listener = _ -> listenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, () -> text.addLineStyleListener(null));
 
@@ -384,7 +384,7 @@ public void test_addLineStyleListenerLorg_eclipse_swt_custom_LineStyleListener()
 @Test
 public void test_addModifyListenerLorg_eclipse_swt_events_ModifyListener() {
 	String line = "Line1";
-	ModifyListener listener = event -> listenerCalled = true;
+	ModifyListener listener = _ -> listenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, () -> text.addModifyListener(null));
 
@@ -452,7 +452,7 @@ public void test_addSelectionListenerLorg_eclipse_swt_events_SelectionListener()
 @Test
 public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	String line = "Line1";
-	SelectionListener listener = SelectionListener.widgetSelectedAdapter(e-> listenerCalled = true );
+	SelectionListener listener = SelectionListener.widgetSelectedAdapter(_-> listenerCalled = true );
 
 	text.setText(line);
 	listenerCalled = false;
@@ -471,7 +471,7 @@ public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_event
 @Test
 public void test_addSelectionListenerWidgetDefaultSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	String line = "Line1";
-	SelectionListener listener = SelectionListener.widgetDefaultSelectedAdapter(e-> listener2Called = true );
+	SelectionListener listener = SelectionListener.widgetDefaultSelectedAdapter(_-> listener2Called = true );
 
 	text.setText(line);
 	listener2Called = false;
@@ -489,7 +489,7 @@ public void test_addSelectionListenerWidgetDefaultSelectedAdapterLorg_eclipse_sw
 
 @Test
 public void test_addVerifyKeyListenerLorg_eclipse_swt_custom_VerifyKeyListener() {
-	VerifyKeyListener listener = event -> {};
+	VerifyKeyListener listener = _ -> {};
 
 	assertThrows(IllegalArgumentException.class, () -> text.addVerifyKeyListener(null));
 
@@ -6459,7 +6459,7 @@ public void test_setText_caretMovedListenerSeesNewContent_lineSpacing() {
 	text.setText("a\nb");
 	text.setCaretOffset(2);
 	int[] count = new int[1];
-	text.addListener(ST.CaretMoved, e -> {
+	text.addListener(ST.CaretMoved, _ -> {
 		count[0]++;
 		text.getOffsetAtPoint(new Point(0, 0));
 	});
@@ -6472,7 +6472,7 @@ public void test_setText_caretMovedListenerSeesResetSelection() {
 	text.setText("hello world, this is a long line");
 	text.selectAll();
 	String[] selectionText = new String[1];
-	text.addListener(ST.CaretMoved, e -> selectionText[0] = text.getSelectionText());
+	text.addListener(ST.CaretMoved, _ -> selectionText[0] = text.getSelectionText());
 	text.setText("hi");
 	assertEquals("", selectionText[0]);
 	assertEquals(new Point(0, 0), text.getSelection());
@@ -6487,7 +6487,7 @@ public void test_setText_caretMovedListenerSeesNewAlignment() {
 	single.setText("a");
 	single.setCaretOffset(1);
 	Point[] location = new Point[2];
-	single.addListener(ST.CaretMoved, e -> {
+	single.addListener(ST.CaretMoved, _ -> {
 		location[0] = single.getLocationAtOffset(0);
 		location[1] = single.getCaret().getLocation();
 	});

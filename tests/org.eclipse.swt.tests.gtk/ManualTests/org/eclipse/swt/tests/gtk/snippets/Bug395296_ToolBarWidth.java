@@ -75,7 +75,7 @@ public final class Bug395296_ToolBarWidth {
 	private static void addButton(Composite parent, final String label) {
 		Button bt = new Button(parent, SWT.PUSH);
 		bt.setText(label);
-		bt.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		bt.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			if (item4 != null) {
 				item4.dispose();
 			}

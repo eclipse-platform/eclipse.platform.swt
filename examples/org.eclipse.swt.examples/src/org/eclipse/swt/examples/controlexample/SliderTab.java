@@ -97,7 +97,7 @@ class SliderTab extends RangeTab {
 		incrementSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		incrementSpinner.addSelectionListener (widgetSelectedAdapter(e -> setWidgetIncrement ()));
+		incrementSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetIncrement ()));
 	}
 
 	/**
@@ -121,7 +121,7 @@ class SliderTab extends RangeTab {
 		pageIncrementSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		pageIncrementSpinner.addSelectionListener (widgetSelectedAdapter(event -> setWidgetPageIncrement ()));
+		pageIncrementSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetPageIncrement ()));
 	}
 
 	/**
@@ -145,7 +145,7 @@ class SliderTab extends RangeTab {
 		thumbSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		thumbSpinner.addSelectionListener (widgetSelectedAdapter(event -> setWidgetThumb ()));
+		thumbSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetThumb ()));
 	}
 
 	/**

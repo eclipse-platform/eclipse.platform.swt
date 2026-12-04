@@ -44,7 +44,7 @@ public class Snippet258 {
 			ToolBar toolBar = new ToolBar (shell, SWT.FLAT);
 			ToolItem item = new ToolItem (toolBar, SWT.PUSH);
 			item.setImage (image);
-			item.addSelectionListener(widgetSelectedAdapter(e ->  {
+			item.addSelectionListener(widgetSelectedAdapter(_ ->  {
 					text.setText("");
 					System.out.println("Search cancelled");
 				}

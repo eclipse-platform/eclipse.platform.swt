@@ -39,7 +39,7 @@ public class Bug35783_DnDMouseExit {
 		final Display display = Display.getDefault();
 		Shell shell = new Shell(display);
 		shell.setLayout(new FillLayout());
-		shell.addListener(SWT.MouseExit, event -> System.out.println("exit"));
+		shell.addListener(SWT.MouseExit, _ -> System.out.println("exit"));
 		shell.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseDown(MouseEvent e) {

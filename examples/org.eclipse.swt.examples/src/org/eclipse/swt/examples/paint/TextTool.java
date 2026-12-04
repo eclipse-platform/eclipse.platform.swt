@@ -122,13 +122,13 @@ public class TextTool extends BasicPaintSession implements PaintTool {
 			Button ok = new Button(buttons, SWT.PUSH);
 			ok.setText(PaintExample.getResourceString("OK"));
 			ok.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
-			ok.addSelectionListener(widgetSelectedAdapter(e -> {
+			ok.addSelectionListener(widgetSelectedAdapter(_ -> {
 				drawText = field.getText();
 				dialog.dispose();
 			}));
 			Button cancel = new Button(buttons, SWT.PUSH);
 			cancel.setText(PaintExample.getResourceString("Cancel"));
-			cancel.addSelectionListener(widgetSelectedAdapter(e -> dialog.dispose()));
+			cancel.addSelectionListener(widgetSelectedAdapter(_ -> dialog.dispose()));
 			dialog.setDefaultButton(ok);
 			dialog.pack();
 			dialog.open();

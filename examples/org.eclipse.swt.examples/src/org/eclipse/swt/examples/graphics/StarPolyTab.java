@@ -37,7 +37,7 @@ public void createControlPanel(Composite parent) {
 	fillRuleCb.add("FILL_EVEN_ODD");
 	fillRuleCb.add("FILL_WINDING");
 	fillRuleCb.select(0);
-	fillRuleCb.addListener(SWT.Selection, event -> example.redraw());
+	fillRuleCb.addListener(SWT.Selection, _ -> example.redraw());
 }
 
 @Override

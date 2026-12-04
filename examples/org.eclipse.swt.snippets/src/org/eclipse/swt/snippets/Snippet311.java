@@ -43,7 +43,7 @@ static void createMenuItem(Menu parent, final TableColumn column) {
 	final MenuItem itemName = new MenuItem(parent, SWT.CHECK);
 	itemName.setText(column.getText());
 	itemName.setSelection(column.getResizable());
-	itemName.addListener(SWT.Selection, event -> {
+	itemName.addListener(SWT.Selection, _ -> {
 		if (itemName.getSelection()) {
 			column.setWidth(150);
 			column.setResizable(true);
@@ -114,7 +114,7 @@ public static void main (String[] args) {
 	});
 
 	/* IMPORTANT: Dispose the menus (only the current menu, set with setMenu(), will be automatically disposed) */
-	table.addListener(SWT.Dispose, event -> {
+	table.addListener(SWT.Dispose, _ -> {
 		headerMenu.dispose();
 		tableMenu.dispose();
 	});

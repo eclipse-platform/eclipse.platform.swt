@@ -32,7 +32,7 @@ public class Bug375385_ShellFullScreen
 		childShell.setSize(300, 200);
 		childShell.setText("Child widget.shell");
 
-		childShell.addMouseListener(MouseListener.mouseDoubleClickAdapter(event -> {
+		childShell.addMouseListener(MouseListener.mouseDoubleClickAdapter(_ -> {
 			// Toggle full screen mode: works on Mac and Windows, won't work on Linux
 			System.out.println("Full screen: " + childShell.getFullScreen());
 

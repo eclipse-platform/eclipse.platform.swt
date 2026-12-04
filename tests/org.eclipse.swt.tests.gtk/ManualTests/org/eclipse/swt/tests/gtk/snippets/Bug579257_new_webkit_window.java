@@ -42,7 +42,7 @@ public class Bug579257_new_webkit_window {
 			Shell newWindowShell = new Shell(shell, SWT.SHELL_TRIM);
 			newWindowShell.setLayout(new FillLayout());
 			Browser newWindowBrowser = new Browser(newWindowShell, SWT.NONE);
-			newWindowBrowser.addVisibilityWindowListener(VisibilityWindowListener.showAdapter(e -> {
+			newWindowBrowser.addVisibilityWindowListener(VisibilityWindowListener.showAdapter(_ -> {
 				newWindowShell.setSize(400, 200);
 				newWindowShell.open();
 			}));

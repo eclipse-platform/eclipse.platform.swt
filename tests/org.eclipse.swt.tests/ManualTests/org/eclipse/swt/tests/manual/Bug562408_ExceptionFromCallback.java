@@ -28,7 +28,7 @@ public class Bug562408_ExceptionFromCallback {
 		final Button btnExceptionDragStart = new Button(mainShell, SWT.PUSH);
 		btnExceptionDragStart.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnExceptionDragStart.setText("macOS: exception from dragStart() [Bug 395381]");
-		btnExceptionDragStart.addListener(SWT.Selection, e -> {
+		btnExceptionDragStart.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell);
 			shell.setLayout(new GridLayout(1, true));
 
@@ -74,7 +74,7 @@ public class Bug562408_ExceptionFromCallback {
 		final Button btnExceptionMouseDown = new Button(mainShell, SWT.PUSH);
 		btnExceptionMouseDown.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnExceptionMouseDown.setText("macOS: exception from SWT.MouseDown");
-		btnExceptionMouseDown.addListener(SWT.Selection, e -> {
+		btnExceptionMouseDown.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell);
 			shell.setLayout(new GridLayout(1, true));
 
@@ -114,7 +114,7 @@ public class Bug562408_ExceptionFromCallback {
 		final Button btnExceptionMenuArm = new Button(mainShell, SWT.PUSH);
 		btnExceptionMenuArm.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnExceptionMenuArm.setText("Windows, macOS: exception from SWT.Arm for menu");
-		btnExceptionMenuArm.addListener(SWT.Selection, e -> {
+		btnExceptionMenuArm.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(new GridLayout(1, true));
 
@@ -142,7 +142,7 @@ public class Bug562408_ExceptionFromCallback {
 			itemTest.setText("Test");
 			final MenuItem itemTestException = new MenuItem(menuTest, SWT.NONE);
 			itemTestException.setText("Exception on SWT.Arm");
-			itemTestException.addListener(SWT.Arm, e2 -> {
+			itemTestException.addListener(SWT.Arm, _ -> {
 				System.out.println("Note: throwing RuntimeException (SWT.Arm)");
 				throw new RuntimeException("Test exception");
 			});
@@ -166,7 +166,7 @@ public class Bug562408_ExceptionFromCallback {
 		final Button btnConcurrentExceptions = new Button(mainShell, SWT.PUSH);
 		btnConcurrentExceptions.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnConcurrentExceptions.setText("All: concurrent exceptions");
-		btnConcurrentExceptions.addListener(SWT.Selection, e -> {
+		btnConcurrentExceptions.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(new GridLayout(1, true));
 

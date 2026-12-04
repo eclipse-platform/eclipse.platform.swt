@@ -45,7 +45,7 @@ public final class Issue0603_WrongTaskBarOverlays {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Test");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			for (int iShell = 0; iShell < 3; iShell++) {
 				Shell shell2 = new Shell(display);
 				shell2.setText("Shell #" + iShell);
@@ -74,7 +74,7 @@ public final class Issue0603_WrongTaskBarOverlays {
 
 		Button chkText = new Button(shell, SWT.CHECK);
 		chkText.setText("Set Text overlay for me");
-		chkText.addListener(SWT.Selection, e -> {
+		chkText.addListener(SWT.Selection, _ -> {
 			if (chkText.getSelection()) {
 				taskItem.setOverlayText("Main");
 			} else {
@@ -91,7 +91,7 @@ public final class Issue0603_WrongTaskBarOverlays {
 
 		Button chkImage = new Button(shell, SWT.CHECK);
 		chkImage.setText("Set Image overlay for me");
-		chkImage.addListener(SWT.Selection, e -> {
+		chkImage.addListener(SWT.Selection, _ -> {
 			if (chkImage.getSelection()) {
 				taskItem.setOverlayImage(image);
 			} else {

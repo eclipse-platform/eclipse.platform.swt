@@ -87,7 +87,7 @@ class CanvasTab extends Tab {
 		fillDamageButton.setText (ControlExample.getResourceString("FillDamage"));
 
 		/* Add the listeners */
-		caretButton.addSelectionListener (widgetSelectedAdapter(event -> setCaret ()));
+		caretButton.addSelectionListener (widgetSelectedAdapter(_ -> setCaret ()));
 	}
 
 	/**
@@ -138,7 +138,7 @@ class CanvasTab extends Tab {
 			Point extent = gc.textExtent(canvasString);
 			gc.drawString(canvasString, cx + (size.x - extent.x) / 2, cy - extent.y + (size.y - 10) / 2, true);
 		});
-		canvas.addControlListener(ControlListener.controlResizedAdapter(e -> {
+		canvas.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 			Point size = canvas.getSize();
 			maxX = size.x * 3 / 2;
 			maxY = size.y * 3 / 2;
@@ -200,7 +200,7 @@ class CanvasTab extends Tab {
 		 * its preferred size, and then resizes the shell, we
 		 * recalculate the preferred size correctly.
 		 */
-		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(e -> setExampleWidgetSize ()));
+		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(_ -> setExampleWidgetSize ()));
 
 		return tabFolderPage;
 	}

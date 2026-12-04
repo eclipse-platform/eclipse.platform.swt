@@ -67,7 +67,7 @@ public void test_getAlignment(){
 
 @Test
 public void test_getImage(){
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image[] cases = {null, new Image(null, noOpGcDrawer, 100, 100)};
 	for (Image image : cases) {
 		label.setImage(image);

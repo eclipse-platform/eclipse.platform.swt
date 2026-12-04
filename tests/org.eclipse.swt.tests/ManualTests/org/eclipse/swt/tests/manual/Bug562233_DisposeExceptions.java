@@ -44,7 +44,7 @@ public class Bug562233_DisposeExceptions {
 		btnTest = new Button(mainShell, SWT.PUSH);
 		btnTest.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnTest.setText("1. [GTK] Becoming a zombie with SWT.Dispose for Shell");
-		btnTest.addListener(SWT.Selection, eTest -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(layout);
 
@@ -56,7 +56,7 @@ public class Bug562233_DisposeExceptions {
 				"4. Program will NOT exit and become a zombie without UI"
 			);
 
-			shell.addListener(SWT.Dispose, e -> {
+			shell.addListener(SWT.Dispose, _ -> {
 				// This is the throw that breaks SWT
 				throw new AssertionError("Test assertion");
 			});
@@ -68,7 +68,7 @@ public class Bug562233_DisposeExceptions {
 		btnTest = new Button(mainShell, SWT.PUSH);
 		btnTest.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnTest.setText("2. [GTK] JVM crash with asyncExec() for Shell");
-		btnTest.addListener(SWT.Selection, eTest -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(layout);
 
@@ -78,7 +78,7 @@ public class Bug562233_DisposeExceptions {
 				"2. JVM will crash"
 			);
 
-			shell.addListener(SWT.Dispose, e -> {
+			shell.addListener(SWT.Dispose, _ -> {
 				display.asyncExec(() -> {
 					// If SWT.Dispose throws, Shell will still be considered alive when it's not.
 					// Trying to access it will access already-freed GTK pointers.
@@ -98,7 +98,7 @@ public class Bug562233_DisposeExceptions {
 		btnTest = new Button(mainShell, SWT.PUSH);
 		btnTest.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnTest.setText("3. [GTK] Errors/Crashes with ProgressBar");
-		btnTest.addListener(SWT.Selection, eTest -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(layout);
 
@@ -114,7 +114,7 @@ public class Bug562233_DisposeExceptions {
 
 			// There is a similar problem with tooltip.setVisible(), not shown by this snippet
 
-			shell.addListener(SWT.Dispose, e -> {
+			shell.addListener(SWT.Dispose, _ -> {
 				// This is the throw that breaks SWT
 				throw new AssertionError("Test assertion");
 			});
@@ -126,7 +126,7 @@ public class Bug562233_DisposeExceptions {
 		btnTest = new Button(mainShell, SWT.PUSH);
 		btnTest.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnTest.setText("4. [GTK] Errors/Crashes with StyledText");
-		btnTest.addListener(SWT.Selection, eTest -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(layout);
 
@@ -141,7 +141,7 @@ public class Bug562233_DisposeExceptions {
 			styledText.setWordWrap(true);
 			styledText.setText("StyledText");
 
-			shell.addListener(SWT.Dispose, e -> {
+			shell.addListener(SWT.Dispose, _ -> {
 				// Trigger 'Display.asyncExec()' in StyledText
 				styledText.setBackground(null);
 
@@ -156,7 +156,7 @@ public class Bug562233_DisposeExceptions {
 		btnTest = new Button(mainShell, SWT.PUSH);
 		btnTest.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnTest.setText("5. [GTK][win32][macOS] Becoming a zombie with Display.dispose()");
-		btnTest.addListener(SWT.Selection, eTest -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(layout);
 
@@ -167,7 +167,7 @@ public class Bug562233_DisposeExceptions {
 				"3. Program will NOT exit and become a zombie without UI"
 			);
 
-			shell.addListener(SWT.Dispose, e -> {
+			shell.addListener(SWT.Dispose, _ -> {
 				// Simulate application that counts open Shells and exits when the last one is closed.
 				// Exit is scheduled in async way to avoid exiting while something is still on stack.
 				System.out.println("Exiting from SWT.Dispose handler");
@@ -186,14 +186,14 @@ public class Bug562233_DisposeExceptions {
 			});
 
 			// Failure point 1: 'SWT.Dispose' for 'Display'
-			display.addListener (SWT.Dispose, e -> {
+			display.addListener (SWT.Dispose, _ -> {
 				// This is the throw that breaks SWT
 				System.out.println("Throwing from SWT.Dispose handler for Display");
 				throw new AssertionError("Test assertion (SWT.Dispose for Display)");
 			});
 
 			// Failure point 2: closing other Shells
-			new Shell().addListener(SWT.Dispose, e -> {
+			new Shell().addListener(SWT.Dispose, _ -> {
 				// This is the throw that breaks SWT
 				System.out.println("Throwing from SWT.Dispose handler for Shell");
 				throw new AssertionError("Test assertion (SWT.Dispose for Shell)");
@@ -202,7 +202,7 @@ public class Bug562233_DisposeExceptions {
 			// Failure point 3: closing Tray
 			Tray tray = display.getSystemTray ();
 			if (tray != null) {
-				tray.addListener(SWT.Dispose, e -> {
+				tray.addListener(SWT.Dispose, _ -> {
 					// This is the throw that breaks SWT
 					System.out.println("Throwing from SWT.Dispose handler for Tray");
 					throw new AssertionError("Test assertion (SWT.Dispose for Tray)");
@@ -233,7 +233,7 @@ public class Bug562233_DisposeExceptions {
 		btnTest = new Button(mainShell, SWT.PUSH);
 		btnTest.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 		btnTest.setText("6. [win32][macOS] Shell becomes broken after trying to close it");
-		btnTest.addListener(SWT.Selection, eTest -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			Shell shell = new Shell(mainShell, SWT.SHELL_TRIM);
 			shell.setLayout(layout);
 
@@ -263,7 +263,7 @@ public class Bug562233_DisposeExceptions {
 				tableItem.setText ("TableItem");
 			}
 
-			shell.addListener(SWT.Dispose, e -> {
+			shell.addListener(SWT.Dispose, _ -> {
 				// Simulate disposing any resources used in Shell
 				image.dispose ();
 

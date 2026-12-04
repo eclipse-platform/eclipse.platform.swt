@@ -65,7 +65,7 @@ public class Issue3120_GC_setClipping_with_Transform {
 		}));
 
 		Composite composite5 = new Composite(shell, SWT.BORDER);
-		composite5.addPaintListener(event -> paint(event.gc, p -> p.addRectangle(10, 10, 100, 100), t -> {}, gc -> {
+		composite5.addPaintListener(event -> paint(event.gc, p -> p.addRectangle(10, 10, 100, 100), _ -> {}, gc -> {
 			Path p = new Path(DISPLAY);
 			p.addRectangle(55, 55, 10, 10);
 			gc.setClipping(p);
@@ -90,7 +90,7 @@ public class Issue3120_GC_setClipping_with_Transform {
     }
 
 	private static void paint(GC gc, Consumer<Path> c1, Consumer<Transform> c2) {
-		paint(gc, c1, c2, ignore -> {
+		paint(gc, c1, c2, _ -> {
 		});
 	}
 

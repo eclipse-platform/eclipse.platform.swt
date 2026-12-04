@@ -41,7 +41,7 @@ public static void main(String[] args) {
 	button.setText("Capture");
 	button.pack();
 	button.setLocation(10, 140);
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		Point tableSize = table.getSize();
 		GC gc = new GC(table);
 		final Image image =
@@ -51,7 +51,7 @@ public static void main(String[] args) {
 
 		Shell popup = new Shell(shell);
 		popup.setText("Image");
-		popup.addListener(SWT.Close, e -> image.dispose());
+		popup.addListener(SWT.Close, _ -> image.dispose());
 
 		Canvas canvas = new Canvas(popup, SWT.NONE);
 		canvas.setBounds(10, 10, tableSize.x+10, tableSize.y+10);

@@ -384,7 +384,7 @@ public class MJ_Table extends MJ_root {
 				System.err.println("COL_SIZE_ERROR 2 Expected:" + c2w + " actual:" + column2.getWidth());
 		};
 
-		comp.addControlListener(ControlListener.controlResizedAdapter(e -> {
+		comp.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 			Rectangle area = table.getParent().getClientArea();
 			Point preferredSize = table.computeSize(SWT.DEFAULT, SWT.DEFAULT);
 			int width = area.width - 2 * table.getBorderWidth();
@@ -480,7 +480,7 @@ public class MJ_Table extends MJ_root {
 		}
 		shell.setSize (SWIDTH, SHEIGHT);
 		shell.open();
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			if(image != null) image.dispose();
 		});
 		mainLoop(shell);
@@ -659,7 +659,7 @@ public class MJ_Table extends MJ_root {
 		});
 		table.setLayoutData (new RowData (shell.getBounds().width - 100, 400));
 		final Label label2 = new Label(shell, SWT.NONE);
-		shell.addShellListener(ShellListener.shellActivatedAdapter(e -> {
+		shell.addShellListener(ShellListener.shellActivatedAdapter(_ -> {
 			System.out.println("activated");
 			long t1 = System.currentTimeMillis();
 			table.setItemCount(COUNT);
@@ -779,7 +779,7 @@ public class MJ_Table extends MJ_root {
 		button.setText ("Insert Column " + index + "a");
 
 		AtomicBoolean columnAdded = new AtomicBoolean(false);
-		shell.addShellListener(ShellListener.shellActivatedAdapter(e -> {
+		shell.addShellListener(ShellListener.shellActivatedAdapter(_ -> {
 			if (!columnAdded.get()) {
 				columnAdded.set(true);
 				TableColumn column = new TableColumn(table, SWT.NONE, index);
@@ -817,7 +817,7 @@ public class MJ_Table extends MJ_root {
 			TableItem item = new TableItem(table, SWT.NONE);
 			item.setText(new String[] {"item 0" + i, "item 1"+i});
 		}
-		comp.addControlListener(ControlListener.controlResizedAdapter(e -> {
+		comp.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 			Rectangle area = comp.getClientArea();
 			Point size = table.computeSize(SWT.DEFAULT, SWT.DEFAULT);
 			ScrollBar vBar = table.getVerticalBar();
@@ -863,8 +863,8 @@ public class MJ_Table extends MJ_root {
 		column0.setText("2x Click pipe ->");
 		final TableColumn column1 = new TableColumn(table, SWT.NONE);
 		column1.setWidth(110);
-		column0.addListener(SWT.Selection, event -> column0.pack());
-		column1.addListener(SWT.Selection, event -> column1.pack());
+		column0.addListener(SWT.Selection, _ -> column0.pack());
+		column1.addListener(SWT.Selection, _ -> column1.pack());
 		for (int i = 0; i < 5; i++) {
 			TableItem item = new TableItem(table, SWT.NONE);
 			item.setText(0, "item " + i + " col 0");
@@ -1250,7 +1250,7 @@ public class MJ_Table extends MJ_root {
 			table.getColumn(i).pack();
 		}
 
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			for (int i = 0; i < images.length; i++) {
 				if (images[i] != null) {
 					images[i].dispose();
@@ -1297,7 +1297,7 @@ public class MJ_Table extends MJ_root {
 		});
 		shell.setSize (SWIDTH, SHEIGHT);
 		shell.open();
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			font1.dispose();
 			font2.dispose();
 			font3.dispose();
@@ -1329,14 +1329,14 @@ public class MJ_Table extends MJ_root {
 		};
 
 		button.setText ("Visible Items []");
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			fixCount.run();
 		});
 
-		shell.addControlListener(ControlListener.controlMovedAdapter(e -> {
+		shell.addControlListener(ControlListener.controlMovedAdapter(_ -> {
 			fixCount.run();
 		}));
-		shell.addShellListener(ShellListener.shellActivatedAdapter(e -> {
+		shell.addShellListener(ShellListener.shellActivatedAdapter(_ -> {
 			fixCount.run();
 		}));
 		// setSize(..)_ affects bug/snippet behaviour.
@@ -1362,7 +1362,7 @@ public class MJ_Table extends MJ_root {
 			Button button = new Button (table, SWT.NONE);
 			button.setText("hello world " + i);
 			button.setVisible(true);
-			button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+			button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				System.out.println("Button pressed");
 			}));
 			TableEditor editor = new TableEditor (table);

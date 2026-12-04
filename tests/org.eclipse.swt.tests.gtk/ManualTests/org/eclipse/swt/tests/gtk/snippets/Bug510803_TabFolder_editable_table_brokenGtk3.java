@@ -53,7 +53,7 @@ public class Bug510803_TabFolder_editable_table_brokenGtk3 {
 
 //		 Listeners that make typing into Table edit controls. Useful to test
 //		 functionality, but errors occur without the listeners also.
-		table.addMouseListener(MouseListener.mouseUpAdapter(e -> cellEditorText.setFocus()));
+		table.addMouseListener(MouseListener.mouseUpAdapter(_ -> cellEditorText.setFocus()));
 
 		cellEditorText.addKeyListener(KeyListener.keyPressedAdapter(e -> {
 			TableItem selectedItem = table.getSelection()[0];

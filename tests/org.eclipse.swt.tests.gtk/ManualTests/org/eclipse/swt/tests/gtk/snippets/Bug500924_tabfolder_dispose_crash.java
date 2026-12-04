@@ -43,7 +43,7 @@ public class Bug500924_tabfolder_dispose_crash {
 		Button btn1 = new Button(shell, SWT.PUSH);
 		btn1.setText("Show/Hide tab1");
 		btn1.setLayoutData(new GridData(SWT.FILL,SWT.FILL,true,false));
-		btn1.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		btn1.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				TabItem[] arr = folder.getItems();
 				for (TabItem element : arr) {
 					Control ctrl = element.getControl();

@@ -39,7 +39,7 @@ public class Bug271032_CustomTablePainting {
 		final Table table = new Table(shell, SWT.SINGLE | SWT.FULL_SELECTION);
 		table.setHeaderVisible(true);
 
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> table.deselectAll()));
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> table.deselectAll()));
 
 		table.addListener(SWT.EraseItem, event -> event.detail &= ~SWT.FOCUSED);
 

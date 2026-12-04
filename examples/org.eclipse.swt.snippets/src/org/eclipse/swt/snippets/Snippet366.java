@@ -56,7 +56,7 @@ public class Snippet366 {
 
 		final AtomicInteger prevDir = new AtomicInteger (0);
 		final Button orientationButton = new Button (orientationGroup, SWT.ARROW | SWT.RIGHT);
-		orientationButton.addSelectionListener (SelectionListener.widgetSelectedAdapter (event -> {
+		orientationButton.addSelectionListener (SelectionListener.widgetSelectedAdapter (_ -> {
 			switch (prevDir.get ()) {
 				case 0:
 					orientationButton.setOrientation (SWT.LEFT_TO_RIGHT);
@@ -79,7 +79,7 @@ public class Snippet366 {
 
 		final AtomicInteger prevDir = new AtomicInteger (0);
 		final Button alignmentButton = new Button (alignGroup, SWT.ARROW | SWT.UP);
-		alignmentButton.addSelectionListener (SelectionListener.widgetSelectedAdapter (event -> {
+		alignmentButton.addSelectionListener (SelectionListener.widgetSelectedAdapter (_ -> {
 			switch (prevDir.get ()) {
 				case 0:
 					alignmentButton.setAlignment (SWT.RIGHT);

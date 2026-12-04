@@ -47,7 +47,7 @@ public class Bug354842_PecoTestSnippet {
 
 		shell.setLayout(new FillLayout());
 
-		folder.addListener(SWT.Paint, event -> System.out.println("Paint"));
+		folder.addListener(SWT.Paint, _ -> System.out.println("Paint"));
 
 		shell.setSize(300, 300);
 		shell.open();

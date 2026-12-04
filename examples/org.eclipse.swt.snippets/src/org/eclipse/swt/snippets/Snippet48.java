@@ -40,7 +40,7 @@ public static void main (String [] args) {
 	}
 	if (originalImage == null) {
 		int width = 150, height = 200;
-		ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+		ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			gc.fillRectangle (0, 0, width, height);
 			gc.drawLine (0, 0, width, height);
 			gc.drawLine (0, height, width, 0);
@@ -53,7 +53,7 @@ public static void main (String [] args) {
 	final Canvas canvas = new Canvas (shell, SWT.NO_BACKGROUND |
 			SWT.NO_REDRAW_RESIZE | SWT.V_SCROLL | SWT.H_SCROLL);
 	final ScrollBar hBar = canvas.getHorizontalBar ();
-	hBar.addListener (SWT.Selection, e -> {
+	hBar.addListener (SWT.Selection, _ -> {
 		int hSelection = hBar.getSelection ();
 		int destX = -hSelection - origin.x;
 		Rectangle rect = image.getBounds ();
@@ -61,14 +61,14 @@ public static void main (String [] args) {
 		origin.x = -hSelection;
 	});
 	final ScrollBar vBar = canvas.getVerticalBar ();
-	vBar.addListener (SWT.Selection, e -> {
+	vBar.addListener (SWT.Selection, _ -> {
 		int vSelection = vBar.getSelection ();
 		int destY = -vSelection - origin.y;
 		Rectangle rect = image.getBounds ();
 		canvas.scroll (0, destY, 0, 0, rect.width, rect.height, false);
 		origin.y = -vSelection;
 	});
-	canvas.addListener (SWT.Resize,  e -> {
+	canvas.addListener (SWT.Resize,  _ -> {
 		Rectangle rect = image.getBounds ();
 		Rectangle client = canvas.getClientArea ();
 		hBar.setMaximum (rect.width);

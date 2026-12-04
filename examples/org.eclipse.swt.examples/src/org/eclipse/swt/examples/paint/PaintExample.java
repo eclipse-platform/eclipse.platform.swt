@@ -165,7 +165,7 @@ public class PaintExample {
 		item.setText (getResourceString(id + ".label"));
 		item.setToolTipText(getResourceString(id + ".tooltip"));
 		item.setImage(tool.image);
-		item.addSelectionListener(widgetSelectedAdapter(e -> tool.action.run()));
+		item.addSelectionListener(widgetSelectedAdapter(_ -> tool.action.run()));
 		final int childID = toolbar.indexOf(item);
 		toolbar.getAccessible().addAccessibleListener(new AccessibleAdapter() {
 			@Override
@@ -319,7 +319,7 @@ public class PaintExample {
 		airbrushRadiusScale.setMaximum(50);
 		airbrushRadiusScale.setSelection(toolSettings.airbrushRadius);
 		airbrushRadiusScale.setLayoutData(new GridData(GridData.FILL_HORIZONTAL | GridData.VERTICAL_ALIGN_FILL));
-		airbrushRadiusScale.addSelectionListener(widgetSelectedAdapter(e -> {
+		airbrushRadiusScale.addSelectionListener(widgetSelectedAdapter(_ -> {
 			toolSettings.airbrushRadius = airbrushRadiusScale.getSelection();
 			updateToolSettings();
 		}));
@@ -332,7 +332,7 @@ public class PaintExample {
 		airbrushIntensityScale.setMaximum(100);
 		airbrushIntensityScale.setSelection(toolSettings.airbrushIntensity);
 		airbrushIntensityScale.setLayoutData(new GridData(GridData.FILL_HORIZONTAL | GridData.VERTICAL_ALIGN_FILL));
-		airbrushIntensityScale.addSelectionListener(widgetSelectedAdapter(e -> {
+		airbrushIntensityScale.addSelectionListener(widgetSelectedAdapter(_ -> {
 			toolSettings.airbrushIntensity = airbrushIntensityScale.getSelection();
 			updateToolSettings();
 		}));

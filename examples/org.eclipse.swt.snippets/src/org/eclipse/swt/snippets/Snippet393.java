@@ -41,7 +41,7 @@ public static void main (String [] args) {
 	
 	Button button = new Button(shell, SWT.PUSH);
 	button.setText("Open DirectoryDialog");
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		DirectoryDialog dialog = new DirectoryDialog(shell);
 		dialog.setMessage("Select a directory (dialog should be dark)");
 		dialog.open();

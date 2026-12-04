@@ -67,11 +67,11 @@ public static void main(String[] arg) {
 		});
 
 		// key listener enables traversal out)
-		canvas.addKeyListener(keyPressedAdapter(e-> {}));
+		canvas.addKeyListener(keyPressedAdapter(_-> {}));
 
-		canvas.addFocusListener(focusGainedAdapter(event-> canvas.redraw()));
-		canvas.addFocusListener(focusLostAdapter(event-> canvas.redraw()));
-		canvas.addMouseListener(mouseDownAdapter(e ->canvas.setFocus()));
+		canvas.addFocusListener(focusGainedAdapter(_-> canvas.redraw()));
+		canvas.addFocusListener(focusLostAdapter(_-> canvas.redraw()));
+		canvas.addMouseListener(mouseDownAdapter(_ ->canvas.setFocus()));
 		Accessible acc = canvas.getAccessible();
 		acc.addRelation(ACC.RELATION_LABELLED_BY, label.getAccessible());
 		acc.addAccessibleControlListener(new AccessibleControlAdapter() {

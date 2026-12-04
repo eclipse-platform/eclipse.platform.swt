@@ -67,7 +67,7 @@ public class Bug510905_Browser_JsConsole {
 		loadNewPage.setLayoutData(new GridData(SWT.BEGINNING, SWT.CENTER, false, false));
 		loadNewPage.setText("Load new Page");
 		loadNewPage.addSelectionListener(
-				SelectionListener.widgetSelectedAdapter(e -> browser.setText("New page!" + count++)));
+				SelectionListener.widgetSelectedAdapter(_ -> browser.setText("New page!" + count++)));
 
 
 		// BrowserFunction Code

@@ -87,7 +87,7 @@ public class PaintSurface {
 		setPaintSession(null);
 
 		/* Add our listeners */
-		paintCanvas.addDisposeListener(e -> displayFDC.gc.dispose());
+		paintCanvas.addDisposeListener(_ -> displayFDC.gc.dispose());
 		paintCanvas.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseDown(MouseEvent event) {
@@ -159,7 +159,7 @@ public class PaintSurface {
 					event.x, event.y, event.width, event.height);
 			}
 		});
-		paintCanvas.addControlListener(ControlListener.controlResizedAdapter(e -> handleResize()));
+		paintCanvas.addControlListener(ControlListener.controlResizedAdapter(_ -> handleResize()));
 
 		/* Set up the paint canvas scroll bars */
 		ScrollBar horizontal = paintCanvas.getHorizontalBar();

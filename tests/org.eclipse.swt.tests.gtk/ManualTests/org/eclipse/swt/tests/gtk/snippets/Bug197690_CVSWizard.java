@@ -28,7 +28,7 @@ public class Bug197690_CVSWizard {
 		shell1.setLayout(new FillLayout());
 		shell1.setBounds(10, 10, 300, 300);
 		final DateTime dt = new DateTime(shell1, SWT.DATE);
-		dt.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		dt.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			System.out.println(dt.getMonth());
 			System.out.println(dt.getDay());
 			System.out.println(dt.getYear());

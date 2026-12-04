@@ -53,7 +53,7 @@ public static void main(String [] args) {
 	TableColumn[] columns = table.getColumns();
 	columns[0].pack();
 	columns[2].pack();
-	display.addListener(SWT.Settings, event -> {
+	display.addListener(SWT.Settings, _ -> {
 		for (int i = 0; i < colorIds.length; i++) {
 			Color color = display.getSystemColor(colorIds[i]);
 			TableItem item = table.getItem(i);

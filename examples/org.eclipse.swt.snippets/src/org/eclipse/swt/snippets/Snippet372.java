@@ -49,7 +49,7 @@ public class Snippet372 {
 			return;
 		}
 		browser.setText(html);
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 			// Set the display to something known to be smaller than the content
 			shell.setSize(50, 50);
 			browser.execute("document.getElementsByTagName(\"html\")[0].style.whiteSpace = \"nowrap\""); //$NON-NLS-1$

@@ -16,7 +16,7 @@ public class Bug121220_AlphaTransparencyWithPatterns {
 		Shell shell = new Shell(disp);
 		shell.setSize(400, 300);
 		shell.setText("Pattern with alpha");
-		final ImageGcDrawer imageGcDrawer = (gc, width, height) -> {
+		final ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			gc.setForeground(new Color(null, 255, 0, 0));
 			gc.drawLine(0, 0, 49, 49);
 			gc.drawLine(0, 49, 49, 0);

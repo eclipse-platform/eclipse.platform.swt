@@ -65,14 +65,14 @@ public class Bug569707_SIGTRAP_DisplayPost {
 
 		Button btnSendKey = new Button(shell, 0);
 		btnSendKey.setText("Send 'x' to Text");
-		btnSendKey.addListener(SWT.Selection, event -> {
+		btnSendKey.addListener(SWT.Selection, _ -> {
 			text.setFocus();
 			sendKey(display, 'x');
 		});
 
 		Button btnSendMouse = new Button(shell, 0);
 		btnSendMouse.setText("Emulate mouse click on hint text");
-		btnSendMouse.addListener(SWT.Selection, event -> {
+		btnSendMouse.addListener(SWT.Selection, _ -> {
 			Point point = hint.toDisplay(20, 20);
 			sendMouse(display, point);
 		});

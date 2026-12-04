@@ -179,7 +179,7 @@ public abstract class Test_org_eclipse_swt_widgets_Tree {
 			Tree tree = buildSubject(n, this::initializeItem);
 			return measureNanos(() -> {
 				int[] count = new int[] { 0 };
-				breadthFirstTraverse(tree, item -> count[0]++);
+				breadthFirstTraverse(tree, _ -> count[0]++);
 				assertEquals(n, count[0]);
 			});
 		});
@@ -193,7 +193,7 @@ public abstract class Test_org_eclipse_swt_widgets_Tree {
 				item.setExpanded(true);
 			});
 			return measureNanos(() -> {
-				breadthFirstTraverse(tree, item -> {
+				breadthFirstTraverse(tree, _ -> {
 				});
 			});
 		});

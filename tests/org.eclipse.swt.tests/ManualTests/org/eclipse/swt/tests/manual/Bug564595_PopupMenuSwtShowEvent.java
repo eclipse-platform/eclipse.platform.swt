@@ -55,8 +55,8 @@ public class Bug564595_PopupMenuSwtShowEvent {
 			new MenuItem(menu, SWT.NONE).setText("Menu 2");
 			new MenuItem(menu, SWT.NONE).setText("Menu 3");
 
-			menu.addListener(SWT.Show,    e -> System.out.println("Menu: SWT.Show"));
-			menu.addListener(SWT.Hide,    e -> System.out.println("Menu: SWT.Hide"));
+			menu.addListener(SWT.Show,    _ -> System.out.println("Menu: SWT.Show"));
+			menu.addListener(SWT.Hide,    _ -> System.out.println("Menu: SWT.Hide"));
 
 			label.setMenu(menu);
 		}
@@ -67,8 +67,8 @@ public class Bug564595_PopupMenuSwtShowEvent {
 
 			Menu menu = new Menu(label);
 
-			menu.addListener(SWT.Show,    e -> System.out.println("Menu: SWT.Show"));
-			menu.addListener(SWT.Hide,    e -> System.out.println("Menu: SWT.Hide"));
+			menu.addListener(SWT.Show,    _ -> System.out.println("Menu: SWT.Show"));
+			menu.addListener(SWT.Hide,    _ -> System.out.println("Menu: SWT.Hide"));
 
 			label.setMenu(menu);
 		}
@@ -79,7 +79,7 @@ public class Bug564595_PopupMenuSwtShowEvent {
 
 			Menu menu = new Menu(label);
 
-			menu.addListener(SWT.Show,    e -> {
+			menu.addListener(SWT.Show,    _ -> {
 				System.out.println("Menu: SWT.Show");
 
 				if (menu.getItemCount() == 0) {
@@ -89,7 +89,7 @@ public class Bug564595_PopupMenuSwtShowEvent {
 				}
 			});
 
-			menu.addListener(SWT.Hide,    e -> System.out.println("Menu: SWT.Hide"));
+			menu.addListener(SWT.Hide,    _ -> System.out.println("Menu: SWT.Hide"));
 
 			label.setMenu(menu);
 		}

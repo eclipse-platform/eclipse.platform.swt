@@ -41,8 +41,8 @@ public class Issue2702_DoubleClickBehavior {
 		treeItem1.setText("Tree Item 1");
 		TreeItem treeItem2 = new TreeItem(tree, SWT.NONE);
 		treeItem2.setText("Tree Item 2");
-		tree.addListener(SWT.Activate, event -> tree.setBackground(ACTIVE));
-		tree.addListener(SWT.Deactivate, event -> tree.setBackground(INACTIVE));
+		tree.addListener(SWT.Activate, _ -> tree.setBackground(ACTIVE));
+		tree.addListener(SWT.Deactivate, _ -> tree.setBackground(INACTIVE));
 
 		Table table = new Table(shell, SWT.FULL_SELECTION);
 		table.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
@@ -50,8 +50,8 @@ public class Issue2702_DoubleClickBehavior {
 		tableItem1.setText("Table Item 1");
 		TableItem tableItem2 = new TableItem(table, SWT.NONE);
 		tableItem2.setText("Table Item 2");
-		table.addListener(SWT.Activate, event -> table.setBackground(ACTIVE));
-		table.addListener(SWT.Deactivate, event -> table.setBackground(INACTIVE));
+		table.addListener(SWT.Activate, _ -> table.setBackground(ACTIVE));
+		table.addListener(SWT.Deactivate, _ -> table.setBackground(INACTIVE));
 
 		shell.open();
 

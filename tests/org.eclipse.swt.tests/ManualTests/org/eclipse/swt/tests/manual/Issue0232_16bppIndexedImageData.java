@@ -56,7 +56,7 @@ public final class Issue0232_16bppIndexedImageData {
 
 		Button button = new Button(shell, 0);
 		button.setText ("Test");
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			try {
 				imageLabel08.setImage(loadImage(display, "Issue0232_08bppTiff.tif"));
 				imageLabel16.setImage(loadImage(display, "Issue0232_16bppTiff.tif"));

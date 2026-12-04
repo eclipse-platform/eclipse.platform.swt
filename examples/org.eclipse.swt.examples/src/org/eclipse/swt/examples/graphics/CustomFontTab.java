@@ -116,7 +116,7 @@ public void createControlPanel(Composite parent) {
 		fontFaceCb.add(name);
 	}
 	fontFaceCb.select(0);
-	fontFaceCb.addListener(SWT.Selection, event -> example.redraw());
+	fontFaceCb.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create combo for font style
 	comp = new Composite(mainComp, SWT.NONE);
@@ -128,7 +128,7 @@ public void createControlPanel(Composite parent) {
 		fontStyleCb.add(fontStyle);
 	}
 	fontStyleCb.select(0);
-	fontStyleCb.addListener(SWT.Selection, event -> example.redraw());
+	fontStyleCb.addListener(SWT.Selection, _ -> example.redraw());
 
 	// create spinner for font size (points)
 	comp = new Composite(mainComp, SWT.NONE);
@@ -139,7 +139,7 @@ public void createControlPanel(Composite parent) {
 	fontPointSpinner.setMinimum(1);
 	fontPointSpinner.setMaximum(1000);
 	fontPointSpinner.setSelection(200);
-	fontPointSpinner.addListener(SWT.Selection, event -> example.redraw());
+	fontPointSpinner.addListener(SWT.Selection, _ -> example.redraw());
 
 	ColorMenu cm = new ColorMenu();
 	cm.setColorItems(true);

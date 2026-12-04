@@ -36,7 +36,7 @@ public class Bug569647_GestureMemoryLeaks {
 
 		Button btnTest = new Button(shell, 0);
 		btnTest.setText("Create Shells");
-		btnTest.addListener(SWT.Selection, event -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			System.out.format("Creating Shells...");
 			for (int i = 0; i < 3000; i++) {
 				Shell item = new Shell(display);

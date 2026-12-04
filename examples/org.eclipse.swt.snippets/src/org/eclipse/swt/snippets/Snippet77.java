@@ -45,7 +45,7 @@ public static void main(String[] args) {
 		TableItem item = new TableItem(table, SWT.NONE);
 		item.setText(new String[] {"item 0" + i, "item 1"+i});
 	}
-	comp.addControlListener(ControlListener.controlResizedAdapter(e -> {
+	comp.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 		Rectangle area = comp.getClientArea();
 		Point size = table.computeSize(SWT.DEFAULT, SWT.DEFAULT);
 		ScrollBar vBar = table.getVerticalBar();

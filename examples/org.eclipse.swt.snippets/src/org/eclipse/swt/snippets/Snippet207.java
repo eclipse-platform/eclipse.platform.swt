@@ -28,7 +28,7 @@ public class Snippet207 {
 	public static void main(String[] args) {
 		final Display display = new Display();
 
-		ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+		ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			Font font = new Font(display, "Times", 30, SWT.BOLD);
 			gc.setFont(font);
 			gc.setBackground(display.getSystemColor(SWT.COLOR_RED));

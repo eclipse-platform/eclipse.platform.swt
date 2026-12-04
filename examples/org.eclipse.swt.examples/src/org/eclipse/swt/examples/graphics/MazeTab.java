@@ -137,7 +137,7 @@ public void createControlPanel(Composite parent) {
 
 	// add selection listener to reset nextNumber after
 	// the sequence has completed
-	playItem.addListener(SWT.Selection, event -> {
+	playItem.addListener(SWT.Selection, _ -> {
 		if (isDone){
 			nextIndex = nextIndex2 = nextIndex3 = 0;
 			isDone = isDone2 = isDone3 = false;

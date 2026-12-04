@@ -50,7 +50,7 @@ public class Bug567826_CrashClipboardExit {
 		if (null == display.getData(clipboardProxyID))
 			System.out.println("Unexpected: ClipboardProxy is not present");
 
-		display.addListener(SWT.Dispose, event -> {
+		display.addListener(SWT.Dispose, _ -> {
 			System.out.println("SWT.Dispose for Display: waiting");
 			if (null != display.getData(clipboardProxyID))
 				System.out.println("ClipboardProxy is not disposed in SWT.Dispose. Shouldn't happen without the patch.");

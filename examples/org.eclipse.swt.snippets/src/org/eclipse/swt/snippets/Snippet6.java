@@ -44,7 +44,7 @@ public static void main (String [] args) {
 	Button b = new Button(shell, SWT.PUSH);
 	b.setText("add a new button at row 2 column 1");
 	final int[] index = new int[1];
-	b.addListener(SWT.Selection, e -> {
+	b.addListener(SWT.Selection, _ -> {
 		Button s = new Button(c, SWT.PUSH);
 		s.setText("Special "+index[0]);
 		index[0]++;

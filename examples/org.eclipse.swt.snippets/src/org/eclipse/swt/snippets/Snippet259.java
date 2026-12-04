@@ -126,10 +126,10 @@ public static void main (String [] args) {
 	shell.setLayout (new FillLayout ());
 	MyList t1 = new MyList (shell, SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
 	t1.setItems (new String [] {"Some", "items", "in", "the", "list"});
-	t1.addDragDetectListener (event -> System.out.println ("Drag started ..."));
+	t1.addDragDetectListener (_ -> System.out.println ("Drag started ..."));
 	MyList t2 = new MyList (shell, SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
 	t2.setItems (new String [] {"Some", "items", "in", "another", "list"});
-	t2.addDragDetectListener (event -> System.out.println ("Drag started ..."));
+	t2.addDragDetectListener (_ -> System.out.println ("Drag started ..."));
 	shell.pack ();
 	shell.open ();
 	while (!shell.isDisposed ()) {

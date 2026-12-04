@@ -33,14 +33,14 @@ public static void main (String [] args) {
 	for (int i=0; i<128; i++) list.add ("Item " + i);
 	Rectangle clientArea = shell.getClientArea ();
 	list.setBounds (clientArea.x, clientArea.y, 100, 100);
-	list.addListener (SWT.Selection, e -> {
+	list.addListener (SWT.Selection, _ -> {
 		String string = "";
 		int [] selection = list.getSelectionIndices ();
 		for (int element : selection)
 			string += element + " ";
 		System.out.println ("Selection={" + string + "}");
 	});
-	list.addListener (SWT.DefaultSelection, e -> {
+	list.addListener (SWT.DefaultSelection, _ -> {
 		String string = "";
 		int [] selection = list.getSelectionIndices ();
 		for (int element : selection)

@@ -54,7 +54,7 @@ public class Snippet313 {
 		up.right = new FormAttachment (0);
 		composite.setLayoutData (up);
 
-		button.addSelectionListener(widgetSelectedAdapter(e -> {
+		button.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (composite.getLayoutData() == up) {
 				composite.setLayoutData (down);
 				button.setText("<<");

@@ -33,7 +33,7 @@ public static void main(String[] args) {
 
 	final Button button = new Button(shell, SWT.PUSH);
 	button.setText("Show");
-	button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> showHover(shell, button)));
+	button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> showHover(shell, button)));
 	shell.setBounds(100, 100, 300, 200);
 
 	shell.open();

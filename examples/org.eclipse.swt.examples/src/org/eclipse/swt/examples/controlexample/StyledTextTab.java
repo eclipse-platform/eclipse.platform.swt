@@ -272,7 +272,7 @@ class StyledTextTab extends ScrollableTab {
 		strikeoutButton.addSelectionListener(styleListener);
 		redButton.addSelectionListener(colorListener);
 		yellowButton.addSelectionListener(colorListener);
-		yellowButton.addDisposeListener(e -> {
+		yellowButton.addDisposeListener(_ -> {
 			boldImage.dispose();
 			italicImage.dispose();
 			redImage.dispose();
@@ -298,7 +298,7 @@ class StyledTextTab extends ScrollableTab {
 		 * its preferred size, and then resizes the shell, we
 		 * recalculate the preferred size correctly.
 		 */
-		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(e ->	setExampleWidgetSize ()));
+		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(_ ->	setExampleWidgetSize ()));
 
 		return tabFolderPage;
 	}
@@ -313,7 +313,7 @@ class StyledTextTab extends ScrollableTab {
 		/* Create display controls specific to this example */
 		mouseNavigatorButton = new Button (otherGroup, SWT.CHECK);
 		mouseNavigatorButton.setText (ControlExample.getResourceString("Mouse_Nav"));
-		mouseNavigatorButton.addSelectionListener (widgetSelectedAdapter(event -> styledText.setMouseNavigatorEnabled(mouseNavigatorButton.getSelection())));
+		mouseNavigatorButton.addSelectionListener (widgetSelectedAdapter(_ -> styledText.setMouseNavigatorEnabled(mouseNavigatorButton.getSelection())));
 	}
 
 	/**

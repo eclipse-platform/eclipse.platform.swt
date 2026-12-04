@@ -56,20 +56,20 @@ public class Bug186038_DNDActivateEvent {
 		dropDownShell.setLayout(new RowLayout());
 		dropDownShell.setVisible(false);
 
-		dropDownShell.addListener(SWT.Activate, event -> System.out.println("dropDownShell gets Activate event!"));
+		dropDownShell.addListener(SWT.Activate, _ -> System.out.println("dropDownShell gets Activate event!"));
 
-		dropDownShell.addListener(SWT.Deactivate, event -> {
+		dropDownShell.addListener(SWT.Deactivate, _ -> {
 			System.out.println(
 					"dropDownShell entering Deactivate event handler and will hide the dropdown widget.shell");
 			hideDropDown(dropDownShell);
 		});
 
-		dropDownShell.addListener(SWT.Close, event -> hideDropDown(dropDownShell));
+		dropDownShell.addListener(SWT.Close, _ -> hideDropDown(dropDownShell));
 
 		// create the button1 and when it is hovered, display the dropdown
 		final Button button1 = new Button(shell, SWT.PUSH);
 		button1.setText("Drop target");
-		button1.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button1.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			if (!dropDownShell.isVisible()) {
 				showDropDown(button1, dropDownShell);
 			}
@@ -149,7 +149,7 @@ public class Bug186038_DNDActivateEvent {
 		});
 
 		shell.setSize(300, 300);
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			if (dropDownShell != null && !dropDownShell.isDisposed()) {
 				dropDownShell.dispose();
 			}

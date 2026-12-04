@@ -511,7 +511,7 @@ private void createDragTypes(Composite parent) {
 	b = new Button(parent, SWT.PUSH);
 	b.setText("Select File(s)");
 	b.setLayoutData(new GridData(GridData.VERTICAL_ALIGN_BEGINNING));
-	b.addSelectionListener(widgetSelectedAdapter(e -> {
+	b.addSelectionListener(widgetSelectedAdapter(_ -> {
 		FileDialog dialog = new FileDialog(fileList.getShell(), SWT.OPEN | SWT.MULTI);
 		String result = dialog.open();
 		if (result != null && result.length() > 0) {
@@ -1234,7 +1234,7 @@ public void open(Display display) {
 	Menu menu = new Menu (shell, SWT.POP_UP);
 	MenuItem item = new MenuItem (menu, SWT.PUSH);
 	item.setText ("Clear");
-	item.addSelectionListener(widgetSelectedAdapter(e -> dragConsole.setText("")));
+	item.addSelectionListener(widgetSelectedAdapter(_ -> dragConsole.setText("")));
 	item = new MenuItem (menu, SWT.CHECK);
 	item.setText ("Show Event detail");
 	item.addSelectionListener(widgetSelectedAdapter(e -> {
@@ -1271,7 +1271,7 @@ public void open(Display display) {
 	menu = new Menu (shell, SWT.POP_UP);
 	item = new MenuItem (menu, SWT.PUSH);
 	item.setText ("Clear");
-	item.addSelectionListener(widgetSelectedAdapter(e -> dropConsole.setText("")));
+	item.addSelectionListener(widgetSelectedAdapter(_ -> dropConsole.setText("")));
 	item = new MenuItem (menu, SWT.CHECK);
 	item.setText ("Show Event detail");
 	item.addSelectionListener(widgetSelectedAdapter(e -> {

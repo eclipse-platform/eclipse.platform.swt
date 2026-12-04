@@ -73,30 +73,30 @@ public class Bug430538_JS_Set_Background {
 		shell.setText("Webkit version: " + webkitGtkVer);
 		
 		// EXECUTE 
-		executeJS.addListener(SWT.MouseDown, ev -> {
+		executeJS.addListener(SWT.MouseDown, _ -> {
 			String script = "document.body.style.backgroundColor = 'red'; function hullo() {return 'hi'}; hullo()";
 			browser.execute(script);
 		});
 		
 		
 		// EVALUATE << NOT EXECUTE.
-		evauateJS.addListener(SWT.MouseDown, ev -> {
+		evauateJS.addListener(SWT.MouseDown, _ -> {
 			String script = "return 1 + 2; document.body.style.backgroundColor = 'green'; function hullo() {return 'hi'}; hullo()";
 			String result = (String) browser.evaluate(script);
 			System.out.println("Java: returned: " + result);
 		});
 
-		evaluateGetId.addListener(SWT.MouseDown, ev -> { 
+		evaluateGetId.addListener(SWT.MouseDown, _ -> { 
 			String script = "function hullo() {return document.getElementById('myid').childNodes[0].nodeValue;}; hullo()";
 			String result = (String) browser.evaluate(script);
 			System.out.println("Java: returned: " + result);
 		});
 		
-		execDefineMethod.addListener(SWT.MouseDown, ev -> { 
+		execDefineMethod.addListener(SWT.MouseDown, _ -> { 
 			String script = "function myNewFunc() {document.body.style.backgroundColor = 'red';return 'hello world'}";
 			browser.execute(script);
 		});
-		execUseNewlyDefineMethod.addListener(SWT.MouseDown, ev -> { 
+		execUseNewlyDefineMethod.addListener(SWT.MouseDown, _ -> { 
 			String script = "myNewFunc()";
 			browser.execute(script);
 		});

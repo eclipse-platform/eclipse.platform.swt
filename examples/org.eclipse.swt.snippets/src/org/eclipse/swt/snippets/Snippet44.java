@@ -35,7 +35,7 @@ public static void main (String [] args) {
 	b.setText("Push to set cursor to hand");
 	Rectangle clientArea = shell.getClientArea ();
 	b.setBounds (clientArea.x + 10, clientArea.y + 10, 200, 200);
-	b.addListener (SWT.Selection, e -> b.setCursor (cursor));
+	b.addListener (SWT.Selection, _ -> b.setCursor (cursor));
 	while (!shell.isDisposed ()) {
 		if (!display.readAndDispatch ()) display.sleep ();
 	}

@@ -68,7 +68,7 @@ public class Snippet386 {
 		addPaintTicks(section);
 
 		CursorManager cursorManager = new CursorManager(display, shell, combo);
-		combo.addListener(SWT.Selection, e -> cursorManager.updateCursor());
+		combo.addListener(SWT.Selection, _ -> cursorManager.updateCursor());
 		cursorManager.updateCursor();
 
 		shell.setSize(400, 400);
@@ -110,7 +110,7 @@ public class Snippet386 {
 	}
 
 	private static void addZoomChangedListener(Shell shell, Label zoomLabel) {
-		shell.addListener(SWT.Resize, event -> {
+		shell.addListener(SWT.Resize, _ -> {
 			setZoomLabelText(shell, zoomLabel);
 			shell.layout();
 		});

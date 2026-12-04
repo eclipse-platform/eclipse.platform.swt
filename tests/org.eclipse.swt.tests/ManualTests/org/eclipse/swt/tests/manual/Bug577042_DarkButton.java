@@ -118,7 +118,7 @@ public class Bug577042_DarkButton {
 				button.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 				button.setText("&Push");
 				final Button defaultButton = button;
-				button.addListener(SWT.Selection, e -> shell.setDefaultButton(defaultButton));
+				button.addListener(SWT.Selection, _ -> shell.setDefaultButton(defaultButton));
 				otherControls.add(button);
 				setColors(button, color);
 

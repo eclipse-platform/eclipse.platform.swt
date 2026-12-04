@@ -60,14 +60,14 @@ public class Snippet348 {
 			MenuItem newWindow = new MenuItem(menu, SWT.PUSH);
 			newWindow.setText("New Window");
 			newWindow.setAccelerator(SWT.MOD1 | 'N');
-			newWindow.addListener(SWT.Selection, event -> {
+			newWindow.addListener(SWT.Selection, _ -> {
 				Shell s1 = createShell();
 				s1.open();
 			});
 			if (!SWT.getPlatform().equals("cocoa")) {
 				MenuItem exit = new MenuItem(menu, SWT.PUSH);
 				exit.setText("Exit");
-				exit.addListener(SWT.Selection, event -> {
+				exit.addListener(SWT.Selection, _ -> {
 					Display d = Display.getCurrent();
 					Shell[] shells = d.getShells();
 					for (Shell shell : shells) {
@@ -85,7 +85,7 @@ public class Snippet348 {
 		shell.setText("Snippet 348");
 		createMenuBar(shell);
 
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			Display d = Display.getCurrent();
 			Menu bar = d.getMenuBar();
 			boolean hasAppMenuBar = (bar != null);

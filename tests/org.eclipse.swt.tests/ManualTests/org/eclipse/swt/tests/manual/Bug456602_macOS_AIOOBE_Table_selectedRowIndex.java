@@ -56,13 +56,13 @@ public final class Bug456602_macOS_AIOOBE_Table_selectedRowIndex {
 		);
 
 		Table table = new Table(shell, SWT.BORDER | SWT.MULTI);
-		table.addListener(SWT.MouseDown, e -> {
+		table.addListener(SWT.MouseDown, _ -> {
 			System.out.println(System.currentTimeMillis() + " SWT.MouseDown: " + Arrays.toString(table.getSelectionIndices()));
 		});
-		table.addListener(SWT.MouseUp, e -> {
+		table.addListener(SWT.MouseUp, _ -> {
 			System.out.println(System.currentTimeMillis() + " SWT.MouseUp:   " + Arrays.toString(table.getSelectionIndices()));
 		});
-		table.addListener(SWT.Selection, e -> {
+		table.addListener(SWT.Selection, _ -> {
 			System.out.println(System.currentTimeMillis() + " SWT.Selection: " + Arrays.toString(table.getSelectionIndices()));
 		});
 
@@ -73,7 +73,7 @@ public final class Bug456602_macOS_AIOOBE_Table_selectedRowIndex {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Delete items after 2000ms");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			display.timerExec(2000, () -> {
 				table.setItemCount(table.getItemCount() / 2);
 			});

@@ -49,7 +49,7 @@ public DataEntryDialog(Shell parent) {
 }
 
 private void addTextListener(final Text text) {
-	text.addModifyListener(e -> {
+	text.addModifyListener(_ -> {
 		Integer index = (Integer)(text.getData("index"));
 		values[index.intValue()] = text.getText();
 	});
@@ -63,11 +63,11 @@ private void createControlButtons() {
 
 	Button okButton = new Button(composite, SWT.PUSH);
 	okButton.setText(resAddressBook.getString("OK"));
-	okButton.addSelectionListener(widgetSelectedAdapter(e -> shell.close()));
+	okButton.addSelectionListener(widgetSelectedAdapter(_ -> shell.close()));
 
 	Button cancelButton = new Button(composite, SWT.PUSH);
 	cancelButton.setText(resAddressBook.getString("Cancel"));
-	cancelButton.addSelectionListener(widgetSelectedAdapter(e -> {
+	cancelButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 		values = null;
 		shell.close();
 	}));

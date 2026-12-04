@@ -52,7 +52,7 @@ public class Snippet161 {
 				"document.bgColor='yellow';");
 		final Button button = new Button(comp, SWT.PUSH);
 		button.setText("Execute Script");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			boolean result = browser.execute(text.getText());
 			if (!result) {
 				/* Script may fail or may not be supported on certain platforms. */

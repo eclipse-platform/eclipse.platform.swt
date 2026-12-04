@@ -43,7 +43,7 @@ public class Snippet39 {
 		}
 		combo.setText("item0");
 
-		combo.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("Item selected")));
+		combo.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("Item selected")));
 
 		shell.pack();
 		shell.open();

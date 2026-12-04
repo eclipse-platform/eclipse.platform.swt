@@ -34,7 +34,7 @@ public static void main(String[] args) {
 	shell.setLayout(new FillLayout());
 	Button button = new Button(shell, SWT.PUSH);
 	button.setText("Capture");
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 
 		/* Take the screen shot */
 		GC gc = new GC(display);
@@ -47,7 +47,7 @@ public static void main(String[] args) {
 		popup.setLayout(new FillLayout());
 		popup.setText("Image");
 		popup.setBounds(50, 50, 200, 200);
-		popup.addListener(SWT.Close, e -> image.dispose());
+		popup.addListener(SWT.Close, _ -> image.dispose());
 
 		ScrolledComposite sc = new ScrolledComposite (popup, SWT.V_SCROLL | SWT.H_SCROLL);
 		Canvas canvas = new Canvas(sc, SWT.NONE);

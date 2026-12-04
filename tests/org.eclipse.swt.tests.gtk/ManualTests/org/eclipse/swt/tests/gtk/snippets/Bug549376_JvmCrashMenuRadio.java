@@ -37,7 +37,7 @@ public class Bug549376_JvmCrashMenuRadio {
 		menu.setMenu(subMenu);
 
 		// Creating a RADIO item during SWT.FocusIn is one way to crash
-		shell.addListener(SWT.FocusIn, e -> {
+		shell.addListener(SWT.FocusIn, _ -> {
 			new MenuItem(subMenu, SWT.RADIO);
 		});
 

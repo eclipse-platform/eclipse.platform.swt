@@ -68,8 +68,8 @@ public static void main (String [] args) {
 		}
 	}
 	// Make selection the same in both tables
-	leftTable.addListener(SWT.Selection, event -> rightTable.setSelection(leftTable.getSelectionIndices()));
-	rightTable.addListener(SWT.Selection, event -> leftTable.setSelection(rightTable.getSelectionIndices()));
+	leftTable.addListener(SWT.Selection, _ -> rightTable.setSelection(leftTable.getSelectionIndices()));
+	rightTable.addListener(SWT.Selection, _ -> leftTable.setSelection(rightTable.getSelectionIndices()));
 	// On Windows, the selection is gray if the table does not have focus.
 	// To make both tables appear in focus, draw the selection background here.
 	// This part only works on version 3.2 or later.
@@ -89,9 +89,9 @@ public static void main (String [] args) {
 	rightTable.addListener(SWT.EraseItem, eraseListener);
 	// Make vertical scrollbars scroll together
 	ScrollBar vBarLeft = leftTable.getVerticalBar();
-	vBarLeft.addListener(SWT.Selection, event -> rightTable.setTopIndex(leftTable.getTopIndex()));
+	vBarLeft.addListener(SWT.Selection, _ -> rightTable.setTopIndex(leftTable.getTopIndex()));
 	ScrollBar vBarRight = rightTable.getVerticalBar();
-	vBarRight.addListener(SWT.Selection, event -> leftTable.setTopIndex(rightTable.getTopIndex()));
+	vBarRight.addListener(SWT.Selection, _ -> leftTable.setTopIndex(rightTable.getTopIndex()));
 	// Horizontal bar on second table takes up a little extra space.
 	// To keep vertical scroll bars in sink, force table1 to end above
 	// horizontal scrollbar

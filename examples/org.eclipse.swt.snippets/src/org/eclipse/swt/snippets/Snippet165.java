@@ -32,7 +32,7 @@ public class Snippet165 {
 
 public static void main (String [] args) {
 	Display display = new Display ();
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		gc.setBackground(display.getSystemColor(SWT.COLOR_BLUE));
 		gc.fillRectangle(0, 0, 16, 16);
 		gc.setBackground(display.getSystemColor(SWT.COLOR_YELLOW));

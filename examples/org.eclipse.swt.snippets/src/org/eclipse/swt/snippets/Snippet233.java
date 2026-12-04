@@ -31,7 +31,7 @@ public class Snippet233 {
 		final Display display = new Display();
 		final Shell shell = new Shell(display);
 		shell.setText("Parent Shell");
-		shell.addMouseListener(mouseDownAdapter(e -> {
+		shell.addMouseListener(mouseDownAdapter(_ -> {
 			Shell dialog = new Shell(shell, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
 			Point pt = display.getCursorLocation();
 			dialog.setLocation(pt.x, pt.y);

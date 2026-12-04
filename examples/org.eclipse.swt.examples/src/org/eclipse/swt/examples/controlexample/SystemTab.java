@@ -278,7 +278,7 @@ class SystemTab extends Tab {
 
 		packColumnsButton = new Button (sizeGroup, SWT.PUSH);
 		packColumnsButton.setText (ControlExample.getResourceString("Pack_Columns"));
-		packColumnsButton.addSelectionListener(widgetSelectedAdapter(event -> {
+		packColumnsButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			packColumns ();
 			setExampleWidgetSize ();
 		}));

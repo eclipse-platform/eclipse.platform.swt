@@ -238,7 +238,7 @@ public class TextEditor {
 
 		MenuItem openItem = new MenuItem(fileMenu, SWT.PUSH);
 		openItem.setText(getResourceString("Open_menuitem")); //$NON-NLS-1$
-		openItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		openItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			FileDialog dialog = new FileDialog(shell, SWT.OPEN);
 			dialog.setFilterNames(new String [] {getResourceString("Text_Documents")}); //$NON-NLS-1$
 			dialog.setFilterExtensions (new String [] {"*.txt"}); //$NON-NLS-1$
@@ -254,13 +254,13 @@ public class TextEditor {
 
 		final MenuItem saveItem = new MenuItem(fileMenu, SWT.PUSH);
 		saveItem.setText(getResourceString("Save_menuitem")); //$NON-NLS-1$
-		saveItem.addSelectionListener(widgetSelectedAdapter(event -> saveFile()));
+		saveItem.addSelectionListener(widgetSelectedAdapter(_ -> saveFile()));
 
-		fileMenu.addMenuListener(MenuListener.menuShownAdapter(e -> saveItem.setEnabled(fileName != null)));
+		fileMenu.addMenuListener(MenuListener.menuShownAdapter(_ -> saveItem.setEnabled(fileName != null)));
 
 		MenuItem saveAsItem = new MenuItem(fileMenu, SWT.PUSH);
 		saveAsItem.setText(getResourceString("SaveAs_menuitem")); //$NON-NLS-1$
-		saveAsItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		saveAsItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			FileDialog dialog = new FileDialog (shell, SWT.SAVE);
 			dialog.setFilterNames(new String [] {getResourceString("Text_Documents")}); //$NON-NLS-1$
 			dialog.setFilterExtensions(new String [] {"*.txt"}); //$NON-NLS-1$
@@ -276,7 +276,7 @@ public class TextEditor {
 
 		MenuItem exitItem = new MenuItem(fileMenu, SWT.PUSH);
 		exitItem.setText(getResourceString("Exit_menuitem")); //$NON-NLS-1$
-		exitItem.addSelectionListener(widgetSelectedAdapter(event -> shell.dispose()));
+		exitItem.addSelectionListener(widgetSelectedAdapter(_ -> shell.dispose()));
 
 		MenuItem editItem = new MenuItem(menu, SWT.CASCADE);
 		final Menu editMenu = new Menu(shell, SWT.DROP_DOWN);
@@ -286,27 +286,27 @@ public class TextEditor {
 		cutItem.setText(getResourceString("Cut_menuitem")); //$NON-NLS-1$
 		cutItem.setImage(iCut);
 		cutItem.setAccelerator(SWT.MOD1 | 'x');
-		cutItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.cut()));
+		cutItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.cut()));
 
 		final MenuItem copyItem = new MenuItem(editMenu, SWT.PUSH);
 		copyItem.setText(getResourceString("Copy_menuitem")); //$NON-NLS-1$
 		copyItem.setImage(iCopy);
 		copyItem.setAccelerator(SWT.MOD1 | 'c');
-		copyItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.copy()));
+		copyItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.copy()));
 
 		MenuItem pasteItem = new MenuItem(editMenu, SWT.PUSH);
 		pasteItem.setText(getResourceString("Paste_menuitem")); //$NON-NLS-1$
 		pasteItem.setImage(iPaste);
 		pasteItem.setAccelerator(SWT.MOD1 | 'v');
-		pasteItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.paste()));
+		pasteItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.paste()));
 
 		new MenuItem(editMenu, SWT.SEPARATOR);
 		final MenuItem selectAllItem = new MenuItem(editMenu, SWT.PUSH);
 		selectAllItem.setText(getResourceString("SelectAll_menuitem")); //$NON-NLS-1$
 		selectAllItem.setAccelerator(SWT.MOD1 | 'a');
-		selectAllItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.selectAll()));
+		selectAllItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.selectAll()));
 
-		editMenu.addMenuListener(menuShownAdapter(event -> {
+		editMenu.addMenuListener(menuShownAdapter(_ -> {
 			int selectionCount = styledText.getSelectionCount();
 			cutItem.setEnabled(selectionCount > 0);
 			copyItem.setEnabled(selectionCount > 0);
@@ -339,7 +339,7 @@ public class TextEditor {
 
 		MenuItem setFontItem = new MenuItem(editMenu, SWT.PUSH);
 		setFontItem.setText(getResourceString("SetFont_menuitem")); //$NON-NLS-1$
-		setFontItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		setFontItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			FontDialog fontDialog = new FontDialog(shell);
 			fontDialog.setFontList(styledText.getFont().getFontData());
 			FontData data = fontDialog.open();
@@ -359,7 +359,7 @@ public class TextEditor {
 		final MenuItem leftAlignmentItem = new MenuItem(alignmentMenu, SWT.RADIO);
 		leftAlignmentItem.setText(getResourceString("Left_menuitem")); //$NON-NLS-1$
 		leftAlignmentItem.setSelection(true);
-		leftAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		leftAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			styledText.setAlignment(SWT.LEFT);
 			updateToolBar();
 		}));
@@ -367,14 +367,14 @@ public class TextEditor {
 
 		final MenuItem centerAlignmentItem = new MenuItem(alignmentMenu, SWT.RADIO);
 		centerAlignmentItem.setText(getResourceString("Center_menuitem")); //$NON-NLS-1$
-		centerAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		centerAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			styledText.setAlignment(SWT.CENTER);
 			updateToolBar();
 		}));
 
 		MenuItem rightAlignmentItem = new MenuItem(alignmentMenu, SWT.RADIO);
 		rightAlignmentItem.setText(getResourceString("Right_menuitem")); //$NON-NLS-1$
-		rightAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		rightAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			styledText.setAlignment(SWT.RIGHT);
 			updateToolBar();
 		}));
@@ -386,12 +386,12 @@ public class TextEditor {
 
 		MenuItem leftToRightItem = new MenuItem(editOrientationMenu, SWT.RADIO);
 		leftToRightItem.setText(getResourceString("LeftToRight_menuitem")); //$NON-NLS-1$
-		leftToRightItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.setOrientation(SWT.LEFT_TO_RIGHT)));
+		leftToRightItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.setOrientation(SWT.LEFT_TO_RIGHT)));
 		leftToRightItem.setSelection(true);
 
 		MenuItem rightToLeftItem = new MenuItem(editOrientationMenu, SWT.RADIO);
 		rightToLeftItem.setText(getResourceString("RightToLeft_menuitem")); //$NON-NLS-1$
-		rightToLeftItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.setOrientation(SWT.RIGHT_TO_LEFT)));
+		rightToLeftItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.setOrientation(SWT.RIGHT_TO_LEFT)));
 
 		new MenuItem(editMenu, SWT.SEPARATOR);
 		MenuItem insertObjectItem = new MenuItem(editMenu, SWT.CASCADE);
@@ -409,13 +409,13 @@ public class TextEditor {
 		MenuItem comboItem = new MenuItem(controlChoice, SWT.PUSH);
 		comboItem.setText(getResourceString("Combo_menuitem")); //$NON-NLS-1$
 
-		buttonItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		buttonItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Button button = new Button(styledText, SWT.PUSH);
 			button.setText(getResourceString("Button_menuitem")); //$NON-NLS-1$
 			addControl(button);
 		}));
 
-		comboItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		comboItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Combo combo = new Combo(styledText, SWT.NONE);
 			combo.setText(getResourceString("Combo_menuitem")); //$NON-NLS-1$
 			addControl(combo);
@@ -424,7 +424,7 @@ public class TextEditor {
 		MenuItem insertImageItem = new MenuItem(insertObjectMenu, SWT.PUSH);
 		insertImageItem.setText(getResourceString("Image_menuitem")); //$NON-NLS-1$
 
-		insertImageItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		insertImageItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			FileDialog fileDialog = new FileDialog(shell, SWT.OPEN);
 			String fileName = fileDialog.open();
 			if (fileName != null) {
@@ -472,20 +472,20 @@ public class TextEditor {
 		final MenuItem cutItem = new MenuItem (menu, SWT.PUSH);
 		cutItem.setText (getResourceString("Cut_menuitem")); //$NON-NLS-1$
 		cutItem.setImage(iCut);
-		cutItem.addListener (SWT.Selection, event -> styledText.cut());
+		cutItem.addListener (SWT.Selection, _ -> styledText.cut());
 		final MenuItem copyItem = new MenuItem (menu, SWT.PUSH);
 		copyItem.setText (getResourceString("Copy_menuitem")); //$NON-NLS-1$
 		copyItem.setImage(iCopy);
-		copyItem.addListener (SWT.Selection, event -> styledText.copy());
+		copyItem.addListener (SWT.Selection, _ -> styledText.copy());
 		final MenuItem pasteItem = new MenuItem (menu, SWT.PUSH);
 		pasteItem.setText (getResourceString("Paste_menuitem")); //$NON-NLS-1$
 		pasteItem.setImage(iPaste);
-		pasteItem.addListener (SWT.Selection, event -> styledText.paste());
+		pasteItem.addListener (SWT.Selection, _ -> styledText.paste());
 		new MenuItem (menu, SWT.SEPARATOR);
 		final MenuItem selectAllItem = new MenuItem (menu, SWT.PUSH);
 		selectAllItem.setText (getResourceString("SelectAll_menuitem")); //$NON-NLS-1$
-		selectAllItem.addListener (SWT.Selection, event -> styledText.selectAll());
-		menu.addMenuListener(menuShownAdapter(event -> {
+		selectAllItem.addListener (SWT.Selection, _ -> styledText.selectAll());
+		menu.addMenuListener(menuShownAdapter(_ -> {
 			int selectionCount = styledText.getSelectionCount();
 			cutItem.setEnabled(selectionCount > 0);
 			copyItem.setEnabled(selectionCount > 0);
@@ -500,17 +500,17 @@ public class TextEditor {
 		boldControl = new ToolItem(styleToolBar, SWT.CHECK);
 		boldControl.setImage(iBold);
 		boldControl.setToolTipText(getResourceString("Bold")); //$NON-NLS-1$
-		boldControl.addSelectionListener(widgetSelectedAdapter(event -> setStyle(BOLD)));
+		boldControl.addSelectionListener(widgetSelectedAdapter(_ -> setStyle(BOLD)));
 
 		italicControl = new ToolItem(styleToolBar, SWT.CHECK);
 		italicControl.setImage(iItalic);
 		italicControl.setToolTipText(getResourceString("Italic")); //$NON-NLS-1$
-		italicControl.addSelectionListener(widgetSelectedAdapter(event -> setStyle(ITALIC)));
+		italicControl.addSelectionListener(widgetSelectedAdapter(_ -> setStyle(ITALIC)));
 
 		final Menu underlineMenu = new Menu(shell, SWT.POP_UP);
 		underlineSingleItem = new MenuItem(underlineMenu, SWT.RADIO);
 		underlineSingleItem.setText(getResourceString("Single_menuitem")); //$NON-NLS-1$
-		underlineSingleItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		underlineSingleItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (underlineSingleItem.getSelection()) {
 				setStyle(UNDERLINE_SINGLE);
 			}
@@ -519,7 +519,7 @@ public class TextEditor {
 
 		underlineDoubleItem = new MenuItem(underlineMenu, SWT.RADIO);
 		underlineDoubleItem.setText(getResourceString("Double_menuitem")); //$NON-NLS-1$
-		underlineDoubleItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		underlineDoubleItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (underlineDoubleItem.getSelection()) {
 				setStyle(UNDERLINE_DOUBLE);
 			}
@@ -527,7 +527,7 @@ public class TextEditor {
 
 		underlineSquiggleItem = new MenuItem(underlineMenu, SWT.RADIO);
 		underlineSquiggleItem.setText(getResourceString("Squiggle_menuitem")); //$NON-NLS-1$
-		underlineSquiggleItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		underlineSquiggleItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (underlineSquiggleItem.getSelection()) {
 				setStyle(UNDERLINE_SQUIGGLE);
 			}
@@ -535,7 +535,7 @@ public class TextEditor {
 
 		underlineErrorItem = new MenuItem(underlineMenu, SWT.RADIO);
 		underlineErrorItem.setText(getResourceString("Error_menuitem")); //$NON-NLS-1$
-		underlineErrorItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		underlineErrorItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (underlineErrorItem.getSelection()) {
 				setStyle(UNDERLINE_ERROR);
 			}
@@ -543,7 +543,7 @@ public class TextEditor {
 
 		MenuItem underlineColorItem = new MenuItem(underlineMenu, SWT.PUSH);
 		underlineColorItem.setText(getResourceString("Color_menuitem")); //$NON-NLS-1$
-		underlineColorItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		underlineColorItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ColorDialog dialog = new ColorDialog(shell);
 			RGB rgb = underlineColor != null ? underlineColor.getRGB() : null;
 			dialog.setRGB(rgb);
@@ -596,7 +596,7 @@ public class TextEditor {
 		final Menu borderMenu = new Menu(shell, SWT.POP_UP);
 		borderSolidItem = new MenuItem(borderMenu, SWT.RADIO);
 		borderSolidItem.setText(getResourceString("Solid")); //$NON-NLS-1$
-		borderSolidItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		borderSolidItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (borderSolidItem.getSelection()) {
 				setStyle(BORDER_SOLID);
 			}
@@ -605,7 +605,7 @@ public class TextEditor {
 
 		borderDashItem = new MenuItem(borderMenu, SWT.RADIO);
 		borderDashItem.setText(getResourceString("Dash")); //$NON-NLS-1$
-		borderDashItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		borderDashItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (borderDashItem.getSelection()) {
 				setStyle(BORDER_DASH);
 			}
@@ -613,7 +613,7 @@ public class TextEditor {
 
 		borderDotItem = new MenuItem(borderMenu, SWT.RADIO);
 		borderDotItem.setText(getResourceString("Dot")); //$NON-NLS-1$
-		borderDotItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		borderDotItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (borderDotItem.getSelection()) {
 				setStyle(BORDER_DOT);
 			}
@@ -621,7 +621,7 @@ public class TextEditor {
 
 		MenuItem borderColorItem = new MenuItem(borderMenu, SWT.PUSH);
 		borderColorItem.setText(getResourceString("Color_menuitem")); //$NON-NLS-1$
-		borderColorItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		borderColorItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			ColorDialog dialog = new ColorDialog(shell);
 			RGB rgb = borderColor != null ? borderColor.getRGB() : null;
 			dialog.setRGB(rgb);
@@ -691,7 +691,7 @@ public class TextEditor {
 		String tooltip = "IncreaseFont"; //$NON-NLS-1$
 		if (USE_BASELINE) tooltip = "IncreaseBaseline"; //$NON-NLS-1$
 		baselineUpItem.setToolTipText(getResourceString(tooltip));
-		baselineUpItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		baselineUpItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (USE_BASELINE) {
 				setStyle(BASELINE_UP);
 			} else {
@@ -704,7 +704,7 @@ public class TextEditor {
 		tooltip = "DecreaseFont"; //$NON-NLS-1$
 		if (USE_BASELINE) tooltip = "DecreaseBaseline"; //$NON-NLS-1$
 		baselineDownItem.setToolTipText(getResourceString(tooltip));
-		baselineDownItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		baselineDownItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (USE_BASELINE) {
 				setStyle(BASELINE_DOWN);
 			} else {
@@ -714,7 +714,7 @@ public class TextEditor {
 		ToolItem linkItem = new ToolItem(styleToolBar, SWT.PUSH);
 		linkItem.setImage(iLink);
 		linkItem.setToolTipText(getResourceString("Link")); //$NON-NLS-1$
-		linkItem.addSelectionListener(widgetSelectedAdapter(event -> setLink()));
+		linkItem.addSelectionListener(widgetSelectedAdapter(_ -> setLink()));
 
 		CoolItem coolItem = new CoolItem(coolBar, SWT.NONE);
 		coolItem.setControl(styleToolBar);
@@ -729,7 +729,7 @@ public class TextEditor {
 		fontSizeControl = new Combo(composite, SWT.DROP_DOWN | SWT.READ_ONLY);
 		fontSizeControl.setItems(FONT_SIZES);
 		fontSizeControl.setVisibleItemCount(8);
-		SelectionListener adapter = widgetSelectedAdapter(event -> {
+		SelectionListener adapter = widgetSelectedAdapter(_ -> {
 			String name = fontNameControl.getText();
 			int size = Integer.parseInt(fontSizeControl.getText());
 			disposeResource(textFont);
@@ -745,13 +745,13 @@ public class TextEditor {
 		blockSelectionItem = new ToolItem(alignmentToolBar, SWT.CHECK);
 		blockSelectionItem.setImage(iBlockSelection);
 		blockSelectionItem.setToolTipText(getResourceString("BlockSelection")); //$NON-NLS-1$
-		blockSelectionItem.addSelectionListener(widgetSelectedAdapter(event -> styledText.invokeAction(ST.TOGGLE_BLOCKSELECTION)));
+		blockSelectionItem.addSelectionListener(widgetSelectedAdapter(_ -> styledText.invokeAction(ST.TOGGLE_BLOCKSELECTION)));
 
 		leftAlignmentItem = new ToolItem(alignmentToolBar, SWT.RADIO);
 		leftAlignmentItem.setImage(iLeftAlignment);
 		leftAlignmentItem.setToolTipText(getResourceString("AlignLeft")); //$NON-NLS-1$
 		leftAlignmentItem.setSelection(true);
-		leftAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		leftAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Point selection = styledText.getSelection();
 			int lineStart = styledText.getLineAtOffset(selection.x);
 			int lineEnd = styledText.getLineAtOffset(selection.y);
@@ -762,7 +762,7 @@ public class TextEditor {
 		centerAlignmentItem = new ToolItem(alignmentToolBar, SWT.RADIO);
 		centerAlignmentItem.setImage(iCenterAlignment);
 		centerAlignmentItem.setToolTipText(getResourceString("Center_menuitem")); //$NON-NLS-1$
-		centerAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		centerAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Point selection = styledText.getSelection();
 			int lineStart = styledText.getLineAtOffset(selection.x);
 			int lineEnd = styledText.getLineAtOffset(selection.y);
@@ -773,7 +773,7 @@ public class TextEditor {
 		rightAlignmentItem = new ToolItem(alignmentToolBar, SWT.RADIO);
 		rightAlignmentItem.setImage(iRightAlignment);
 		rightAlignmentItem.setToolTipText(getResourceString("AlignRight")); //$NON-NLS-1$
-		rightAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		rightAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Point selection = styledText.getSelection();
 			int lineStart = styledText.getLineAtOffset(selection.x);
 			int lineEnd = styledText.getLineAtOffset(selection.y);
@@ -784,7 +784,7 @@ public class TextEditor {
 		justifyAlignmentItem = new ToolItem(alignmentToolBar, SWT.CHECK);
 		justifyAlignmentItem.setImage(iJustifyAlignment);
 		justifyAlignmentItem.setToolTipText(getResourceString("Justify")); //$NON-NLS-1$
-		justifyAlignmentItem.addSelectionListener(widgetSelectedAdapter(event -> {
+		justifyAlignmentItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Point selection = styledText.getSelection();
 			int lineStart = styledText.getLineAtOffset(selection.x);
 			int lineEnd = styledText.getLineAtOffset(selection.y);
@@ -795,12 +795,12 @@ public class TextEditor {
 		ToolItem bulletListItem = new ToolItem(alignmentToolBar, SWT.PUSH);
 		bulletListItem.setImage(iBulletList);
 		bulletListItem.setToolTipText(getResourceString("BulletList")); //$NON-NLS-1$
-		bulletListItem.addSelectionListener(widgetSelectedAdapter(event -> setBullet(ST.BULLET_DOT)));
+		bulletListItem.addSelectionListener(widgetSelectedAdapter(_ -> setBullet(ST.BULLET_DOT)));
 
 		ToolItem numberedListItem = new ToolItem(alignmentToolBar, SWT.PUSH);
 		numberedListItem.setImage(iNumberedList);
 		numberedListItem.setToolTipText(getResourceString("NumberedList")); //$NON-NLS-1$
-		numberedListItem.addSelectionListener(widgetSelectedAdapter(event -> setBullet(ST.BULLET_NUMBER | ST.BULLET_TEXT)));
+		numberedListItem.addSelectionListener(widgetSelectedAdapter(_ -> setBullet(ST.BULLET_NUMBER | ST.BULLET_TEXT)));
 
 		coolItem = new CoolItem(coolBar, SWT.NONE);
 		coolItem.setControl(alignmentToolBar);
@@ -831,7 +831,7 @@ public class TextEditor {
 		composite.setLayout(new GridLayout(1, false));
 		Button mouseNavigator = new Button(composite, SWT.CHECK);
 		mouseNavigator.setText(getResourceString("MouseNav"));
-		mouseNavigator.addSelectionListener (widgetSelectedAdapter(event -> styledText.setMouseNavigatorEnabled(mouseNavigator.getSelection())));
+		mouseNavigator.addSelectionListener (widgetSelectedAdapter(_ -> styledText.setMouseNavigatorEnabled(mouseNavigator.getSelection())));
 		coolItem = new CoolItem(coolBar, SWT.NONE);
 		coolItem.setControl(composite);
 
@@ -1087,7 +1087,7 @@ public class TextEditor {
 	}
 
 	void installListeners() {
-		styledText.addCaretListener(event -> {
+		styledText.addCaretListener(_ -> {
 			updateStatusBar();
 			updateToolBar();
 		});
@@ -1096,7 +1096,7 @@ public class TextEditor {
 		styledText.addVerifyListener(this::handleVerifyText);
 		styledText.addModifyListener(this::handleModify);
 		styledText.addPaintObjectListener(this::handlePaintObject);
-		styledText.addListener(SWT.Dispose, event -> {
+		styledText.addListener(SWT.Dispose, _ -> {
 			StyleRange[] styles = styledText.getStyleRanges(0, styledText.getCharCount(), false);
 			for (StyleRange style : styles) {
 				Object data = style.data;

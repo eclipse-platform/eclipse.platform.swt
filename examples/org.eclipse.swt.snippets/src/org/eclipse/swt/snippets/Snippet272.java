@@ -42,8 +42,8 @@ public static void main(String[] args) {
 	column0.setWidth(100);
 	final TableColumn column1 = new TableColumn(table, SWT.NONE);
 	column1.setWidth(100);
-	column0.addListener(SWT.Selection, event -> column0.pack());
-	column1.addListener(SWT.Selection, event -> column1.pack());
+	column0.addListener(SWT.Selection, _ -> column0.pack());
+	column1.addListener(SWT.Selection, _ -> column1.pack());
 	for (int i = 0; i < 5; i++) {
 		TableItem item = new TableItem(table, SWT.NONE);
 		item.setText(0, "item " + i + " col 0");

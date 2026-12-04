@@ -215,7 +215,7 @@ public void test_InvalidArgumentsForAllConstructors() {
 
 	assertThrows(IllegalArgumentException.class, () -> {
 		ImageData nullSource = null;
-		ImageDataProvider provider = zoom -> nullSource;
+		ImageDataProvider provider = _ -> nullSource;
 		Cursor cursorFromProvider = new Cursor(Display.getDefault(), provider, 0, 0);
 		cursorFromProvider.dispose();
 	});

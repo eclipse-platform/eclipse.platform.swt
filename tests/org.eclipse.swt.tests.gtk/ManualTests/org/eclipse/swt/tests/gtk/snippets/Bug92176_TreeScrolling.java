@@ -48,7 +48,7 @@ public class Bug92176_TreeScrolling {
 		Button button = new Button(shell, SWT.PUSH);
 		button.setBounds(120,0,50,20);
 		button.setText("show");
-		button.addListener(SWT.Selection, e -> tree.showItem(items[45]));
+		button.addListener(SWT.Selection, _ -> tree.showItem(items[45]));
 
 		shell.open();
 		while (!shell.isDisposed()) {

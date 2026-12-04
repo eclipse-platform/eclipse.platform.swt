@@ -29,7 +29,7 @@ public class Bug133037_TreeWarnings {
 		shell.setBounds(10, 10, 200, 200);
 		final Tree tree = new Tree(shell, SWT.NONE);
 		tree.setBounds(10,10,150,150);
-		tree.addListener(SWT.MeasureItem, event -> {
+		tree.addListener(SWT.MeasureItem, _ -> {
 			new TreeColumn(tree, SWT.NONE).setWidth(100);
 			new TreeItem(tree, SWT.NONE);
 		});

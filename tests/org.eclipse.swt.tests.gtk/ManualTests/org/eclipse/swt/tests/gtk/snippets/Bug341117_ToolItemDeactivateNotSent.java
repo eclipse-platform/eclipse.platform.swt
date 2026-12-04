@@ -34,8 +34,8 @@ public class Bug341117_ToolItemDeactivateNotSent {
     shell.setLayout(gridLayout);
     shell.setSize(100, 140);
     ToolBar toolBar = new ToolBar(shell, SWT.HORIZONTAL | SWT.FLAT);
-    toolBar.addListener(SWT.Deactivate, event -> System.out.println("Toolbar deactivated"));
-    toolBar.addListener(SWT.Activate, event -> System.out.println("Toolbar activated"));
+    toolBar.addListener(SWT.Deactivate, _ -> System.out.println("Toolbar deactivated"));
+    toolBar.addListener(SWT.Activate, _ -> System.out.println("Toolbar activated"));
     ToolItem button = new ToolItem(toolBar, SWT.PUSH);
     button.setText("A button");
     addText("Text 1", shell);
@@ -52,8 +52,8 @@ public class Bug341117_ToolItemDeactivateNotSent {
   private static void addText(final String textString, final Shell shell) {
     Text text = new Text(shell, SWT.NONE);
     text.setText(textString);
-    text.addListener(SWT.Deactivate, event -> System.out.println(textString + " deactivated"));
-    text.addListener(SWT.Activate, event -> System.out.println(textString + " activated"));
+    text.addListener(SWT.Deactivate, _ -> System.out.println(textString + " deactivated"));
+    text.addListener(SWT.Activate, _ -> System.out.println(textString + " activated"));
     text.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false));
   }
 

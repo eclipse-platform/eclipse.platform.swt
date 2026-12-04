@@ -87,7 +87,7 @@ public class Bug221240_AWTJVMCrash extends JFrame {
 		};
 		Container contentPane = getContentPane();
 		JButton swingButton = new JButton("Open a file chooser!");
-		swingButton.addActionListener(e -> new JFileChooser().showOpenDialog(Bug221240_AWTJVMCrash.this));
+		swingButton.addActionListener(_ -> new JFileChooser().showOpenDialog(Bug221240_AWTJVMCrash.this));
 		contentPane.add(swingButton, BorderLayout.NORTH);
 		contentPane.add(canvas, BorderLayout.CENTER);
 		setSize(800, 600);

@@ -30,7 +30,7 @@ public class Snippet200 {
 public static void main(String[] args) {
 	Display display = new Display();
 	//define a pattern on an image
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		Color blue = display.getSystemColor(SWT.COLOR_BLUE);
 		Color yellow = display.getSystemColor(SWT.COLOR_YELLOW);
 		Color white = display.getSystemColor(SWT.COLOR_WHITE);

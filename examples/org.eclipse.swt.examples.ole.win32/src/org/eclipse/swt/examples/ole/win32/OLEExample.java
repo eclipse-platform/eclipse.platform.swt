@@ -60,7 +60,7 @@ public class OLEExample {
 		
 		MenuItem menuFileExit = new MenuItem(menuFile, SWT.CASCADE);
 		menuFileExit.setText("Exit");
-		menuFileExit.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> shell.dispose()));
+		menuFileExit.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> shell.dispose()));
 	}
 
 	OleClientSite createSite(OleFrame frame, String progID) {

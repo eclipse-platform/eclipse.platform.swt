@@ -48,9 +48,9 @@ public class Snippet218 {
 		Font font = new Font(display, data.getName(), 16, SWT.BOLD);
 		styledText.setFont(font);
 		styledText.setForeground(display.getSystemColor (SWT.COLOR_BLUE));
-		styledText.addListener (SWT.Resize, event -> {
+		styledText.addListener (SWT.Resize, _ -> {
 			Rectangle rect = styledText.getClientArea ();
-			ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) ->  {
+			ImageGcDrawer imageGcDrawer = (gc, _, _) ->  {
 				gc.setForeground (display.getSystemColor (SWT.COLOR_WHITE));
 				gc.setBackground (display.getSystemColor (SWT.COLOR_YELLOW));
 				gc.fillGradientRectangle (rect.x, rect.y, 1, rect.height, true);

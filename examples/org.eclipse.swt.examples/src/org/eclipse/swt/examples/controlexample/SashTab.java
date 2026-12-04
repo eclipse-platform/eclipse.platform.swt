@@ -126,7 +126,7 @@ class SashTab extends Tab {
 				layout ();
 			}
 		}));
-		sashComp.addControlListener (ControlListener.controlResizedAdapter(e ->	resized ()));
+		sashComp.addControlListener (ControlListener.controlResizedAdapter(_ ->	resized ()));
 	}
 
 	/**

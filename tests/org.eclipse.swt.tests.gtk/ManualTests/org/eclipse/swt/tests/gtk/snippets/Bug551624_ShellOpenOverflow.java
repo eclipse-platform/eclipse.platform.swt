@@ -26,7 +26,7 @@ public class Bug551624_ShellOpenOverflow {
 		shell.setToolTipText("Top-level window");
 		shell.setSize(500, 300);
 
-		shell.addListener(SWT.Show, event -> {
+		shell.addListener(SWT.Show, _ -> {
 			System.err.println("Got SWT.Show");
 
 			final Shell subShell = new Shell(shell, SWT.PRIMARY_MODAL | SWT.DIALOG_TRIM);

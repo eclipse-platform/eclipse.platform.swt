@@ -56,7 +56,7 @@ public class Bug565613_ScrollbarThumbJumps {
 				}
 			});
 
-			scrollBarV.addListener(SWT.Selection, event -> drawArea.redraw());
+			scrollBarV.addListener(SWT.Selection, _ -> drawArea.redraw());
 		}
 
 		shell.setSize(500, 300);

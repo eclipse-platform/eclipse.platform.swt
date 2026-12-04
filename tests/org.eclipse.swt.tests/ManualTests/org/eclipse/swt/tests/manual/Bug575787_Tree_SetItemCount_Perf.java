@@ -28,7 +28,7 @@ public class Bug575787_Tree_SetItemCount_Perf {
 
 		Button btnTestPerf = new Button(shell, 0);
 		btnTestPerf.setText ("Test Tree/Table .setItemCount() performance");
-		btnTestPerf.addListener (SWT.Selection, e -> {
+		btnTestPerf.addListener (SWT.Selection, _ -> {
 			for (int iIter = 0; iIter < 20; iIter++) {
 				StringBuilder sb = new StringBuilder ();
 
@@ -101,7 +101,7 @@ public class Bug575787_Tree_SetItemCount_Perf {
 
 		Button btnTestColumns = new Button(shell, 0);
 		btnTestColumns.setText ("Test correctness");
-		btnTestColumns.addListener (SWT.Selection, e -> {
+		btnTestColumns.addListener (SWT.Selection, _ -> {
 			final Shell shellTest = new Shell (display);
 			shellTest.setLayout (new GridLayout (2, true));
 

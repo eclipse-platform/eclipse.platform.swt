@@ -77,19 +77,19 @@ public class Snippet333 {
 		buttonContainer.setLayout(new GridLayout(3, false));
 		Button reskin = new Button(buttonContainer, SWT.PUSH);
 		reskin.setText("Reskin All");
-		reskin.addSelectionListener(widgetSelectedAdapter(e -> {
+		reskin.addSelectionListener(widgetSelectedAdapter(_ -> {
 			System.out.println("=======");
 			shell.reskin(SWT.ALL);
 		}));
 		Button reskin2 = new Button(buttonContainer, SWT.PUSH);
 		reskin2.setText("Reskin Shell");
-		reskin2.addSelectionListener(widgetSelectedAdapter(e -> {
+		reskin2.addSelectionListener(widgetSelectedAdapter(_ -> {
 			System.out.println("=======");
 			shell.reskin(SWT.None);
 		}));
 		Button reskin3 = new Button(buttonContainer, SWT.PUSH);
 		reskin3.setText("Reskin Right Composite");
-		reskin3.addSelectionListener(widgetSelectedAdapter(e -> {
+		reskin3.addSelectionListener(widgetSelectedAdapter(_ -> {
 			System.out.println("=======");
 			child3.reskin(SWT.ALL);
 		}));

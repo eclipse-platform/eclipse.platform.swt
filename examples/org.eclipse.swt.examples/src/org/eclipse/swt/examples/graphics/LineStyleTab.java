@@ -80,7 +80,7 @@ public void createControlPanel(Composite parent) {
 	lineWidthSpinner.setSelection(10);
 	lineWidthSpinner.setMinimum(1);
 	lineWidthSpinner.setMaximum(30);
-	lineWidthSpinner.addListener(SWT.Selection, event -> example.redraw());
+	lineWidthSpinner.addListener(SWT.Selection, _ -> example.redraw());
 
 	ColorMenu cm = new ColorMenu();
 	cm.setPatternItems(example.checkAdvancedGraphics());

@@ -123,7 +123,7 @@ public class Snippet128 {
 		itemStop.addListener(SWT.Selection, listener);
 		itemRefresh.addListener(SWT.Selection, listener);
 		itemGo.addListener(SWT.Selection, listener);
-		location.addListener(SWT.DefaultSelection, e -> browser.setUrl(location.getText()));
+		location.addListener(SWT.DefaultSelection, _ -> browser.setUrl(location.getText()));
 
 		shell.open();
 		browser.setUrl("http://eclipse.org");

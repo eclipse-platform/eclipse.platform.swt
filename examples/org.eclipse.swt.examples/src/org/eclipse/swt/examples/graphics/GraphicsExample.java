@@ -260,7 +260,7 @@ void createToolBar(final Composite parent) {
 	back.setText(getResourceString("Back")); //$NON-NLS-1$
 	back.setImage(loadImage(display, "back.gif")); //$NON-NLS-1$
 
-	back.addListener(SWT.Selection, event -> {
+	back.addListener(SWT.Selection, _ -> {
 		int index = tabs_in_order.indexOf(tab) - 1;
 		if (index < 0)
 			index = tabs_in_order.size() - 1;
@@ -270,7 +270,7 @@ void createToolBar(final Composite parent) {
 	ToolItem  next = new ToolItem(toolBar, SWT.PUSH);
 	next.setText(getResourceString("Next")); //$NON-NLS-1$
 	next.setImage(loadImage(display, "next.gif")); //$NON-NLS-1$
-	next.addListener(SWT.Selection, event -> {
+	next.addListener(SWT.Selection, _ -> {
 		int index = (tabs_in_order.indexOf(tab) + 1)%tabs_in_order.size();
 		setTab(tabs_in_order.get(index));
 	});
@@ -311,7 +311,7 @@ void createToolBar(final Composite parent) {
 	dbItem = new ToolItem(toolBar, SWT.CHECK);
 	dbItem.setText(getResourceString("DoubleBuffer")); //$NON-NLS-1$
 	dbItem.setImage(loadImage(display, "db.gif")); //$NON-NLS-1$
-	dbItem.addListener(SWT.Selection, event -> setDoubleBuffered(dbItem.getSelection()));
+	dbItem.addListener(SWT.Selection, _ -> setDoubleBuffered(dbItem.getSelection()));
 }
 
 /**
@@ -592,7 +592,7 @@ public Shell open(final Display display) {
 	Shell shell = new Shell(display);
 	shell.setText(getResourceString("GraphicsExample")); //$NON-NLS-1$
 	final GraphicsExample example = new GraphicsExample(shell);
-	shell.addListener(SWT.Close, event -> example.dispose());
+	shell.addListener(SWT.Close, _ -> example.dispose());
 	shell.open();
 	return shell;
 }

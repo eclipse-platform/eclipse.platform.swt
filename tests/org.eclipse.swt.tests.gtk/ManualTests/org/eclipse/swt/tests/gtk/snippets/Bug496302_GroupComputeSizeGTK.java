@@ -114,7 +114,7 @@ public class Bug496302_GroupComputeSizeGTK {
 		final Button button = new Button(parent, SWT.PUSH);
 		button.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false, 3, 1));
 		button.setText("Compute Size"); //$NON-NLS-1$
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			textComposite.setText("" + composite.computeSize(SWT.DEFAULT, SWT.DEFAULT)); //$NON-NLS-1$
 			textGroup.setText("" + group.computeSize(SWT.DEFAULT, SWT.DEFAULT)); //$NON-NLS-1$
 			textGroupSmall.setText("" + groupSmall.computeSize(SWT.DEFAULT, SWT.DEFAULT)); //$NON-NLS-1$

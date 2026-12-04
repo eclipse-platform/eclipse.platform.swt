@@ -92,7 +92,7 @@ public void test_addExpandListenerLorg_eclipse_swt_events_ExpandListener() {
 
 @Test
 public void test_addExpandListenerItemCollapsedAdapterLorg_eclipse_swt_events_ExpandListener() {
-	ExpandListener listener = ExpandListener.itemCollapsedAdapter(e -> eventOccurred = true);
+	ExpandListener listener = ExpandListener.itemCollapsedAdapter(_ -> eventOccurred = true);
 	expandBar.addExpandListener(listener);
 	eventOccurred = false;
 
@@ -116,7 +116,7 @@ public void test_addExpandListenerItemCollapsedAdapterLorg_eclipse_swt_events_Ex
 
 @Test
 public void test_addExpandListenerItemExpandedAdapterLorg_eclipse_swt_events_ExpandListener() {
-	ExpandListener listener = ExpandListener.itemExpandedAdapter(e -> eventOccurred = true);
+	ExpandListener listener = ExpandListener.itemExpandedAdapter(_ -> eventOccurred = true);
 	expandBar.addExpandListener(listener);
 	eventOccurred = false;
 
