@@ -358,6 +358,9 @@ public class Display extends Device implements Executor {
 	/** True if the current theme is dark. This includes the theme set in GTK_THEME. */
 	static boolean themeDark;
 
+	/** GDK accepts its lock functions only once per process. */
+	static boolean lockFunctionsSet;
+
 	private final static Pattern colorPattern = Pattern.compile("[^-]color: (rgba?\\((?:\\d+(?:,\\s?)?){3,4}\\))");
 
 	/* Popup Menus */
@@ -1177,7 +1180,10 @@ void createDisplay (DeviceData data) {
 		 * To allow them to be created on the main thread, GDK lock has to be reentrant.
 		 * This call replaces the standard GDK lock (GMutex) with GRecMutex.
 		 */
-		OS.swt_set_lock_functions ();
+		if (!lockFunctionsSet) {
+			OS.swt_set_lock_functions ();
+			lockFunctionsSet = true;
+		}
 		GDK.gdk_threads_init ();
 		GDK.gdk_threads_enter ();
 	}
