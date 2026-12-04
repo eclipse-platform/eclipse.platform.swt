@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: %plugin.SWTLauncherExample.name
 Bundle-SymbolicName: org.eclipse.swt.examples.launcher; singleton:=true
-Bundle-Version: 3.109.100.qualifier
+Bundle-Version: 3.110.0.qualifier
 Bundle-Activator: org.eclipse.swt.examples.launcher.LauncherPlugin
 Bundle-Vendor: %providerName
 Bundle-Localization: plugin
@@ -10,5 +10,5 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.ui,
  org.eclipse.swt
 Bundle-ActivationPolicy: lazy
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Automatic-Module-Name: org.eclipse.swt.examples.launcher
