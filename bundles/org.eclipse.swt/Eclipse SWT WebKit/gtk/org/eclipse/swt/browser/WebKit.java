@@ -15,7 +15,11 @@
 package org.eclipse.swt.browser;
 
 
+import static java.lang.foreign.ValueLayout.*;
+
 import java.io.*;
+import java.lang.foreign.*;
+import java.lang.invoke.*;
 import java.lang.reflect.*;
 import java.net.*;
 import java.nio.charset.*;
@@ -206,6 +210,9 @@ class WebKit extends WebBrowser {
 
 	/** Flag that disables browser searching added on top of the WebKit browser. */
 	static final boolean disableBrowserSearchGlobally;
+
+	/** Whether EGL on the X11 display cannot import DMA-BUF buffers, <code>null</code> until probed. */
+	static Boolean X11EglWithoutDmabufImport;
 
 	static {
 			setFlatpakApplicationId();
@@ -747,6 +754,57 @@ long webViewProc (long handle, long arg0, long arg1, long arg2, long user_data) 
 	}
 }
 
+/**
+ * WebKitGTK renders pages into DMA-BUF buffers on the GPU and shows them in this
+ * process with EGL. On an X server whose EGL has no DMA-BUF import, e.g. a VNC
+ * server with DRI3 where Mesa cannot load a driver and falls back to software
+ * rendering, the page flickers or stays grey. Hardware acceleration has to be
+ * disabled there.
+ */
+static boolean x11EglWithoutDmabufImport() {
+	if (X11EglWithoutDmabufImport == null) {
+		boolean without = false;
+		if (OS.isX11()) {
+			long xdisplay = GDK.gdk_x11_display_get_xdisplay(GDK.gdk_display_get_default());
+			without = xdisplay != 0 && !eglDmabufImportSupported(xdisplay);
+		}
+		X11EglWithoutDmabufImport = without;
+	}
+	return X11EglWithoutDmabufImport;
+}
+
+/**
+ * Whether EGL on the given X11 display can import DMA-BUF buffers
+ * (EGL_EXT_image_dma_buf_import). Without libEGL the answer is <code>true</code>,
+ * so that WebKit keeps its default. The EGLDisplay is left initialized: it is
+ * shared per X display, and terminating it would break its other users.
+ */
+private static boolean eglDmabufImportSupported(long xdisplay) {
+	final int EGL_EXTENSIONS = 0x3055, EGL_PLATFORM_X11_KHR = 0x31D5;
+	try {
+		Linker linker = Linker.nativeLinker();
+		SymbolLookup egl = SymbolLookup.libraryLookup("libEGL.so.1", Arena.global());
+		MethodHandle getPlatformDisplay = linker.downcallHandle(egl.findOrThrow("eglGetPlatformDisplay"),
+				FunctionDescriptor.of(ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+		MethodHandle initialize = linker.downcallHandle(egl.findOrThrow("eglInitialize"),
+				FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+		MethodHandle queryString = linker.downcallHandle(egl.findOrThrow("eglQueryString"),
+				FunctionDescriptor.of(ADDRESS, ADDRESS, JAVA_INT));
+		MemorySegment display = (MemorySegment) getPlatformDisplay.invokeExact(EGL_PLATFORM_X11_KHR,
+				MemorySegment.ofAddress(xdisplay), MemorySegment.NULL);
+		if (display.equals(MemorySegment.NULL)
+				|| (int) initialize.invokeExact(display, MemorySegment.NULL, MemorySegment.NULL) == 0) {
+			return false;
+		}
+		MemorySegment extensions = (MemorySegment) queryString.invokeExact(display, EGL_EXTENSIONS);
+		return !extensions.equals(MemorySegment.NULL)
+				&& extensions.reinterpret(Long.MAX_VALUE).getString(0).contains("EGL_EXT_image_dma_buf_import");
+	} catch (Throwable e) {
+		// no libEGL or a missing symbol
+		return true;
+	}
+}
+
 @Override
 public void create (Composite parent, int style) {
 	int [] vers = internalGetWebkitVersion();
@@ -900,7 +958,8 @@ public void create (Composite parent, int style) {
 	//even evolution ended up doing the same https://gitlab.gnome.org/GNOME/evolution/-/commit/eb62ccaa28bbbca7668913ce7d8056a6d75f9b05
 	// Only before WebKitGTK 2.53: from 2.53 on, the web process aborts when a page needs
 	// compositing while hardware acceleration is disabled, e.g. on document.startViewTransition()
-	if (WebKitFFM.webkit_get_major_version() == 2 && WebKitFFM.webkit_get_minor_version() < 53) {
+	// Also disabled where X11 EGL cannot show WebKit's DMA-BUF buffers, see x11EglWithoutDmabufImport()
+	if ((WebKitFFM.webkit_get_major_version() == 2 && WebKitFFM.webkit_get_minor_version() < 53) || x11EglWithoutDmabufImport()) {
 		if (GTK.GTK4) {
 			// "1" is "never" in webkitgtk6 https://webkitgtk.org/reference/webkitgtk/stable/enum.HardwareAccelerationPolicy.html#never
 			OS.g_object_set (settings, WebKitFFM.hardware_acceleration_policy, 1, 0);
