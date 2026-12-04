@@ -241,6 +241,18 @@ class ZoomChangeExceptionHandlingWin32Tests {
 				"Sibling of a failing control must be adapted to the new zoom before the failure is propagated");
 	}
 
+	@Test
+	void testDisposingCompositeDuringItsRescalingIsNoFailure() {
+		Composite composite = new Composite(shell, SWT.NONE);
+		Canvas canvas = new Canvas(composite, SWT.NONE);
+		new Button(composite, SWT.PUSH);
+		canvas.addListener(SWT.ZoomChanged, e -> composite.dispose());
+
+		DPITestUtil.changeDPIZoom(shell, newZoom);
+
+		assertReportedFailures(0);
+	}
+
 	private Button createFailingButton(Composite parent) {
 		Button button = new Button(parent, SWT.PUSH);
 		button.addListener(SWT.ZoomChanged, event -> {
