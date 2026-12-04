@@ -1175,6 +1175,8 @@ LRESULT wmNotifyChild (NMHDR hdr, long wParam, long lParam) {
 @Override
 void handleDPIChange(Event event, float scalingFactor) {
 	super.handleDPIChange(event,scalingFactor);
+	// A listener of a child may have disposed this widget while it was adapted
+	if (isDisposed()) return;
 	Point[] sizes = getItemSizesInPixels();
 	Point[] scaledSizes = new Point[sizes.length];
 	Point[] prefSizes = new Point[sizes.length];
