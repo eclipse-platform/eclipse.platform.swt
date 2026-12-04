@@ -1954,8 +1954,10 @@ void handleDPIChange(Event event, float scalingFactor) {
 		// subtree from being adapted
 		stashZoomChangeFailure(event, ex);
 	}
+	// Read before the loop, as a child's listener may dispose this composite
+	Shell shell = getShell();
 	for (Control child : _getChildren()) {
-		child.sendZoomChangedEvent(event, getShell());
+		child.sendZoomChangedEvent(event, shell);
 	}
 }
 }

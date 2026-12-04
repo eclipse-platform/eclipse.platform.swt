@@ -6061,7 +6061,8 @@ static class DPIChangeExecution {
 	private boolean asyncExec;
 	private final Queue<Runnable> queue = new ArrayDeque<>();
 	private final Runnable queueProcessing = this::processQueue;
-	private Display display;
+	// The display the zoom change started on, as a control disposed during it has none
+	private final Display display;
 	/**
 	 * Collects the failures of the zoom change processing of individual widgets for
 	 * the complete zoom change. A failure is reported to the exception handlers of
@@ -6078,6 +6079,7 @@ static class DPIChangeExecution {
 	// Package-private so that tests can simulate a timer that cannot be started
 	DPIChangeExecution(Event event, boolean asyncExec, BiConsumer<Display, Runnable> timerExec) {
 		this.event = event;
+		this.display = event.widget.display;
 		this.asyncExec = asyncExec;
 		this.timerExec = timerExec;
 	}
@@ -6142,7 +6144,7 @@ static class DPIChangeExecution {
 			asyncExec &= (comp.layout != null);
 		}
 		if (asyncExec) {
-			enqueue(control, operation);
+			enqueue(operation);
 		} else {
 			operation.run();
 		}
@@ -6152,8 +6154,7 @@ static class DPIChangeExecution {
 	}
 
 	// A Display timer, unlike asyncExec, keeps running while a shell is dragged
-	private void enqueue(Control control, Runnable operation) {
-		display = control.display;
+	private void enqueue(Runnable operation) {
 		boolean processingScheduled = !queue.isEmpty();
 		// Never skipped for a disposed control, as the operation must still complete its task of the zoom change
 		queue.add(operation);
