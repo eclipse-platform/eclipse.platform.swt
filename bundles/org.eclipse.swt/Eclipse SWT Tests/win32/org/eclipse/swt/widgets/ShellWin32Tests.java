@@ -60,7 +60,7 @@ class ShellWin32Tests {
 		shell.setRegion(previousRegion);
 		int newZoom = shell.nativeZoom * 2;
 		boolean[] zoomChangeTriggered = { false };
-		shell.addListener(SWT.Resize, event -> {
+		shell.addListener(SWT.Resize, _ -> {
 			if (!zoomChangeTriggered[0]) {
 				zoomChangeTriggered[0] = true;
 				DPITestUtil.changeDPIZoomOnMonitorChange(shell, newZoom);

@@ -1716,7 +1716,7 @@ public String toString () {
  */
 public static void drawAtSize(GC gc, ImageData imageData, int width, int height) {
 	StrictChecks.runWithStrictChecksDisabled(() -> {
-		Image imageToDraw = new Image(gc.device, (ImageDataProvider) zoom -> imageData);
+		Image imageToDraw = new Image(gc.device, (ImageDataProvider) _ -> imageData);
 		gc.drawImage(imageToDraw, 0, 0, imageData.width, imageData.height,
 				/*
 				 * E.g. destWidth here is effectively DPIUtil.autoScaleDown (scaledWidth), but

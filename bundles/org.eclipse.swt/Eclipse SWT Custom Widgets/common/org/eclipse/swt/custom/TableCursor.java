@@ -132,19 +132,19 @@ public TableCursor(Table parent, int style) {
 	table.addListener(SWT.FocusIn, tableListener);
 	table.addListener(SWT.MouseDown, tableListener);
 
-	disposeItemListener = event -> {
+	disposeItemListener = _ -> {
 		unhookRowColumnListeners();
 		row = null;
 		column = null;
 		_resize();
 	};
-	disposeColumnListener = event -> {
+	disposeColumnListener = _ -> {
 		unhookRowColumnListeners();
 		row = null;
 		column = null;
 		_resize();
 	};
-	resizeListener = event -> _resize();
+	resizeListener = _ -> _resize();
 	ScrollBar hBar = table.getHorizontalBar();
 	if (hBar != null) {
 		hBar.addListener(SWT.Selection, resizeListener);

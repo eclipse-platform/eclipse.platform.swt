@@ -248,7 +248,7 @@ public DragSource(Control control, int style) {
 	// On GTK4 the drag is started by the GtkDragSource controller, not by SWT.DragDetect.
 	if (!GTK.GTK4) control.addListener (SWT.DragDetect, controlListener);
 
-	this.addListener(SWT.Dispose, e -> onDispose());
+	this.addListener(SWT.Dispose, _ -> onDispose());
 }
 
 static int checkStyle (int style) {

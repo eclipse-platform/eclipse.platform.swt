@@ -86,9 +86,9 @@ public AnimatedProgress(Composite parent, int style) {
 	}
 	showBorder = (style & SWT.BORDER) != 0;
 
-	addControlListener(ControlListener.controlResizedAdapter(e -> redraw()));
+	addControlListener(ControlListener.controlResizedAdapter(_ -> redraw()));
 	addPaintListener(this::paint);
-	addDisposeListener(e -> stop());
+	addDisposeListener(_ -> stop());
 }
 private static int checkStyle (int style) {
 	int mask = SWT.NONE;

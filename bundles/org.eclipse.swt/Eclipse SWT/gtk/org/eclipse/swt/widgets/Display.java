@@ -5127,7 +5127,7 @@ String dumpWidgetTableInfo() {
 	for (int i = 0; i < widgetTable.length; i++) {
 		Widget w = widgetTable[i];
 		if (w != null && w.isDisposed()) {
-			disposed.computeIfAbsent(w, k -> new ArrayList<>()).add(Integer.valueOf(i));
+			disposed.computeIfAbsent(w, _ -> new ArrayList<>()).add(Integer.valueOf(i));
 		}
 	}
 	if (!disposed.isEmpty()) {

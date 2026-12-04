@@ -109,7 +109,7 @@ public class BusyIndicator {
 				try {
 					if (future instanceof CompletionStage<?> stage) {
 						// let us wake up from sleep once the future is done
-						stage.handle((nil1, nil2) -> {
+						stage.handle((_, _) -> {
 							if (!display.isDisposed()) {
 								try {
 									// Use asyncExec() to wake up the display thread instead of wake()

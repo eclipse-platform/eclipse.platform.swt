@@ -152,13 +152,13 @@ public ScrolledComposite(Composite parent, int style) {
 	ScrollBar hBar = getHorizontalBar ();
 	if (hBar != null) {
 		hBar.setVisible(false);
-		hBar.addListener (SWT.Selection, e -> hScroll());
+		hBar.addListener (SWT.Selection, _ -> hScroll());
 	}
 
 	ScrollBar vBar = getVerticalBar ();
 	if (vBar != null) {
 		vBar.setVisible(false);
-		vBar.addListener (SWT.Selection, e -> vScroll());
+		vBar.addListener (SWT.Selection, _ -> vScroll());
 	}
 
 	contentListener = e -> {
@@ -181,7 +181,7 @@ public ScrolledComposite(Composite parent, int style) {
 		}
 	};
 
-	addDisposeListener(e -> {
+	addDisposeListener(_ -> {
 		getDisplay().removeFilter(SWT.FocusIn, filter);
 		getDisplay().removeFilter(SWT.FocusOut, filter);
 	});

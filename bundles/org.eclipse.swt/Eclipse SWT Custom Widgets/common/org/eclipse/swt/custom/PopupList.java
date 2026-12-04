@@ -58,10 +58,10 @@ public PopupList(Shell parent, int style) {
 	list = new List(shell, listStyle);
 
 	// close dialog if user selects outside of the shell
-	shell.addListener(SWT.Deactivate, e -> shell.setVisible (false));
+	shell.addListener(SWT.Deactivate, _ -> shell.setVisible (false));
 
 	// resize shell when list resizes
-	shell.addControlListener(ControlListener.controlResizedAdapter(e -> {
+	shell.addControlListener(ControlListener.controlResizedAdapter(_ -> {
 		Rectangle shellSize = shell.getClientArea();
 		list.setSize(shellSize.width, shellSize.height);
 	}));

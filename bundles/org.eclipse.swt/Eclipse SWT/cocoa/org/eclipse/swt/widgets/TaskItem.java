@@ -399,7 +399,7 @@ public void setProgressState (int progressState) {
 
 void setShell (Shell shell) {
 	this.shell = shell;
-	shell.addListener (SWT.Dispose, event -> {
+	shell.addListener (SWT.Dispose, _ -> {
 		if (isDisposed ()) return;
 		dispose ();
 	});

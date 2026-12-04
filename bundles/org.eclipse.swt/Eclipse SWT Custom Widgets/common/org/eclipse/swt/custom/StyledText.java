@@ -6808,9 +6808,9 @@ void initializeAccessible() {
 	};
 	acc.addAccessibleControlListener(accControlAdapter);
 
-	addListener(SWT.FocusIn, event -> acc.setFocus(ACC.CHILDID_SELF));
+	addListener(SWT.FocusIn, _ -> acc.setFocus(ACC.CHILDID_SELF));
 
-	addListener(SWT.Dispose, event -> {
+	addListener(SWT.Dispose, _ -> {
 		// Issue 448: A 3rd party program that uses Accessible may
 		// cache obtained connection and query it even after StyledText
 		// is disposed. Disconnect all listeners to avoid querying a

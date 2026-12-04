@@ -221,7 +221,7 @@ public DragSource(Control control, int style) {
 	control.addListener (SWT.Dispose, controlListener);
 	control.addListener (SWT.DragDetect, controlListener);
 
-	this.addListener(SWT.Dispose, e -> onDispose());
+	this.addListener(SWT.Dispose, _ -> onDispose());
 
 	Object effect = control.getData(DEFAULT_DRAG_SOURCE_EFFECT);
 	if (effect instanceof DragSourceEffect) {

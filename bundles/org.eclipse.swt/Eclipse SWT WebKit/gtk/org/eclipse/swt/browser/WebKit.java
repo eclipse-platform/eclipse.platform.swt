@@ -880,7 +880,7 @@ public void create (Composite parent, int style) {
 	browser.addListener (SWT.KeyDown, listener);
 	browser.addListener (SWT.Resize, listener);
 
-	browser.addDisposeListener(e -> closeSearchDialog());
+	browser.addDisposeListener(_ -> closeSearchDialog());
 	browser.addControlListener(ControlListener.controlResizedAdapter(this::browserShellMoved));
 	browser.addControlListener(ControlListener.controlMovedAdapter(this::browserShellMoved));
 	browser.getShell().addControlListener(browserMoveListener);
@@ -1694,7 +1694,7 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 	data = new GridData ();
 	data.horizontalAlignment = GridData.CENTER;
 	cancel.setLayoutData (data);
-	final Listener cancelListener = event -> {
+	final Listener cancelListener = _ -> {
 		webKitDownloadStatus.put(new LONG(webkitDownload), WebKitGTK.WEBKIT_DOWNLOAD_STATUS_CANCELLED);
 		WebKitGTK.webkit_download_cancel (webkitDownload);
 	};
@@ -1719,7 +1719,7 @@ void openDownloadWindow (final long webkitDownload, final String suggested_filen
 				display.timerExec (-1, this);
 				OS.g_object_unref (webkitDownload);
 				cancel.removeListener (SWT.Selection, cancelListener);
-				cancel.addListener (SWT.Selection, event -> shell.dispose ());
+				cancel.addListener (SWT.Selection, _ -> shell.dispose ());
 				webKitDownloadStatus.remove(new LONG(webkitDownload));
 				return;
 			}
@@ -2552,14 +2552,14 @@ private void openSearchDialog() {
 	long findController = WebKitGTK.webkit_web_view_get_find_controller(webView);
 	Runnable searchNext = () -> search(findController, text::getText, WebKitGTK::webkit_find_controller_search_next);
 	Runnable searchPrevious = () -> search(findController, text::getText, WebKitGTK::webkit_find_controller_search_previous);
-	next.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> searchNext.run()));
-	previous.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> searchPrevious.run()));
+	next.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> searchNext.run()));
+	previous.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> searchPrevious.run()));
 	text.addKeyListener(KeyListener.keyPressedAdapter(e -> {
 		if (e.keyCode == SWT.CR || e.keyCode == SWT.KEYPAD_CR) {
 			searchNext.run();
 		}
 	}));
-	shell.addDisposeListener(e -> {
+	shell.addDisposeListener(_ -> {
 		searchShellLocation = searchShell.getLocation();
 		WebKitGTK.webkit_find_controller_search_finish(findController);
 		searchShell = null;

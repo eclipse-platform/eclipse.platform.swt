@@ -171,7 +171,7 @@ class ZoomChangeExceptionHandlingWin32Tests {
 		Table table = new Table(shell, SWT.NONE);
 		TableColumn column = new TableColumn(table, SWT.NONE);
 		TableItem failingItem = new TableItem(table, SWT.NONE);
-		failingItem.addListener(SWT.ZoomChanged, event -> {
+		failingItem.addListener(SWT.ZoomChanged, _ -> {
 			throw new IllegalStateException(FAILURE_MESSAGE);
 		});
 		TableItem subsequentItem = new TableItem(table, SWT.NONE);
@@ -213,7 +213,7 @@ class ZoomChangeExceptionHandlingWin32Tests {
 		Menu menu = new Menu(shell, SWT.POP_UP);
 		shell.setMenu(menu);
 		MenuItem failingItem = new MenuItem(menu, SWT.PUSH);
-		failingItem.addListener(SWT.ZoomChanged, event -> {
+		failingItem.addListener(SWT.ZoomChanged, _ -> {
 			throw new IllegalStateException(FAILURE_MESSAGE);
 		});
 		MenuItem subsequentItem = new MenuItem(menu, SWT.PUSH);
@@ -243,7 +243,7 @@ class ZoomChangeExceptionHandlingWin32Tests {
 
 	private Button createFailingButton(Composite parent) {
 		Button button = new Button(parent, SWT.PUSH);
-		button.addListener(SWT.ZoomChanged, event -> {
+		button.addListener(SWT.ZoomChanged, _ -> {
 			throw new IllegalStateException(FAILURE_MESSAGE);
 		});
 		return button;
