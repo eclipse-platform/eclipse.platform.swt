@@ -1160,11 +1160,11 @@ public void test_postedMouseMoveWithPressedButtonIsDrag() throws InterruptedExce
 		AtomicBoolean mouseDown = new AtomicBoolean();
 		AtomicInteger movesOnPressed = new AtomicInteger();
 		AtomicInteger movesOnOther = new AtomicInteger();
-		pressed.addListener(SWT.MouseDown, e -> mouseDown.set(true));
-		pressed.addListener(SWT.MouseMove, e -> {
+		pressed.addListener(SWT.MouseDown, _ -> mouseDown.set(true));
+		pressed.addListener(SWT.MouseMove, _ -> {
 			if (mouseDown.get()) movesOnPressed.incrementAndGet();
 		});
-		other.addListener(SWT.MouseMove, e -> {
+		other.addListener(SWT.MouseMove, _ -> {
 			if (mouseDown.get()) movesOnOther.incrementAndGet();
 		});
 		shell.pack();
@@ -1283,7 +1283,7 @@ public void test_setCursorLocationII(TestInfo info) {
 	try {
 		// Move mouse back to original location, to prevent mouse being jerked around.
 		Point originalLocation = display.getCursorLocation();
-		display.addListener(SWT.Dispose, e -> display.setCursorLocation(originalLocation));
+		display.addListener(SWT.Dispose, _ -> display.setCursorLocation(originalLocation));
 
 		Point location = new Point(100, 100);
 		display.setCursorLocation(location.x, location.y); // don't put cursor into a corner, since that could trigger special platform events
@@ -1310,7 +1310,7 @@ public void test_setCursorLocationLorg_eclipse_swt_graphics_Point(TestInfo info)
 	try {
 		// Move mouse back to original location, to prevent mouse being jerked around.
 		Point originalLocation = display.getCursorLocation();
-		display.addListener(SWT.Dispose, e -> display.setCursorLocation(originalLocation));
+		display.addListener(SWT.Dispose, _ -> display.setCursorLocation(originalLocation));
 
 		Point location = new Point(100, 50);
 		display.setCursorLocation(location); // don't put cursor into a corner, since that could trigger special platform events

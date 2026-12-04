@@ -44,7 +44,7 @@ public class Snippet347 {
 		file.setMenu(dropdown);
 		MenuItem exit = new MenuItem(dropdown, SWT.PUSH);
 		exit.setText("Exit");
-		exit.addSelectionListener(widgetSelectedAdapter(e -> display.dispose()));
+		exit.addSelectionListener(widgetSelectedAdapter(_ -> display.dispose()));
 		Button b = new Button(shell, SWT.PUSH);
 		b.setText("Test");
 		shell.pack();

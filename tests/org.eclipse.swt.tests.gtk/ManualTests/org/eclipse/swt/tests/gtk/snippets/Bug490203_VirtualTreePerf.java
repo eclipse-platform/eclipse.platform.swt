@@ -47,7 +47,7 @@ public class Bug490203_VirtualTreePerf {
 		Button button = new Button (shell, SWT.PUSH);
 		button.setText ("&Add Items");
 		final Label label = new Label(shell, SWT.NONE);
-		button.addListener (SWT.Selection, event -> {
+		button.addListener (SWT.Selection, _ -> {
 			long t1 = System.currentTimeMillis ();
 			top[0].setItemCount (COUNT);
 			top[0].setExpanded(true);

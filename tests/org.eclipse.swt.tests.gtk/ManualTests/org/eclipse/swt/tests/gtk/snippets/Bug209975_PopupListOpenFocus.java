@@ -34,7 +34,7 @@ public class Bug209975_PopupListOpenFocus {
 		Text text2 = new Text(shell, SWT.SINGLE);
 		text2.setText("Text 2");
 
-		text1.addFocusListener(FocusListener.focusLostAdapter(e -> {
+		text1.addFocusListener(FocusListener.focusLostAdapter(_ -> {
 			PopupList popupList = new PopupList(shell);
 			String[] items = new String[100];
 			for (int i = 0; i < 100; i++) {

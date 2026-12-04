@@ -170,7 +170,7 @@ class FormLayoutTab extends Tab {
 			leftEditor.grabHorizontal = true;
 			leftEditor.minimumWidth = leftAttach.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
 			leftEditor.setEditor(leftAttach, newItem, LEFT_COL);
-			leftAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(e1 -> {
+			leftAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				Shell shell = tabFolderPage.getShell();
 				AttachDialog dialog = new AttachDialog(shell);
 				dialog.setText(LayoutExample.getResourceString("Left_Attachment"));
@@ -186,7 +186,7 @@ class FormLayoutTab extends Tab {
 			rightEditor.grabHorizontal = true;
 			rightEditor.minimumWidth = rightAttach.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
 			rightEditor.setEditor(rightAttach, newItem, RIGHT_COL);
-			rightAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(e1 -> {
+			rightAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				Shell shell = tabFolderPage.getShell();
 				AttachDialog dialog = new AttachDialog(shell);
 				dialog.setText(LayoutExample.getResourceString("Right_Attachment"));
@@ -204,7 +204,7 @@ class FormLayoutTab extends Tab {
 			topEditor.grabHorizontal = true;
 			topEditor.minimumWidth = topAttach.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
 			topEditor.setEditor(topAttach, newItem, TOP_COL);
-			topAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(e1 -> {
+			topAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				Shell shell = tabFolderPage.getShell();
 				AttachDialog dialog = new AttachDialog(shell);
 				dialog.setText(LayoutExample.getResourceString("Top_Attachment"));
@@ -219,7 +219,7 @@ class FormLayoutTab extends Tab {
 			bottomEditor.grabHorizontal = true;
 			bottomEditor.minimumWidth = bottomAttach.computeSize(SWT.DEFAULT, SWT.DEFAULT).x;
 			bottomEditor.setEditor(bottomAttach, newItem, BOTTOM_COL);
-			bottomAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(e1 -> {
+			bottomAttach.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				Shell shell = tabFolderPage.getShell();
 				AttachDialog dialog = new AttachDialog(shell);
 				dialog.setText(LayoutExample.getResourceString("Bottom_Attachment"));
@@ -718,12 +718,12 @@ class FormLayoutTab extends Tab {
 			offset.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false, 2, 1));
 
 			/* Add listeners for choosing between position and control */
-			posButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+			posButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				position.setEnabled(true);
 				control.setEnabled(false);
 				alignment.setEnabled(false);
 			}));
-			contButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+			contButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				position.setEnabled(false);
 				control.setEnabled(true);
 				alignment.setEnabled(true);
@@ -732,7 +732,7 @@ class FormLayoutTab extends Tab {
 			Button clear = new Button (shell, SWT.PUSH);
 			clear.setText (LayoutExample.getResourceString ("Clear"));
 			clear.setLayoutData (new GridData (SWT.END, SWT.CENTER, false, false));
-			clear.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+			clear.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				result = "";
 				shell.close();
 			}));
@@ -740,7 +740,7 @@ class FormLayoutTab extends Tab {
 			Button ok = new Button (shell, SWT.PUSH);
 			ok.setText (LayoutExample.getResourceString ("OK"));
 			ok.setLayoutData (new GridData (SWT.CENTER, SWT.CENTER, false, false));
-			ok.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+			ok.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 				controlInput = control.getText();
 				alignmentInput = alignment.getText().substring(4);
 				positionInput = position.getText();
@@ -768,7 +768,7 @@ class FormLayoutTab extends Tab {
 			}));
 			Button cancel = new Button (shell, SWT.PUSH);
 			cancel.setText (LayoutExample.getResourceString ("Cancel"));
-			cancel.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> shell.close()));
+			cancel.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> shell.close()));
 
 			shell.setDefaultButton (ok);
 			shell.pack ();

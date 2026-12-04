@@ -98,7 +98,7 @@ public class Test_org_eclipse_swt_graphics_Image {
 		}
 		return null;
 	};
-ImageGcDrawer imageGcDrawer = (gc, width, height) -> {};
+ImageGcDrawer imageGcDrawer = (_, _, _) -> {};
 
 @BeforeEach
 public void setUp() {
@@ -218,7 +218,7 @@ public void test_ConstructorLorg_eclipse_swt_graphics_DeviceLorg_eclipse_swt_gra
 	try {
 		int originalDeviceZoom = DPIUtil.getDeviceZoom();
 		DPIUtil.setDeviceZoom(100);
-		ImageGcDrawer gcDrawer = (gc, width, height) -> {
+		ImageGcDrawer gcDrawer = (gc, _, _) -> {
 			gc.drawImage(imageFromImageData, 0, 0);
 		};
 		Image gcImage = new Image(display, gcDrawer, 10, 10);
@@ -269,7 +269,7 @@ public void test_ConstructorLorg_eclipse_swt_graphics_DeviceLorg_eclipse_swt_gra
 	data7.setPixel(9, 9, 1);
 	Image image2 = new Image(display, data6, data7);
 	Color backgroundColor = display.getSystemColor(SWT.COLOR_BLUE);
-	final ImageGcDrawer gcDrawer = (gc, width, height) -> {
+	final ImageGcDrawer gcDrawer = (gc, _, _) -> {
 		gc.setBackground(backgroundColor);
 		gc.fillRectangle(0, 0, 10, 10);
 		gc.drawImage(image2, 0, 0);
@@ -394,7 +394,7 @@ public void test_ConstructorLorg_eclipse_swt_graphics_Device_ImageFileNameProvid
 	assertSWTProblem("Incorrect exception thrown for provider == null", SWT.ERROR_NULL_ARGUMENT, e);
 
 	// Invalid provider
-	ImageFileNameProvider	provider2 = zoom -> null;
+	ImageFileNameProvider	provider2 = _ -> null;
 	e = assertThrows(IllegalArgumentException.class, ()->new Image(display, provider2));
 	assertSWTProblem("Incorrect exception thrown for provider == null", SWT.ERROR_INVALID_ARGUMENT, e);
 
@@ -432,7 +432,7 @@ public void test_ConstructorLorg_eclipse_swt_graphics_Device_ImageDataProvider()
 	assertSWTProblem("Incorrect exception thrown for provider == null", SWT.ERROR_NULL_ARGUMENT, e);
 
 	// Invalid provider
-	ImageDataProvider provider2 = zoom -> null;
+	ImageDataProvider provider2 = _ -> null;
 	e = assertThrows(IllegalArgumentException.class, () -> new Image(display, provider2));
 	assertSWTProblem("Incorrect exception thrown for provider == null", SWT.ERROR_INVALID_ARGUMENT, e);
 	// Valid provider
@@ -611,7 +611,7 @@ public void test_equalsLjava_lang_Object() {
 
 @Test
 public void test_getBackground() {
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image image = new Image(display, noOpGcDrawer, 10, 10);
 	image.dispose();
 	SWTException e = assertThrows(SWTException.class, () -> image.getBackground());
@@ -621,7 +621,7 @@ public void test_getBackground() {
 
 @Test
 public void test_getBounds() {
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Rectangle bounds = new Rectangle(0, 0, 10, 20);
 	Image image1 = new Image(display, noOpGcDrawer, bounds.width, bounds.height);
 	image1.dispose();
@@ -804,7 +804,7 @@ void getImageData_int(int zoom) {
 	assertEquals(scaleBounds(bounds, zoom, 100), boundsAtZoom);
 
 	// creates bitmap image with GCDrawer and compare size of imageData
-	image = new Image(display, (gc, width, height) -> {}, bounds.width, bounds.height);
+	image = new Image(display, (_, _, _) -> {}, bounds.width, bounds.height);
 	imageDataAtZoom = image.getImageData(zoom);
 	image.dispose();
 	boundsAtZoom = new Rectangle(0, 0, imageDataAtZoom.width, imageDataAtZoom.height);
@@ -857,7 +857,7 @@ public static Rectangle scaleBounds (Rectangle rect, int targetZoom, int current
 public void test_hashCode() {
 	Image image = null;
 	Image image1 = null;
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	try {
 		image = new Image(display, noOpGcDrawer, 10, 10);
 		image1 = image;
@@ -919,7 +919,7 @@ public void test_setBackgroundLorg_eclipse_swt_graphics_Color() {
 	assumeFalse(SwtTestUtil.isGTK,
 			"Excluded test_setBackgroundLorg_eclipse_swt_graphics_Color(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_Image)");
 	// TODO Fix GTK failure.
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image image1 = new Image(display, noOpGcDrawer, 10, 10);
 	try {
 		IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> image1.setBackground(null));
@@ -962,7 +962,7 @@ public void test_setBackgroundLorg_eclipse_swt_graphics_Color() {
 
 @Test
 public void test_toString() {
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image image = new Image(display, noOpGcDrawer, 10, 10);
 	try {
 		assertNotNull(image.toString());
@@ -1085,12 +1085,12 @@ public void test_bug566545_efficientGrayscaleImage() {
 
 	Image imageIndexed = new Image(display, imageDataIndexed);
 	Image imageDirect = new Image(display, imageDataDirect);
-	ImageGcDrawer gcDrawer1 = (gc, iWidth, iHeight) -> {
+	ImageGcDrawer gcDrawer1 = (gc, _, _) -> {
 		gc.drawImage(imageIndexed, 0, 0);
 	};
 	Image outImageIndexed = new Image(display, gcDrawer1, width, height);
 
-	ImageGcDrawer gcDrawer2 = (gc, iWidth, iHeight) -> {
+	ImageGcDrawer gcDrawer2 = (gc, _, _) -> {
 		gc.drawImage(imageDirect, 0, 0);
 	};
 	Image outImageDirect = new Image(display, gcDrawer2, width, height);
@@ -1107,7 +1107,7 @@ public void test_bug566545_efficientGrayscaleImage() {
 
 @Test
 public void test_updateWidthHeightAfterDPIChange() {
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	int deviceZoom = DPIUtil.getDeviceZoom();
 	try {
 		Rectangle imageSize = new Rectangle(0, 0, 16, 16);
@@ -1131,7 +1131,7 @@ public void test_imageDataIsCached() {
 	assumeTrue(SwtTestUtil.isWindows, "On-demand image creation only implemented for Windows");
 	String imagePath = getPath("collapseall.png");
 	AtomicInteger callCount = new AtomicInteger();
-	ImageFileNameProvider imageFileNameProvider = __ -> {
+	ImageFileNameProvider imageFileNameProvider = _ -> {
 		callCount.incrementAndGet();
 		return imagePath;
 	};
@@ -1177,10 +1177,10 @@ public void test_imageDataSameViaDifferentProviders() {
 public void test_imageDataSameViaProviderAndSimpleData() {
 	assumeFalse(SwtTestUtil.isCocoa, "Cocoa generates inconsistent image data");
 	String imagePath = getPath("collapseall.png");
-	ImageFileNameProvider imageFileNameProvider = __ -> {
+	ImageFileNameProvider imageFileNameProvider = _ -> {
 		return imagePath;
 	};
-	ImageDataProvider dataProvider = __ -> {
+	ImageDataProvider dataProvider = _ -> {
 		try (InputStream imageStream = Files.newInputStream(Path.of(imagePath))) {
 			return new ImageData(imageStream);
 		} catch (IOException e) {

@@ -45,7 +45,7 @@ public class Bug509615_auto_executeCloseListener {
 //			}
 //		});
 		
-		browser.addCloseWindowListener(e -> {
+		browser.addCloseWindowListener(_ -> {
 			System.out.println("window is closing");
 		});
 		browser.execute("window.close()");

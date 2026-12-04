@@ -78,14 +78,14 @@ public class Test_org_eclipse_swt_internal_SVGRasterizer {
 
 	@Test
 	public void test_ConstructorLorg_eclipse_swt_graphics_Device_ImageFileNameProvider() {
-		ImageFileNameProvider validImageFileNameProvider = zoom -> getPath("collapseall.svg");
+		ImageFileNameProvider validImageFileNameProvider = _ -> getPath("collapseall.svg");
 		Image image = new Image(Display.getDefault(), validImageFileNameProvider);
 		ImageData imageData = image.getImageData();
 		assertEquals(16, imageData.width);
 		assertEquals(16, imageData.height);
 		image.dispose();
 
-		ImageFileNameProvider corruptImageFileNameProvider = zoom -> getPath("corrupt.svg");
+		ImageFileNameProvider corruptImageFileNameProvider = _ -> getPath("corrupt.svg");
 		SWTException e = assertThrows(SWTException.class,
 				() -> new Image(Display.getDefault(), corruptImageFileNameProvider));
 		assertSWTProblem("Incorrect exception thrown for provider with corrupt images", SWT.ERROR_INVALID_IMAGE, e);

@@ -74,11 +74,11 @@ public class Snippet262 {
 
 		MenuItem menuFileOpen = new MenuItem(menuFile, SWT.CASCADE);
 		menuFileOpen.setText("Open...");
-		menuFileOpen.addSelectionListener(widgetSelectedAdapter( e-> fileOpen()));
+		menuFileOpen.addSelectionListener(widgetSelectedAdapter( _-> fileOpen()));
 
 		MenuItem menuFileExit = new MenuItem(menuFile, SWT.CASCADE);
 		menuFileExit.setText("Exit");
-		menuFileExit.addSelectionListener(widgetSelectedAdapter( e-> shell.dispose()));
+		menuFileExit.addSelectionListener(widgetSelectedAdapter( _-> shell.dispose()));
 	}
 
 	static void fileOpen() {

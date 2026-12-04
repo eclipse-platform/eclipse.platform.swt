@@ -104,7 +104,7 @@ public class Snippet373 {
 		Menu submenu = new Menu(shell, SWT.DROP_DOWN);
 		fileItem.setMenu(submenu);
 		MenuItem subItem = new MenuItem(submenu, SWT.PUSH);
-		subItem.addListener(SWT.Selection, e -> System.out.println("Select All"));
+		subItem.addListener(SWT.Selection, _ -> System.out.println("Select All"));
 		subItem.setText("Select &All\tCtrl+A");
 		subItem.setAccelerator(SWT.MOD1 + 'A');
 		subItem.setImage(eclipse);

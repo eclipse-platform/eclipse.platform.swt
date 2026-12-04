@@ -199,7 +199,7 @@ public class Snippet389 {
 			labelDstCanvas3.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 			dstCanvas3 = initDestinationCanvas(dstCanvas3Group, 3, true);
 
-			apply.addListener(SWT.Selection, e -> refreshView());
+			apply.addListener(SWT.Selection, _ -> refreshView());
 		}
 
 		private Canvas initDestinationCanvas(Composite parent, int drawingMode, boolean scalableAPI) {

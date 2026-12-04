@@ -36,13 +36,13 @@ public static void main (String [] args) {
 	}
 	Rectangle clientArea = shell.getClientArea ();
 	table.setBounds (clientArea.x, clientArea.y, 100, 100);
-	table.addListener (SWT.Selection, e -> {
+	table.addListener (SWT.Selection, _ -> {
 		String string = "";
 		for (TableItem item : table.getSelection ())
 			string += item + " ";
 		System.out.println ("Selection={" + string + "}");
 	});
-	table.addListener (SWT.DefaultSelection, e -> {
+	table.addListener (SWT.DefaultSelection, _ -> {
 		String string = "";
 		for (TableItem item : table.getSelection ())
 			string += item + " ";

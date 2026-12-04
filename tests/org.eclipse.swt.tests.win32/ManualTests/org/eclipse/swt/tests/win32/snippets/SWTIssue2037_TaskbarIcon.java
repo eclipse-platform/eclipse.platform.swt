@@ -81,7 +81,7 @@ public class SWTIssue2037_TaskbarIcon {
 		}
 		case "maximizedWithSlowLayout" -> {
 			shell.setMaximized(true);
-			shell.addListener(SWT.Resize, e -> sleep(3000));
+			shell.addListener(SWT.Resize, _ -> sleep(3000));
 			shell.open();
 		}
 		case "twoShellsIdleBeforeOpen" -> {
@@ -104,7 +104,7 @@ public class SWTIssue2037_TaskbarIcon {
 			});
 		}
 		case "zoomChange" -> {
-			shell.addListener(SWT.ZoomChanged, e -> sleep(3000));
+			shell.addListener(SWT.ZoomChanged, _ -> sleep(3000));
 			shell.open();
 		}
 		default -> {

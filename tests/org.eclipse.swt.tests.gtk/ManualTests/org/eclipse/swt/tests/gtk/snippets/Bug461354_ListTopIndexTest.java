@@ -35,19 +35,19 @@ public static void main (String [] args) {
 	System.out.println(list.getTopIndex());
 	Rectangle clientArea = shell.getClientArea ();
 	list.setBounds (clientArea.x, clientArea.y, 100, 100);
-	list.addListener (SWT.Selection, e -> {
+	list.addListener (SWT.Selection, _ -> {
 		int [] selection = list.getSelectionIndices ();
 		for (int i=0; i<selection.length; i++) {
 		}
 		System.out.println ("topIndex" + list.getTopIndex());
 	});
-	list.addListener (SWT.DefaultSelection, e -> {
+	list.addListener (SWT.DefaultSelection, _ -> {
 		int [] selection = list.getSelectionIndices ();
 		for (int i=0; i<selection.length; i++)
 		{
 		}
 	});
-	list.addListener (SWT.MouseWheel, e -> {
+	list.addListener (SWT.MouseWheel, _ -> {
 		System.out.println(list.getTopIndex());
 	});
 	list.setTopIndex(4);

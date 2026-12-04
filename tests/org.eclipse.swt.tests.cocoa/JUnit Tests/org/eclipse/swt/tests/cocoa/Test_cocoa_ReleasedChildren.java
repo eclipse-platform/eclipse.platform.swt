@@ -37,7 +37,7 @@ public class Test_cocoa_ReleasedChildren {
 		Composite composite = new Composite(shell, SWT.NONE);
 		Button first = new Button(composite, SWT.PUSH);
 		Button[] late = new Button[1];
-		first.addListener(SWT.Dispose, e -> late[0] = new Button(composite, SWT.PUSH));
+		first.addListener(SWT.Dispose, _ -> late[0] = new Button(composite, SWT.PUSH));
 		shell.open();
 
 		assertDoesNotThrow(shell::dispose);

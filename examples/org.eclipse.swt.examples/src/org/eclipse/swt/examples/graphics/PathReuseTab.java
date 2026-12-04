@@ -67,7 +67,7 @@ public void createControlPanel(final Composite parent) {
 
 	final Button drawArcButton = new Button(comp, SWT.PUSH);
 	drawArcButton.setText(GraphicsExample.getResourceString("DrawArc")); //$NON-NLS-1$
-	drawArcButton.addListener(SWT.Selection, event -> {
+	drawArcButton.addListener(SWT.Selection, _ -> {
 		path.moveTo(100, 100);
 		this.path.addArc(100, 100, 250, 250, 90, 180);
 		example.redraw();
@@ -75,7 +75,7 @@ public void createControlPanel(final Composite parent) {
 
 	final Button drawLineButton = new Button(comp, SWT.PUSH);
 	drawLineButton.setText(GraphicsExample.getResourceString("DrawLine")); //$NON-NLS-1$
-	drawLineButton.addListener(SWT.Selection, event -> {
+	drawLineButton.addListener(SWT.Selection, _ -> {
 		path.moveTo(400, 100);
 		path.lineTo(500, 100);
 		path.lineTo(400, 200);
@@ -86,7 +86,7 @@ public void createControlPanel(final Composite parent) {
 
 	final Button drawRectangleButton = new Button(comp, SWT.PUSH);
 	drawRectangleButton.setText(GraphicsExample.getResourceString("DrawRectangle")); //$NON-NLS-1$
-	drawRectangleButton.addListener(SWT.Selection, event -> {
+	drawRectangleButton.addListener(SWT.Selection, _ -> {
 		path.addRectangle(600, 100, 100, 200);
 		example.redraw();
 	});
@@ -95,14 +95,14 @@ public void createControlPanel(final Composite parent) {
 	drawStringButton.setText(GraphicsExample.getResourceString("DrawText")); //$NON-NLS-1$
 	FontData fd = comp.getFont().getFontData()[0];
 	final Font font = new Font(comp.getDisplay(), fd.getName(), 60, SWT.BOLD);
-	drawStringButton.addListener(SWT.Selection, event -> {
+	drawStringButton.addListener(SWT.Selection, _ -> {
 		path.addString("Text", 800, 100, font);
 		example.redraw();
 	});
 
 	final Button drawCubicButton = new Button(comp, SWT.PUSH);
 	drawCubicButton.setText(GraphicsExample.getResourceString("DrawCubic")); //$NON-NLS-1$
-	drawCubicButton.addListener(SWT.Selection, event -> {
+	drawCubicButton.addListener(SWT.Selection, _ -> {
 		path.moveTo(100, 400);
 		path.cubicTo(100, 400, 150, 600, 400, 500);
 		example.redraw();
@@ -110,7 +110,7 @@ public void createControlPanel(final Composite parent) {
 
 	final Button drawQuadButton = new Button(comp, SWT.PUSH);
 	drawQuadButton.setText(GraphicsExample.getResourceString("DrawQuad")); //$NON-NLS-1$
-	drawQuadButton.addListener(SWT.Selection, event -> {
+	drawQuadButton.addListener(SWT.Selection, _ -> {
 		path.moveTo(500, 400);
 		path.quadTo(500, 400, 500, 600);
 		path.quadTo(600, 500, 700, 600);
@@ -119,7 +119,7 @@ public void createControlPanel(final Composite parent) {
 
 	final Button addPathButton = new Button(comp, SWT.PUSH);
 	addPathButton.setText(GraphicsExample.getResourceString("AddPath")); //$NON-NLS-1$
-	addPathButton.addListener(SWT.Selection, event -> {
+	addPathButton.addListener(SWT.Selection, _ -> {
 		Path newPath = new Path(comp.getDisplay());
 		newPath.addArc(800, 400, 250, 250, 90, -180);
 		path.addPath(newPath);
@@ -128,21 +128,21 @@ public void createControlPanel(final Composite parent) {
 
 	final Button flattenButton = new Button(comp, SWT.PUSH);
 	flattenButton.setText(GraphicsExample.getResourceString("FlattenPath")); //$NON-NLS-1$
-	flattenButton.addListener(SWT.Selection, event -> {
+	flattenButton.addListener(SWT.Selection, _ -> {
 		path = new Path(comp.getDisplay(), path, 5);
 		example.redraw();
 	});
 
 	final Button closeButton = new Button(comp, SWT.PUSH);
 	closeButton.setText(GraphicsExample.getResourceString("ClosePath")); //$NON-NLS-1$
-	closeButton.addListener(SWT.Selection, event -> {
+	closeButton.addListener(SWT.Selection, _ -> {
 		path.close();
 		example.redraw();
 	});
 
 	final Button resetButton = new Button(comp, SWT.PUSH);
 	resetButton.setText(GraphicsExample.getResourceString("Reset")); //$NON-NLS-1$
-	resetButton.addListener(SWT.Selection, event -> resetPath(parent.getDisplay()));
+	resetButton.addListener(SWT.Selection, _ -> resetPath(parent.getDisplay()));
 }
 
 @Override

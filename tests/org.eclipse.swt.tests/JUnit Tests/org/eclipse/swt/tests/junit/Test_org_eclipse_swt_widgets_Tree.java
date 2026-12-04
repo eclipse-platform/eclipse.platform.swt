@@ -800,7 +800,7 @@ public void test_showItemLorg_eclipse_swt_widgets_TreeItem() {
 
 @Test
 public void test_addTreeListenerTreeCollapsedAdapterLorg_eclipse_swt_events_TreeListener() {
-	TreeListener listener = TreeListener.treeCollapsedAdapter(e -> eventOccurred = true);
+	TreeListener listener = TreeListener.treeCollapsedAdapter(_ -> eventOccurred = true);
 	tree.addTreeListener(listener);
 	eventOccurred = false;
 
@@ -824,7 +824,7 @@ public void test_addTreeListenerTreeCollapsedAdapterLorg_eclipse_swt_events_Tree
 
 @Test
 public void test_addTreeListenerTreeExpandedAdapterLorg_eclipse_swt_events_TreeListener() {
-	TreeListener listener = TreeListener.treeExpandedAdapter(e -> eventOccurred = true);
+	TreeListener listener = TreeListener.treeExpandedAdapter(_ -> eventOccurred = true);
 	tree.addTreeListener(listener);
 	eventOccurred = false;
 
@@ -973,7 +973,7 @@ public void test_disposeItemNotTriggerSelection() {
 		}
 	}
 	final boolean [] selectionCalled = { false };
-	tree.addListener(SWT.Selection, event -> {
+	tree.addListener(SWT.Selection, _ -> {
 		selectionCalled [0] = true;
 	});
 

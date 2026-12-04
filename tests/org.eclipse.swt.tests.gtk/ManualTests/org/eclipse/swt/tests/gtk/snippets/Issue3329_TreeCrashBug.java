@@ -102,7 +102,7 @@ public class Issue3329_TreeCrashBug {
 		// GO button: replace the tree content with a new version.
 		// Crashes if at least one root was expanded (prevChildren is non-empty)
 		// AND there are uncached roots below the visible viewport.
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			for (var l : tree.getListeners(SWT.SetData)) {
 				tree.removeListener(SWT.SetData, l);
 			}

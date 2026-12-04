@@ -82,7 +82,7 @@ public class Bug560546_GC_drawString_vs_GC_drawText {
 		final int finalIterations = 20 * 1000;
 		final StringBuilder[] reportHolder = new StringBuilder[] { new StringBuilder() };
 
-		ImageGcDrawer gcDrawer = (gc, width, height) -> {
+		ImageGcDrawer gcDrawer = (gc, _, _) -> {
 			StringBuilder report = new StringBuilder();
 			for (int isFinalCalc = 0; isFinalCalc < 2; isFinalCalc++) {
 				for (int iTestString = 0; iTestString < testStrings.length; iTestString++) {
@@ -128,7 +128,7 @@ public class Bug560546_GC_drawString_vs_GC_drawText {
 
 		final Button btnTestSpeed = new Button(shell, SWT.PUSH);
 		btnTestSpeed.setText("Test speeds");
-		btnTestSpeed.addListener(SWT.Selection, event -> testSpeeds(shell));
+		btnTestSpeed.addListener(SWT.Selection, _ -> testSpeeds(shell));
 		btnTestSpeed.setBounds(10, 10, 100, 20);
 
 		final Canvas canvas = new Canvas(shell, SWT.DOUBLE_BUFFERED | SWT.NONE);

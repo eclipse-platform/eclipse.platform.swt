@@ -78,7 +78,7 @@ public class Snippet375 {
 		final Button enableDisableButton = new Button(shell, SWT.PUSH);
 		enableDisableButton.setLayoutData(new GridData(GridData.END, GridData.FILL, true, false));
 		enableDisableButton.setText("Disable Mouse Navigation");
-		enableDisableButton.addListener(SWT.Selection, e -> {
+		enableDisableButton.addListener(SWT.Selection, _ -> {
 			if (txt3.getMouseNavigatorEnabled()) {
 				enableDisableButton.setText("Enable Mouse Navigation");
 			} else {

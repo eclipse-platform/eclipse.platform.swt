@@ -35,7 +35,7 @@ public class Bug197785_TextSelectionBehavior
 		Button b = new Button(shell, SWT.PUSH);
 		b.setText("Push me");
 		b.setBounds(5, 200, 50, 20);
-		b.addListener(SWT.Selection, e -> {
+		b.addListener(SWT.Selection, _ -> {
 
 			text.setSelection(10, 20);
 			String test = "11\n12\n13\n14\n15";

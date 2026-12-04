@@ -176,19 +176,19 @@ public class Bug543747_JvmCrash_Msctf {
 
 		final Button buttonCrash1 = new Button(shell, SWT.PUSH);
 		buttonCrash1.setText("Reproduce crash #1 - Bug 526758");
-		buttonCrash1.addListener(SWT.Selection, event -> {reproduceCrash1(shell);});
+		buttonCrash1.addListener(SWT.Selection, _ -> {reproduceCrash1(shell);});
 
 		final Button buttonCrash2 = new Button(shell, SWT.PUSH);
 		buttonCrash2.setText("Reproduce crash #2 - Bug 543747 (A)");
-		buttonCrash2.addListener(SWT.Selection, event -> {reproduceCrash23(shell, true);});
+		buttonCrash2.addListener(SWT.Selection, _ -> {reproduceCrash23(shell, true);});
 
 		final Button buttonCrash3 = new Button(shell, SWT.PUSH);
 		buttonCrash3.setText("Reproduce crash #3 - Bug 543747 (B)");
-		buttonCrash3.addListener(SWT.Selection, event -> {reproduceCrash23(shell, false);});
+		buttonCrash3.addListener(SWT.Selection, _ -> {reproduceCrash23(shell, false);});
 
 		final Button buttonCrash4 = new Button(shell, SWT.PUSH);
 		buttonCrash4.setText("Reproduce crash #4 - Bug 543747 (C)");
-		buttonCrash4.addListener(SWT.Selection, event -> {reproduceCrash4(shell);});
+		buttonCrash4.addListener(SWT.Selection, _ -> {reproduceCrash4(shell);});
 
 		shell.pack();
 		shell.open();

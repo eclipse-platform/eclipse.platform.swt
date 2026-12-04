@@ -103,7 +103,7 @@ public class Bug340752_ControlGetSize {
 		item0.setImage(image);
 		item0.setExpanded(false);
 
-		item.addListener(SWT.Selection, e -> {
+		item.addListener(SWT.Selection, _ -> {
 			ExpandItem item2 = new ExpandItem(bar, SWT.NONE);
 			Composite composite1 = new Composite(bar, SWT.NONE);
 			GridLayout layout1 = new GridLayout(2, false);

@@ -30,7 +30,7 @@ public class Bug97723_TreeHoverParent {
 		new TreeColumn(tree, SWT.NONE).setWidth(100);
 		new TreeColumn(tree, SWT.NONE).setWidth(100);
 		shell.open();
-		shell.addListener(SWT.MouseHover, event -> System.out.println("hover"));
+		shell.addListener(SWT.MouseHover, _ -> System.out.println("hover"));
 		while (!shell.isDisposed()) {
 			if (!display.readAndDispatch()) display.sleep();
 		}

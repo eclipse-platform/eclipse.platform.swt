@@ -50,11 +50,11 @@ public class Bug510972_WinClearedSignal {
 
 		// Button
 		loadNewPage.setText("load new page");
-		loadNewPage.addMouseListener(MouseListener.mouseDownAdapter(e -> browser.setText("Count is: " + count++)));
+		loadNewPage.addMouseListener(MouseListener.mouseDownAdapter(_ -> browser.setText("Count is: " + count++)));
 
 		// Button
 		execFunc.setText("Call java function");
-		execFunc.addListener(SWT.MouseDown, ev -> {
+		execFunc.addListener(SWT.MouseDown, _ -> {
 			System.out.println("mouse down.");
 			browser.execute("callCustomFunction()");
 		});

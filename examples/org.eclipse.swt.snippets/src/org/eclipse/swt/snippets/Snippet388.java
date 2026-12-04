@@ -51,13 +51,13 @@ public class Snippet388 {
 		Button exportPrintButton = new Button(shell, SWT.PUSH);
 		exportPrintButton.setText("Shell#print to PDF");
 		exportPrintButton.setLayoutData(new BorderData(SWT.BOTTOM));
-		exportPrintButton.addListener(SWT.Selection, e -> {
+		exportPrintButton.addListener(SWT.Selection, _ -> {
 			generatePdf(display, shell, shell::print);
 		});
 		Button exportRenderButton = new Button(shell, SWT.PUSH);
 		exportRenderButton.setText("Render with GC to PDF");
 		exportRenderButton.setLayoutData(new BorderData(SWT.BOTTOM));
-		exportRenderButton.addListener(SWT.Selection, e -> {
+		exportRenderButton.addListener(SWT.Selection, _ -> {
 			generatePdf(display, shell, gc -> printContent(display, gc));
 		});
 		shell.setSize(800, 600);

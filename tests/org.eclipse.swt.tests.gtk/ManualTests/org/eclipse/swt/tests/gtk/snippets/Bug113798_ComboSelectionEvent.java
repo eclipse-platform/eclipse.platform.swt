@@ -33,7 +33,7 @@ public class Bug113798_ComboSelectionEvent {
 		Combo combo = new Combo(shell, SWT.READ_ONLY);
 		combo.setItems(new String[] { "A", "A", "B", "C" });
 		combo.setSize(200, 200);
-		combo.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> System.out.println("Widget selected")));
+		combo.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> System.out.println("Widget selected")));
 		shell.pack();
 		shell.open();
 		while (!shell.isDisposed()) {

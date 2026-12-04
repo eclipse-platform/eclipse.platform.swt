@@ -29,9 +29,9 @@ public static void main (String [] args) {
 	Shell shell = new Shell (display);
 	shell.setText("Snippet 14");
 	shell.setSize (100, 100);
-	shell.addListener (SWT.MouseEnter, e -> System.out.println ("ENTER"));
-	shell.addListener (SWT.MouseExit, e -> System.out.println ("EXIT"));
-	shell.addListener (SWT.MouseHover, e -> System.out.println ("HOVER"));
+	shell.addListener (SWT.MouseEnter, _ -> System.out.println ("ENTER"));
+	shell.addListener (SWT.MouseExit, _ -> System.out.println ("EXIT"));
+	shell.addListener (SWT.MouseHover, _ -> System.out.println ("HOVER"));
 	shell.open ();
 	while (!shell.isDisposed()) {
 		if (!display.readAndDispatch ()) display.sleep ();

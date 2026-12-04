@@ -37,7 +37,7 @@ public class Issue0146_CopyImageToClipBoard {
         int size = 200;
 
         // Create a simple image
-		final ImageGcDrawer imageGcDrawer = (gc, width, height) -> {
+		final ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			gc.setBackground(new Color(128, 255, 128));
 			gc.setForeground(new Color(0, 0, 0));
 			gc.fillRectangle(0, 0, size - 1, size - 1);

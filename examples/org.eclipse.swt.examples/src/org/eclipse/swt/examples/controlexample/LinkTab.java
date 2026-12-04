@@ -90,7 +90,7 @@ class LinkTab extends Tab {
 		TableItem item = new TableItem(colorAndFontTable, SWT.None);
 		item.setText(ControlExample.getResourceString ("Link_Foreground_Color"));
 
-		shell.addDisposeListener(event -> linkForegroundColor = null);
+		shell.addDisposeListener(_ -> linkForegroundColor = null);
 	}
 
 	@Override

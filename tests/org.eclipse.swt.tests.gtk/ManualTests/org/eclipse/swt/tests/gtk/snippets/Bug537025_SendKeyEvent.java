@@ -37,7 +37,7 @@ public class Bug537025_SendKeyEvent {
 		shell = new Shell(display, SWT.CLOSE);
 		createShell();
 
-		shell.addListener(SWT.CLOSE, arg0 -> {
+		shell.addListener(SWT.CLOSE, _ -> {
 			System.out.println("Main Shell handling Close event, about to dipose the main Display");
 			display.dispose();
 		});

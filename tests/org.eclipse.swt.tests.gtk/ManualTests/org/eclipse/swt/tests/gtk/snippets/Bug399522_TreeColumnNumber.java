@@ -33,7 +33,7 @@ public static void main(String[] args) {
 
 	table.setSize(200, 200);
 
-	shell.addListener(SWT.MouseDown, event -> System.out.println(table.computeSize(-1, -1)));
+	shell.addListener(SWT.MouseDown, _ -> System.out.println(table.computeSize(-1, -1)));
 
 	shell.setSize(300, 300);
 	shell.open();

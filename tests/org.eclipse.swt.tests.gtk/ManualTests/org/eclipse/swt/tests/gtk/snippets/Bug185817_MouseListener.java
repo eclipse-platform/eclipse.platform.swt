@@ -75,14 +75,14 @@ public static void main(String[] args) {
 				// The control that will be the editor must be a child of the Table
 				Text newEditor = new Text(table, SWT.NONE);
 				newEditor.setText(item.getText(EDITABLECOLUMN));
-				newEditor.addModifyListener(me -> {
+				newEditor.addModifyListener(_ -> {
 					Text text = (Text) editor.getEditor();
 					editor.getItem().setText(EDITABLECOLUMN, text.getText());
 				});
 				newEditor.selectAll();
 				newEditor.setFocus();
 				editor.setEditor(newEditor, item, EDITABLECOLUMN);
-				newEditor.addFocusListener(FocusListener.focusLostAdapter(e1 -> {
+				newEditor.addFocusListener(FocusListener.focusLostAdapter(_ -> {
 					System.err.println("LOOSING FOCUS");
 					Control oldEditor1 = editor.getEditor();
 					if (oldEditor1 != null)

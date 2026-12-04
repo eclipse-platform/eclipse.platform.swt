@@ -91,7 +91,7 @@ public class Snippet135 {
 			if (dialog.open() != SWT.OK) return;
 			shell.dispose();
 		};
-		Listener aboutListener = e -> {
+		Listener aboutListener = _ -> {
 			final Shell s = new Shell(shell, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
 			s.setText("About");
 			GridLayout layout = new GridLayout(1, false);
@@ -105,7 +105,7 @@ public class Snippet135 {
 			GridData data = new GridData();
 			data.horizontalAlignment = GridData.CENTER;
 			button.setLayoutData(data);
-			button.addListener(SWT.Selection, event -> s.dispose());
+			button.addListener(SWT.Selection, _ -> s.dispose());
 			s.pack();
 			Rectangle parentBounds = shell.getBounds();
 			Rectangle bounds = s.getBounds();

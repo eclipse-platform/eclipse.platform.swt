@@ -92,7 +92,7 @@ public static void main(String[] args) {
 					}
 			}));
 			// close the text editor when the user tabs away
-			text.addFocusListener(focusLostAdapter(event-> text.dispose()));
+			text.addFocusListener(focusLostAdapter(_-> text.dispose()));
 			editor.setEditor(text);
 			text.setFocus();
 		}
@@ -109,7 +109,7 @@ public static void main(String[] args) {
 	}));
 	// When the user double clicks in the TableCursor, pop up a text editor so that
 	// they can change the text of the cell.
-	cursor.addMouseListener(MouseListener.mouseDownAdapter(e -> {
+	cursor.addMouseListener(MouseListener.mouseDownAdapter(_ -> {
 		final Text text = new Text(cursor, SWT.NONE);
 		TableItem row = cursor.getRow();
 		int column = cursor.getColumn();
@@ -129,7 +129,7 @@ public static void main(String[] args) {
 			}
 		}));
 		// close the text editor when the user clicks away
-		text.addFocusListener(focusLostAdapter(event -> text.dispose()));
+		text.addFocusListener(focusLostAdapter(_ -> text.dispose()));
 		editor.setEditor(text);
 		text.setFocus();
 	}));

@@ -32,10 +32,10 @@ public final class Bug552209_TreeWithMeasure {
 		tree.setHeaderVisible(true);
 
 		// Listeners are required to trigger the bug
-		tree.addListener(SWT.MeasureItem, arg -> {
+		tree.addListener(SWT.MeasureItem, _ -> {
 		});
 
-		tree.addListener(SWT.PaintItem, arg -> {
+		tree.addListener(SWT.PaintItem, _ -> {
 		});
 
 		// First paint must be with no items to trigger 'Tree.gtk_draw' code from Bug 541427

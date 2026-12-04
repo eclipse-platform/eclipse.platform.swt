@@ -48,7 +48,7 @@ public static void main (String [] args) {
 		}
 	};
 	display.timerExec (time, timer);
-	button.addListener (SWT.Selection, event -> display.timerExec (-1, timer));
+	button.addListener (SWT.Selection, _ -> display.timerExec (-1, timer));
 	button.pack ();
 	label.setLayoutData (new RowData (button.getSize ()));
 	shell.pack ();

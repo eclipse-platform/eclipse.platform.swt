@@ -108,7 +108,7 @@ class SpinnerTab extends RangeTab {
 		incrementSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		incrementSpinner.addSelectionListener (widgetSelectedAdapter(e -> setWidgetIncrement ()));
+		incrementSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetIncrement ()));
 	}
 
 	/**
@@ -132,7 +132,7 @@ class SpinnerTab extends RangeTab {
 		pageIncrementSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		pageIncrementSpinner.addSelectionListener (widgetSelectedAdapter(event -> setWidgetPageIncrement ()));
+		pageIncrementSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetPageIncrement ()));
 	}
 
 	/**
@@ -156,7 +156,7 @@ class SpinnerTab extends RangeTab {
 		digitsSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		digitsSpinner.addSelectionListener (widgetSelectedAdapter(e -> setWidgetDigits ()));
+		digitsSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetDigits ()));
 	}
 
 	/**
@@ -175,7 +175,7 @@ class SpinnerTab extends RangeTab {
 		 * its preferred size, and then resizes the shell, we
 		 * recalculate the preferred size correctly.
 		 */
-		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(e ->	setExampleWidgetSize ()));
+		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(_ ->	setExampleWidgetSize ()));
 
 		return tabFolderPage;
 	}

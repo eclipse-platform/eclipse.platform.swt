@@ -75,7 +75,7 @@ public static void main(String [] args) {
 	okButton.setLayoutData(new GridData(SWT.END, SWT.CENTER, false, false, 2, 1));
 	okButton.setEnabled(false);
 
-	textField.addModifyListener(e -> {
+	textField.addModifyListener(_ -> {
 			boolean isNumber = false;
 			String textValue = textField.getText();
 			try {

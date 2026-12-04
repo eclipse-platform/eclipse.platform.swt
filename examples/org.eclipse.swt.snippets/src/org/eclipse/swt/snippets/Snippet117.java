@@ -39,7 +39,7 @@ public static void main(String[] args) {
 	editItem.setMenu (submenu);
 
 	MenuItem item = new MenuItem (submenu, SWT.PUSH);
-	item.addListener (SWT.Selection, e -> t.selectAll());
+	item.addListener (SWT.Selection, _ -> t.selectAll());
 	item.setText ("Select &All\tCtrl+A");
 	item.setAccelerator (SWT.MOD1 + 'A');
 

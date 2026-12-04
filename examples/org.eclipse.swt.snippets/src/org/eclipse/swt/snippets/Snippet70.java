@@ -31,7 +31,7 @@ public static void main (String [] args) {
 	Color white = display.getSystemColor (SWT.COLOR_WHITE);
 	Color black = display.getSystemColor (SWT.COLOR_BLACK);
 
-	ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+	ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 		gc.setBackground (red);
 		gc.fillRectangle (5, 5, 10, 10);
 	};

@@ -81,7 +81,7 @@ public class GradientDialog extends Dialog {
 		// create the controls in the dialog
 		createDialogControls(dialog);
 
-		dialog.addListener(SWT.Close, event -> {
+		dialog.addListener(SWT.Close, _ -> {
 			for (Image obj : resources) {
 				if (obj != null) {
 					obj.dispose();
@@ -228,7 +228,7 @@ public class GradientDialog extends Dialog {
 		// OK button
 		okButton = new Button (okCancelComp, SWT.PUSH);
 		okButton.setText("&OK");
-		okButton.addListener(SWT.Selection, event -> {
+		okButton.addListener(SWT.Selection, _ -> {
 			returnVal = SWT.OK;
 			parent.close();
 		});
@@ -236,7 +236,7 @@ public class GradientDialog extends Dialog {
 		// cancel button
 		cancelButton = new Button (okCancelComp, SWT.PUSH);
 		cancelButton.setText("&Cancel");
-		cancelButton.addListener(SWT.Selection, event -> parent.close());
+		cancelButton.addListener(SWT.Selection, _ -> parent.close());
 	}
 
 	/**

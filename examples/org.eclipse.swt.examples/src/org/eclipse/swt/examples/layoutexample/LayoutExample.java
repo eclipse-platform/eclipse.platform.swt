@@ -76,7 +76,7 @@ public class LayoutExample {
 		shell.setLayout(new FillLayout());
 		new LayoutExample(shell);
 		shell.setText(getResourceString("window.title"));
-		shell.addShellListener(ShellListener.shellClosedAdapter(e -> {
+		shell.addShellListener(ShellListener.shellClosedAdapter(_ -> {
 			Shell[] shells = display.getShells();
 			for (Shell currentShell : shells) {
 				if (currentShell != shell)

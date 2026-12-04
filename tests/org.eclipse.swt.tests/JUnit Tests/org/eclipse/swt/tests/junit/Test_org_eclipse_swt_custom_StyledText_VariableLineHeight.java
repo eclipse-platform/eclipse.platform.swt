@@ -40,7 +40,7 @@ public class Test_org_eclipse_swt_custom_StyledText_VariableLineHeight {
 	public void setUp() {
 		shell = new Shell();
 		styledText = new StyledText(shell, SWT.NULL);
-		styledText.setLineSpacingProvider(l -> 0);
+		styledText.setLineSpacingProvider(_ -> 0);
 	}
 
 	@AfterEach

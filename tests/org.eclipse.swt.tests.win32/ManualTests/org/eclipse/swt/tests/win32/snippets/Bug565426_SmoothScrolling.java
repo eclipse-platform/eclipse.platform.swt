@@ -84,8 +84,8 @@ public class Bug565426_SmoothScrolling {
 			}
 		});
 
-		scrollBarH.addListener(SWT.Selection, event -> drawArea.redraw());
-		scrollBarV.addListener(SWT.Selection, event -> drawArea.redraw());
+		scrollBarH.addListener(SWT.Selection, _ -> drawArea.redraw());
+		scrollBarV.addListener(SWT.Selection, _ -> drawArea.redraw());
 
 		drawArea.addListener(SWT.MouseVerticalWheel, event -> {
 			System.out.format(
@@ -109,19 +109,19 @@ public class Bug565426_SmoothScrolling {
 
 			button = new Button(buttonsComposite, SWT.PUSH);
 			button.setText("Horz -20 points");
-			button.addListener(SWT.Selection, e -> simulateScroll(drawArea, false, -20));
+			button.addListener(SWT.Selection, _ -> simulateScroll(drawArea, false, -20));
 
 			button = new Button(buttonsComposite, SWT.PUSH);
 			button.setText("Horz +20 points");
-			button.addListener(SWT.Selection, e -> simulateScroll(drawArea, false, +20));
+			button.addListener(SWT.Selection, _ -> simulateScroll(drawArea, false, +20));
 
 			button = new Button(buttonsComposite, SWT.PUSH);
 			button.setText("Vert -20 points");
-			button.addListener(SWT.Selection, e -> simulateScroll(drawArea, true,  -20));
+			button.addListener(SWT.Selection, _ -> simulateScroll(drawArea, true,  -20));
 
 			button = new Button(buttonsComposite, SWT.PUSH);
 			button.setText("Vert +20 points");
-			button.addListener(SWT.Selection, e -> simulateScroll(drawArea, true,  +20));
+			button.addListener(SWT.Selection, _ -> simulateScroll(drawArea, true,  +20));
 		}
 
 		shell.setSize(600, 500);

@@ -48,7 +48,7 @@ public class Bug517633_SpinnerDouble {
 		apply.setLayoutData(new GridData(SWT.LEFT, SWT.TOP, true, false));
 		apply.setText("Apply Changes");
 		setInput(originalValue);
-		spinner.addSelectionListener(SelectionListener.widgetSelectedAdapter(aEvent -> updateButtons()));
+		spinner.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> updateButtons()));
 		return container;
 	}
 

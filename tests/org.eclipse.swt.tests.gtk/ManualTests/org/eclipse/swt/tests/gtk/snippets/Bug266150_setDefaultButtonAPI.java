@@ -30,14 +30,14 @@ public class Bug266150_setDefaultButtonAPI {
 
 		final Button one = new Button(shell, SWT.PUSH);
 		one.setText("one"); //$NON-NLS-1$
-		one.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		one.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			System.out.println("one set to default"); //$NON-NLS-1$
 			shell.setDefaultButton(one);
 		}));
 
 		Button two = new Button(shell, SWT.PUSH);
 		two.setText("two"); //$NON-NLS-1$
-		two.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		two.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			System.out.println("null set to default"); //$NON-NLS-1$
 			shell.setDefaultButton(null);
 		}));

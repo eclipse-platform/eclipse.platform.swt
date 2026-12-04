@@ -185,13 +185,13 @@ class BrowserTab extends Tab {
 		 * its preferred size, and then resizes the shell, we
 		 * recalculate the preferred size correctly.
 		 */
-		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(e-> setExampleWidgetSize ()));
+		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(_-> setExampleWidgetSize ()));
 
 		/*
 		 * Add a selection listener to the tabFolder to bring up a
 		 * dialog if this platform does not support the Browser.
 		 */
-		tabFolder.addSelectionListener(widgetSelectedAdapter(e -> {
+		tabFolder.addSelectionListener(widgetSelectedAdapter(_ -> {
 			if (errorMessage != null && tabFolder.getSelection()[0].getText().equals(getTabText())) {
 				MessageBox dialog = new MessageBox(shell, SWT.ICON_WARNING | SWT.OK);
 				dialog.setMessage(ControlExample.getResourceString("BrowserNotFound", errorMessage));

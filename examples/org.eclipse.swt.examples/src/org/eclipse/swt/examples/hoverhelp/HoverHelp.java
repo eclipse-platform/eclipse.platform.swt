@@ -104,7 +104,7 @@ public class HoverHelp {
 		// Create the window
 		Shell shell = new Shell();
 		createPartControl(shell);
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			/* Free resources */
 			if (images != null) {
 				for (final Image image : images) {
@@ -271,7 +271,7 @@ public class HoverHelp {
 			/*
 			 * Get out of the way if we attempt to activate the control underneath the tooltip
 			 */
-			control.addMouseListener(MouseListener.mouseDownAdapter(e -> {
+			control.addMouseListener(MouseListener.mouseDownAdapter(_ -> {
 				if (tipShell.isVisible())
 					tipShell.setVisible(false);
 			}));
@@ -319,7 +319,7 @@ public class HoverHelp {
 			/*
 			 * Trap F1 Help to pop up a custom help box
 			 */
-			control.addHelpListener(event -> {
+			control.addHelpListener(_ -> {
 				if (tipWidget == null) return;
 				ToolTipHelpTextHandler handler = (ToolTipHelpTextHandler)
 					tipWidget.getData("TIP_HELPTEXTHANDLER");

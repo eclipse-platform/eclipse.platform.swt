@@ -172,7 +172,7 @@ public void test_ItemCountListeners() {
 	createTabFolder(null, expectedTabsCount);
 	AtomicLong itemCount = new AtomicLong();
 	AtomicLong callCount = new AtomicLong();
-	Consumer<CTabFolderEvent> tabCountUpdate = e -> {
+	Consumer<CTabFolderEvent> tabCountUpdate = _ -> {
 		itemCount.set(ctabFolder.getItemCount());
 		callCount.incrementAndGet();
 	};
@@ -1659,7 +1659,7 @@ public void test_topRightControl_rendererSetAfterLayout_updatesBackground() {
 
 @Test
 public void test_topRightControl_defaultRendererWithGradient_keepsFlatBackground() {
-	Composite toolBar = createFolderWithTopRightToolBar(240, true, folder -> null);
+	Composite toolBar = createFolderWithTopRightToolBar(240, true, _ -> null);
 	assertTrue(toolBar.getBounds().y > ctabFolder.getTabHeight(),
 			"tool bar did not wrap below the tab row, bounds " + toolBar.getBounds());
 	assertNull(toolBar.getBackgroundImage(),
@@ -1848,7 +1848,7 @@ private void layOutShell(int width, int height) {
 
 private List<Rectangle> recordResizes() {
 	List<Rectangle> reportedClientAreas = new ArrayList<>();
-	ctabFolder.addListener(SWT.Resize, e -> reportedClientAreas.add(ctabFolder.getClientArea()));
+	ctabFolder.addListener(SWT.Resize, _ -> reportedClientAreas.add(ctabFolder.getClientArea()));
 	return reportedClientAreas;
 }
 

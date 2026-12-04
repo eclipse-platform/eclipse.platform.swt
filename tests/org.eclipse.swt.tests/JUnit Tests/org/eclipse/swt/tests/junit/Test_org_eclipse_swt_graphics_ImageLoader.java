@@ -57,7 +57,7 @@ public void test_Constructor() {
 @Test
 public void test_addImageLoaderListenerLorg_eclipse_swt_graphics_ImageLoaderListener() throws IOException {
 	ImageLoader loader = new ImageLoader();
-	ImageLoaderListener loaderListener = e -> loaderListenerCalled = true;
+	ImageLoaderListener loaderListener = _ -> loaderListenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, () -> loader.addImageLoaderListener(null),
 			"No exception thrown for addImageLoaderListener with null argument");

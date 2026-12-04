@@ -121,7 +121,7 @@ public final class Issue0544_WinTooltipJvmCrash {
 			final int count[] = new int[1];
 			Button button = new Button(composite, SWT.PUSH);
 			button.setText("Press for balloon tip");
-			button.addListener(SWT.Selection, e -> {
+			button.addListener(SWT.Selection, _ -> {
 				final ToolTip tip = new ToolTip(shell, SWT.BALLOON);
 				tip.setMessage("Tooltip with setLocation #" + count[0]);
 				tip.setLocation(400, 400 + count[0]*10);
@@ -169,7 +169,7 @@ public final class Issue0544_WinTooltipJvmCrash {
 
 			Button button = new Button (composite, SWT.PUSH);
 			button.setText("Press for balloon tip");
-			button.addListener(SWT.Selection,  e-> {
+			button.addListener(SWT.Selection,  _-> {
 				tip.setMessage("Here is a message for the user. When the message is too long it wraps. I should say something cool but nothing comes to my mind.");
 				tip.setText("Notification from anywhere");
 				tip.setLocation(400, 400);
@@ -178,7 +178,7 @@ public final class Issue0544_WinTooltipJvmCrash {
 
 			Button button2 = new Button (composite, SWT.PUSH);
 			button2.setText("empty message tip");
-			button2.addListener(SWT.Selection, e -> {
+			button2.addListener(SWT.Selection, _ -> {
 				tip.setText("TEXT PART");
 				tip.setMessage(""); // setting the message to the empty string results in the tool tip never being visible again!
 				tip.setVisible(true);

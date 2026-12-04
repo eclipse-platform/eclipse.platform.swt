@@ -42,7 +42,7 @@ public class Bug547557_ShellPrintGC {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Take Snapshot...");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			// Add your path here i.e.:
 			// String filename = "/home/<user>/shell_test.png";
 			String filename = "";

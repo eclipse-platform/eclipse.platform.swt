@@ -35,7 +35,7 @@ public static void main (String [] args) {
 	Menu submenu = new Menu (shell, SWT.DROP_DOWN);
 	fileItem.setMenu (submenu);
 	MenuItem item = new MenuItem (submenu, SWT.PUSH);
-	item.addListener (SWT.Selection, e -> System.out.println ("Select All"));
+	item.addListener (SWT.Selection, _ -> System.out.println ("Select All"));
 	item.setText ("Select &All\tCtrl+A");
 	item.setAccelerator (SWT.MOD1 + 'A');
 	shell.setSize (200, 200);

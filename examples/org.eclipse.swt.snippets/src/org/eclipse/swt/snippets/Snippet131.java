@@ -33,7 +33,7 @@ public static void main (String [] args) {
 		Menu menu = new Menu (shell, SWT.POP_UP);
 		MenuItem item = new MenuItem (menu, SWT.PUSH);
 		item.setText ("Menu Item");
-		item.addListener (SWT.Selection, e -> System.out.println ("Item Selected"));
+		item.addListener (SWT.Selection, _ -> System.out.println ("Item Selected"));
 		menu.setLocation (event.x, event.y);
 		menu.setVisible (true);
 		while (!menu.isDisposed () && menu.isVisible ()) {

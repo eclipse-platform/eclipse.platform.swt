@@ -38,10 +38,10 @@ public static void main (String [] args) {
 	text.setLayoutData (new RowData (100, SWT.DEFAULT));
 	Button ok = new Button (shell, SWT.PUSH);
 	ok.setText ("OK");
-	ok.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("OK")));
+	ok.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("OK")));
 	Button cancel = new Button (shell, SWT.PUSH);
 	cancel.setText ("Cancel");
-	cancel.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("Cancel")));
+	cancel.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("Cancel")));
 	shell.setDefaultButton (cancel);
 	shell.setLayout (new RowLayout ());
 	shell.pack ();

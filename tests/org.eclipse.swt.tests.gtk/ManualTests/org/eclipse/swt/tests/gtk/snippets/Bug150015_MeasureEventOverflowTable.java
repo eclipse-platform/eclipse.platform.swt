@@ -28,7 +28,7 @@ public class Bug150015_MeasureEventOverflowTable {
 		final Table table = new Table(shell, SWT.NONE);
 		table.setBounds(10,10,150,150);
 		new TableItem(table, SWT.NONE).setText("item");
-		table.addListener(SWT.MeasureItem, event -> {
+		table.addListener(SWT.MeasureItem, _ -> {
 		});
 		shell.open();
 		while (!shell.isDisposed()) {

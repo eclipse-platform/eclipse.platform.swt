@@ -47,7 +47,7 @@ public class Bug542940_NPETreeSetEditor {
 				text.selectAll();
 				text.setFocus();
 
-				text.addFocusListener(FocusListener.focusLostAdapter(f -> {
+				text.addFocusListener(FocusListener.focusLostAdapter(_ -> {
 					item.setText(text.getText());
 					text.dispose();
 				}));

@@ -40,20 +40,20 @@ public class Bug490713_MaximizedShellTest {
 
 		Button bMaximize=new Button(shell, SWT.PUSH);
 		bMaximize.setText("Maximize");
-		bMaximize.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> shell2.setMaximized(true)));
+		bMaximize.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> shell2.setMaximized(true)));
 		Button bMinimize=new Button(shell, SWT.PUSH);
 		bMinimize.setText("Unmaximize");
-		bMinimize.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> shell2.setMaximized(false)));
+		bMinimize.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> shell2.setMaximized(false)));
 		Button bShow=new Button(shell, SWT.PUSH);
 		bShow.setText("Show");
-		bShow.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> shell2.setVisible(true)));
+		bShow.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> shell2.setVisible(true)));
 		Button bHide=new Button(shell, SWT.PUSH);
 		bHide.setText("Hide");
-		bHide.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> shell2.setVisible(false)));
+		bHide.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> shell2.setVisible(false)));
 
 		Button bIsMaxmized=new Button(shell, SWT.PUSH);
 		bIsMaxmized.setText("Is 2 Shell Maximized");
-		bIsMaxmized.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		bIsMaxmized.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			MessageBox box = new MessageBox(shell);
 			box.setText("Shell2 Maximized");
 			box.setMessage("Shell2 Maximized:" + shell2.getMaximized());

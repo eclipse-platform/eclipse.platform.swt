@@ -103,7 +103,7 @@ abstract class Tab {
 	final LayoutExample instance;
 
 	/* Listeners */
-	SelectionListener selectionListener = widgetSelectedAdapter(e -> resetEditors ());
+	SelectionListener selectionListener = widgetSelectedAdapter(_ -> resetEditors ());
 
 	TraverseListener traverseListener = e -> {
 		if (e.detail == SWT.TRAVERSE_RETURN) {
@@ -187,7 +187,7 @@ abstract class Tab {
 
 		delete = new ToolItem(toolBar, SWT.PUSH);
 		delete.setText (LayoutExample.getResourceString ("Delete"));
-		delete.addSelectionListener (widgetSelectedAdapter(e -> {
+		delete.addSelectionListener (widgetSelectedAdapter(_ -> {
 			resetEditors ();
 			int [] selected = table.getSelectionIndices ();
 			table.remove (selected);
@@ -204,7 +204,7 @@ abstract class Tab {
 		new ToolItem(toolBar,SWT.SEPARATOR);
 		clear = new ToolItem(toolBar, SWT.PUSH);
 		clear.setText (LayoutExample.getResourceString ("Clear"));
-		clear.addSelectionListener (widgetSelectedAdapter(e -> {
+		clear.addSelectionListener (widgetSelectedAdapter(_ -> {
 			resetEditors ();
 			children = layoutComposite.getChildren ();
 			for (Control child : children) {
@@ -220,7 +220,7 @@ abstract class Tab {
 		new ToolItem (toolBar,SWT.SEPARATOR);
 		code = new ToolItem (toolBar, SWT.PUSH);
 		code.setText (LayoutExample.getResourceString ("Generate_Code"));
-		code.addSelectionListener(widgetSelectedAdapter(e -> {
+		code.addSelectionListener(widgetSelectedAdapter(_ -> {
 			final Shell shell = new Shell();
 			shell.setText(LayoutExample.getResourceString("Generated_Code"));
 			shell.setLayout(new FillLayout());
@@ -237,14 +237,14 @@ abstract class Tab {
 			MenuItem select = new MenuItem(menu, SWT.PUSH);
 			select.setText(LayoutExample.getResourceString("Select_All"));
 			select.setAccelerator(SWT.MOD1 + 'A');
-			select.addSelectionListener(widgetSelectedAdapter(event -> text.selectAll()));
+			select.addSelectionListener(widgetSelectedAdapter(_ -> text.selectAll()));
 			MenuItem copy = new MenuItem(menu, SWT.PUSH);
 			copy.setText(LayoutExample.getResourceString("Copy"));
 			copy.setAccelerator(SWT.MOD1 + 'C');
-			copy.addSelectionListener(widgetSelectedAdapter(event -> text.copy()));
+			copy.addSelectionListener(widgetSelectedAdapter(_ -> text.copy()));
 			MenuItem exit = new MenuItem(menu, SWT.PUSH);
 			exit.setText(LayoutExample.getResourceString("Exit"));
-			exit.addSelectionListener(widgetSelectedAdapter(event -> shell.close()));
+			exit.addSelectionListener(widgetSelectedAdapter(_ -> shell.close()));
 			editItem.setMenu(menu);
 
 			shell.pack();
@@ -328,7 +328,7 @@ abstract class Tab {
 		final Button preferredButton = new Button (controlGroup, SWT.CHECK);
 		preferredButton.setText (LayoutExample.getResourceString ("Preferred_Size"));
 		preferredButton.setSelection (false);
-		preferredButton.addSelectionListener (widgetSelectedAdapter(e -> {
+		preferredButton.addSelectionListener (widgetSelectedAdapter(_ -> {
 			resetEditors ();
 			GridData data = (GridData)layoutComposite.getLayoutData();
 			if (preferredButton.getSelection ()) {

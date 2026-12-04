@@ -219,7 +219,7 @@ public class Snippet341 {
 		GLCapabilities caps = GL.createCapabilities();
 		init(caps);
 
-		canvas.addListener(SWT.Resize, event -> {
+		canvas.addListener(SWT.Resize, _ -> {
 			Rectangle bounds = canvas.getBounds();
 			float fAspect = (float) bounds.width / (float) bounds.height;
 			canvas.setCurrent();
@@ -241,7 +241,7 @@ public class Snippet341 {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Capture");
-		button.addListener(SWT.Selection, event -> capture(canvas));
+		button.addListener(SWT.Selection, _ -> capture(canvas));
 
 		FormData formData = new FormData(640, 480);
 		formData.top = new FormAttachment(0, 0);
@@ -322,6 +322,6 @@ public class Snippet341 {
 		canvas.addListener(SWT.Paint, event -> event.gc.drawImage(image, 0, 0));
 		shell.pack();
 		shell.open();
-		shell.addListener(SWT.Dispose, event -> image.dispose());
+		shell.addListener(SWT.Dispose, _ -> image.dispose());
 	}
 }

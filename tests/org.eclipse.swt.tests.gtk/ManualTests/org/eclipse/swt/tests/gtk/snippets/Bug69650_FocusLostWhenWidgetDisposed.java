@@ -39,7 +39,7 @@ public class Bug69650_FocusLostWhenWidgetDisposed {
 		
 		final Text text2 = new Text(shell, SWT.BORDER);
 		text2.setBounds(80, 80, 200, 40);
-		text2.addListener(SWT.KeyDown, event -> {
+		text2.addListener(SWT.KeyDown, _ -> {
 			System.out.println("ok, here goes");
 			text2.dispose();
 		});

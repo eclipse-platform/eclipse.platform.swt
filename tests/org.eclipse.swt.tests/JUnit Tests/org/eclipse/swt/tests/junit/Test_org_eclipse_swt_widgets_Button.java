@@ -107,7 +107,7 @@ public void test_addSelectionListenerLorg_eclipse_swt_events_SelectionListener()
 @Test
 public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	listenerCalled = false;
-	SelectionListener listener = SelectionListener.widgetSelectedAdapter(e-> listenerCalled = true);
+	SelectionListener listener = SelectionListener.widgetSelectedAdapter(_-> listenerCalled = true);
 
 	button.addSelectionListener(listener);
 	button.notifyListeners(SWT.Selection, new Event());
@@ -356,7 +356,7 @@ public void test_setImageLorg_eclipse_swt_graphics_Image() {
 	button.setImage(null);
 	assertNull(button.getImage());
 
-	ImageGcDrawer noOpGcDrawer = (gc, width, height) -> {};
+	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image image = new Image(shell.getDisplay(), noOpGcDrawer, 10, 10);
 	button.setImage(image);
 	assertEquals(image, button.getImage());

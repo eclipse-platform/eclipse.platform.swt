@@ -129,7 +129,7 @@ public void test_addLjava_lang_StringI() {
 
 @Test
 public void test_addModifyListenerLorg_eclipse_swt_events_ModifyListener() {
-	ModifyListener listener = event -> listenerCalled = true;
+	ModifyListener listener = _ -> listenerCalled = true;
 	assertThrows(IllegalArgumentException.class, () -> combo.addModifyListener(null));
 
 	// test whether all content modifying API methods send a Modify event
@@ -194,7 +194,7 @@ public void test_addSelectionListenerLorg_eclipse_swt_events_SelectionListener()
 @Test
 public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	listenerCalled = false;
-	SelectionListener listener = SelectionListener.widgetSelectedAdapter(e-> listenerCalled = true);
+	SelectionListener listener = SelectionListener.widgetSelectedAdapter(_-> listenerCalled = true);
 
 	combo.addSelectionListener(listener);
 	combo.select(0);
@@ -403,7 +403,7 @@ public void test_getSelectionIndex() {
 public void test_getSelectionIndex_duringSelect() {
 	final AtomicInteger duringModification = new AtomicInteger(-2);
 	combo.add("abc");
-	combo.addListener(SWT.Modify, evt -> {
+	combo.addListener(SWT.Modify, _ -> {
 		duringModification.set(combo.getSelectionIndex());
 	});
 

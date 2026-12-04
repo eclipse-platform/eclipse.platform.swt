@@ -75,7 +75,7 @@ public void test_ConstructorLorg_eclipse_swt_widgets_CompositeI() {
 
 @Test
 public void test_addModifyListenerLorg_eclipse_swt_events_ModifyListener() {
-	ModifyListener listener = event -> listenerCalled = true;
+	ModifyListener listener = _ -> listenerCalled = true;
 	assertThrows(IllegalArgumentException.class, ()-> text.addModifyListener(null));
 
 	// test whether all content modifying API methods send a Modify event
@@ -119,7 +119,7 @@ public void test_addSelectionListenerLorg_eclipse_swt_events_SelectionListener()
 @Test
 public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	listenerCalled = false;
-	SelectionListener listener = SelectionListener.widgetSelectedAdapter(e -> listenerCalled = true);
+	SelectionListener listener = SelectionListener.widgetSelectedAdapter(_ -> listenerCalled = true);
 
 	text.addSelectionListener(listener);
 	text.setText("12345");
@@ -1675,7 +1675,7 @@ public void test_postedKeyBurstAfterArrowKey() throws InterruptedException {
 	shell.forceActive();
 	SwtTestUtil.processEvents(3000, () -> shell.getDisplay().getActiveShell() == shell);
 	Display display = Display.getDefault();
-	text.addModifyListener(e -> {
+	text.addModifyListener(_ -> {
 		long end = System.nanoTime() + 20_000_000L;
 		while (System.nanoTime() < end) {
 			// a Modify listener doing work, like a wizard deriving a location from the name

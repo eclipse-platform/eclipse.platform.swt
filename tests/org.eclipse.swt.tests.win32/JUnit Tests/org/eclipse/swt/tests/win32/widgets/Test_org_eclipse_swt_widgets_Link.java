@@ -66,8 +66,8 @@ public class Test_org_eclipse_swt_widgets_Link {
             final int[] eraseCount = {0};
             
             // Monitor paint events
-            link.addListener(SWT.Paint, e -> paintCount[0]++);
-            link.addListener(SWT.EraseItem, e -> eraseCount[0]++);
+            link.addListener(SWT.Paint, _ -> paintCount[0]++);
+            link.addListener(SWT.EraseItem, _ -> eraseCount[0]++);
             
             shell.setSize(300, 200);
             shell.open();

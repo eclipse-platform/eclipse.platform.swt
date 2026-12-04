@@ -219,8 +219,8 @@ class MenuTab extends Tab {
 
 		/* Add the listeners */
 		createButton.addSelectionListener(widgetSelectedAdapter(this::createButtonSelected));
-		closeAllButton.addSelectionListener(widgetSelectedAdapter(e -> closeAllShells ()));
-		subMenuButton.addSelectionListener(widgetSelectedAdapter(e -> subSubMenuButton.setEnabled (subMenuButton.getSelection ())));
+		closeAllButton.addSelectionListener(widgetSelectedAdapter(_ -> closeAllShells ()));
+		subMenuButton.addSelectionListener(widgetSelectedAdapter(_ -> subSubMenuButton.setEnabled (subMenuButton.getSelection ())));
 
 		/* Set the default state */
 		barButton.setSelection (true);

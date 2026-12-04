@@ -65,7 +65,7 @@ class ToolTipTab extends Tab {
 		toolTipGroup.setText ("ToolTip");
 		visibleButton = new Button(toolTipGroup, SWT.CHECK);
 		visibleButton.setText(ControlExample.getResourceString("Visible"));
-		visibleButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleWidgetVisibility ()));
+		visibleButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleWidgetVisibility ()));
 	}
 
 	/**
@@ -103,7 +103,7 @@ class ToolTipTab extends Tab {
 		 * its preferred size, and then resizes the shell, we
 		 * recalculate the preferred size correctly.
 		 */
-		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(e -> setExampleWidgetSize ()));
+		tabFolderPage.addControlListener(ControlListener.controlResizedAdapter(_ -> setExampleWidgetSize ()));
 
 		return tabFolderPage;
 	}
@@ -150,9 +150,9 @@ class ToolTipTab extends Tab {
 		showInTrayButton.setEnabled(tray != null);
 
 		/* Add the listeners */
-		autoHideButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleWidgetAutoHide ()));
-		showInTrayButton.addSelectionListener (widgetSelectedAdapter(event -> showExampleWidgetInTray ()));
-		shell.addDisposeListener(event -> disposeTrayItem());
+		autoHideButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleWidgetAutoHide ()));
+		showInTrayButton.addSelectionListener (widgetSelectedAdapter(_ -> showExampleWidgetInTray ()));
+		shell.addDisposeListener(_ -> disposeTrayItem());
 
 		/* Set the default state */
 		autoHideButton.setSelection(true);

@@ -63,7 +63,7 @@ class StackLayoutTab extends Tab {
 		/* Add TableEditors */
 		comboEditor = new TableEditor(table);
 		nameEditor = new TableEditor(table);
-		table.addMouseListener(MouseListener.mouseDownAdapter(e -> {
+		table.addMouseListener(MouseListener.mouseDownAdapter(_ -> {
 			resetEditors();
 			index = table.getSelectionIndex();
 			if (index == -1)
@@ -101,14 +101,14 @@ class StackLayoutTab extends Tab {
 		backButton.setText("<<");
 		backButton.setEnabled(false);
 		backButton.setLayoutData(new GridData (SWT.END, SWT.CENTER, false, false));
-		backButton.addSelectionListener(SelectionListener.widgetSelectedAdapter( e ->setTopControl (currentLayer - 1)));
+		backButton.addSelectionListener(SelectionListener.widgetSelectedAdapter( _ ->setTopControl (currentLayer - 1)));
 		topControl = new Label (columnGroup, SWT.BORDER);
 		topControl.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		advanceButton = new Button(columnGroup, SWT.PUSH);
 		advanceButton.setText(">>");
 		advanceButton.setEnabled(false);
 		advanceButton
-				.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> setTopControl(currentLayer + 1)));
+				.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> setTopControl(currentLayer + 1)));
 
 		/* Controls the margins of the StackLayout */
 		Group marginGroup = new Group(controlGroup, SWT.NONE);

@@ -53,7 +53,7 @@ public class Bug205199_LabelSetImageNull
 		this.label = new Label(shell,SWT.NONE);
 		Button button = new Button(shell,SWT.PUSH);
 		button.setText("click Me");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			if (state == 0) {
 				label.setImage(image);
 				label.setText("1. widget.text");

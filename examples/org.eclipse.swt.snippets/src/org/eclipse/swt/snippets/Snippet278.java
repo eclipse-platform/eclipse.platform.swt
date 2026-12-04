@@ -34,7 +34,7 @@ public static void main (String [] args) {
 	shell.setLayout (new FillLayout ());
 	final Label label = new Label (shell, SWT.NONE);
 	label.setText ("resize the Shell then hover over this Label");
-	label.addListener (SWT.MouseEnter, event -> {
+	label.addListener (SWT.MouseEnter, _ -> {
 		Point requiredSize = label.computeSize (SWT.DEFAULT, SWT.DEFAULT);
 		Point labelSize = label.getSize ();
 		boolean fullyVisible = requiredSize.x <= labelSize.x && requiredSize.y <= labelSize.y;

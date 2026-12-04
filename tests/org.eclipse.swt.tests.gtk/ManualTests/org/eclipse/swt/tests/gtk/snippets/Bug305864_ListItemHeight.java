@@ -60,7 +60,7 @@ public class Bug305864_ListItemHeight {
 
 		final Button button = new Button (shell, SWT.PUSH);
 		button.setText("Visible Items []");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			Rectangle rect = tree.getClientArea();
 			int itemHeight = tree.getItemHeight();
 			double visibleCount = ((double) rect.height) / itemHeight;
@@ -92,7 +92,7 @@ public class Bug305864_ListItemHeight {
 
 		final Button button = new Button (shell, SWT.PUSH);
 		button.setText("Visible Items []");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			Rectangle rect = list.getClientArea();
 			int itemHeight = list.getItemHeight();
 			double visibleCount = ((double) rect.height) / itemHeight;
@@ -120,7 +120,7 @@ public class Bug305864_ListItemHeight {
 		}
 		final Button button = new Button (shell, SWT.PUSH);
 		button.setText("Visible Items []");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			Rectangle rect = table.getClientArea();
 			int itemHeight = table.getItemHeight();
 			int headerHeight = table.getHeaderHeight();

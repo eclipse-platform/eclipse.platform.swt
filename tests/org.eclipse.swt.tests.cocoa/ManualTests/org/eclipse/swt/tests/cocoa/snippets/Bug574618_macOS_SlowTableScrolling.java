@@ -76,7 +76,7 @@ public class Bug574618_macOS_SlowTableScrolling {
 
 		button = new Button (shellTests, 0);
 		button.setText ("Open test Table");
-		button.addListener (SWT.Selection, event -> {
+		button.addListener (SWT.Selection, _ -> {
 			final Shell shell = new Shell (shellTests, SWT.SHELL_TRIM);
 			shell.setLayout (new GridLayout (1, true));
 
@@ -134,7 +134,7 @@ public class Bug574618_macOS_SlowTableScrolling {
 
 		button = new Button (shellTests, 0);
 		button.setText ("Test Table focus rings");
-		button.addListener (SWT.Selection, event -> {
+		button.addListener (SWT.Selection, _ -> {
 			final Shell shell = new Shell (shellTests, SWT.SHELL_TRIM);
 			shell.setLayout (new GridLayout (3, true));
 

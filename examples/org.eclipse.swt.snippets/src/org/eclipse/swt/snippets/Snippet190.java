@@ -48,7 +48,7 @@ public static void main (String [] args) {
 	spinner.setIncrement(10);
 	// set the seletion to 3.456
 	spinner.setSelection(3456);
-	spinner.addSelectionListener(widgetSelectedAdapter(e -> {
+	spinner.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int selection = spinner.getSelection();
 			int digits = spinner.getDigits();
 			System.out.println("Selection is " + (selection / Math.pow(10, digits)));

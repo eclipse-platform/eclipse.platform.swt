@@ -46,13 +46,13 @@ public class Snippet292 {
 		}
 		new Button(group, SWT.PUSH).setText("Button");
 		final Label label = new Label (shell, SWT.NONE);
-		label.addListener (SWT.Dispose, e -> {
+		label.addListener (SWT.Dispose, _ -> {
 			Image image = label.getImage ();
 			if (image != null) image.dispose ();
 		});
 		Button button = new Button (shell, SWT.PUSH);
 		button.setText ("Snapshot");
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			Image image = label.getImage ();
 			if (image != null) {
 				label.setImage(null);

@@ -41,7 +41,7 @@ public static void main(String [] args) {
 		display.dispose();
 		return;
 	}
-	browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+	browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 		final BrowserFunction function = new CustomFunction(browser, "mouseDownHappened");
 		browser.execute(SCRIPT);
 		browser.addLocationListener(new LocationAdapter() {

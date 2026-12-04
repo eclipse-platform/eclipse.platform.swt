@@ -35,7 +35,7 @@ public class Snippet344 {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Click me");
-		button.addSelectionListener(widgetSelectedAdapter(e -> {
+		button.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Shell shell2 = new Shell(SWT.TOOL | SWT.RESIZE | SWT.CLOSE | SWT.MAX);
 			shell2.setLayout(new GridLayout(1, false));
 			shell2.setText("Palette");

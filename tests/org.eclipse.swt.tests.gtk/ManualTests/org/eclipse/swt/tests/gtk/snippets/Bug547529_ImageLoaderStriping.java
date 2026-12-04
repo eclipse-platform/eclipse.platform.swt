@@ -47,7 +47,7 @@ public class Bug547529_ImageLoaderStriping {
 
 		Button button = new Button(composite, SWT.PUSH);
 		button.setText("Take Snapshot...");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			FileDialog dialog = new FileDialog(shell, SWT.SAVE);
 			dialog.setFilterExtensions(new String[] { "*.png" });
 			dialog.setFilterIndex(0);

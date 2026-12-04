@@ -97,7 +97,7 @@ class ScaleTab extends RangeTab {
 		incrementSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		incrementSpinner.addSelectionListener (widgetSelectedAdapter(e -> setWidgetIncrement ()));
+		incrementSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetIncrement ()));
 	}
 
 	/**
@@ -121,7 +121,7 @@ class ScaleTab extends RangeTab {
 		pageIncrementSpinner.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
 
 		/* Add the listeners */
-		pageIncrementSpinner.addSelectionListener (widgetSelectedAdapter(event -> setWidgetPageIncrement ()));
+		pageIncrementSpinner.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetPageIncrement ()));
 	}
 
 	/**

@@ -36,7 +36,7 @@ public class Bug278882_ToolBarBackgroundImageTest {
 	final ToolBar toolBar = new ToolBar(shell, SWT.FLAT);
 	GridData data = new GridData(SWT.FILL, SWT.CENTER, true, false);
 	toolBar.setLayoutData(data);
-	toolBar.addListener(SWT.Resize, event -> {
+	toolBar.addListener(SWT.Resize, _ -> {
 		Image originalImage = toolBar.getBackgroundImage();
 
 		Point p = toolBar.getSize();

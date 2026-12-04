@@ -35,10 +35,10 @@ public static void main (String [] args) {
 	System.out.println(tree.getTopItem().getText());
 	Rectangle clientArea = shell.getClientArea ();
 	tree.setBounds (clientArea.x, clientArea.y, 100, 100);
-	tree.addListener (SWT.MouseWheel, e -> {
+	tree.addListener (SWT.MouseWheel, _ -> {
 		System.out.println(tree.getTopItem().getText());
 	});
-	tree.addListener (SWT.Selection, e -> {
+	tree.addListener (SWT.Selection, _ -> {
 		System.out.println(tree.getTopItem().getText());
 	});
 	tree.setTopItem(tree.getItem(20));

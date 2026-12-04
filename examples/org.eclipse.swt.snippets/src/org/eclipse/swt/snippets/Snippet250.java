@@ -36,14 +36,14 @@ public static void main (String [] args) {
 	shell.setLayout (new RowLayout ());
 
 	DateTime calendar = new DateTime (shell, SWT.CALENDAR | SWT.CALENDAR_WEEKNUMBERS);
-	calendar.addSelectionListener (widgetSelectedAdapter(e -> System.out.println ("calendar date changed")));
+	calendar.addSelectionListener (widgetSelectedAdapter(_ -> System.out.println ("calendar date changed")));
 
 	DateTime calendarDropDown = new DateTime (shell, SWT.DROP_DOWN | SWT.CALENDAR_WEEKNUMBERS);
 	calendarDropDown.addSelectionListener (
-		widgetSelectedAdapter(e -> System.out.println ("calendar date changed via drop-down")));
+		widgetSelectedAdapter(_ -> System.out.println ("calendar date changed via drop-down")));
 
 	DateTime time = new DateTime (shell, SWT.TIME);
-	time.addSelectionListener (widgetSelectedAdapter(e -> System.out.println ("time changed")));
+	time.addSelectionListener (widgetSelectedAdapter(_ -> System.out.println ("time changed")));
 
 	shell.pack ();
 	shell.open ();

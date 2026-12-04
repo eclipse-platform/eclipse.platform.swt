@@ -106,7 +106,7 @@ public class Bug475784_TransparentComposite extends Shell
 		gdDataButton.verticalAlignment = SWT.BOTTOM;
 		gdDataButton.grabExcessVerticalSpace = true;
 		btnNewButton.setLayoutData(gdDataButton);
-		btnNewButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		btnNewButton.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			int width = composite.getSize().x;
 			int height = composite.getSize().y - btnNewButton.getSize().y - 10;
 			overlay.setSize(width, height);

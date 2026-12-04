@@ -74,7 +74,7 @@ class CoolBarTab extends Tab {
 		lockedButton.setText (ControlExample.getResourceString("Locked"));
 
 		/* Add the listeners */
-		lockedButton.addSelectionListener (widgetSelectedAdapter(event -> setWidgetLocked ()));
+		lockedButton.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetLocked ()));
 	}
 
 	/**
@@ -227,7 +227,7 @@ class CoolBarTab extends Tab {
 		}
 
 		/* Add a listener to resize the group box to match the coolbar */
-		coolBar.addListener(SWT.Resize, event -> exampleGroup.layout());
+		coolBar.addListener(SWT.Resize, _ -> exampleGroup.layout());
 	}
 
 	/**
@@ -347,7 +347,7 @@ class CoolBarTab extends Tab {
 			if (menu == null) {
 				// Lazy create the menu.
 				menu = new Menu(shell, SWT.POP_UP | (coolBar.getStyle() & (SWT.RIGHT_TO_LEFT | SWT.LEFT_TO_RIGHT)));
-				menu.addMenuListener(menuHiddenAdapter(e ->	visible = false));
+				menu.addMenuListener(menuHiddenAdapter(_ ->	visible = false));
 				for (int i = 0; i < 9; ++i) {
 					final String text = ControlExample.getResourceString("DropDownData_" + i);
 					if (!text.isEmpty()) {
@@ -357,7 +357,7 @@ class CoolBarTab extends Tab {
 						 * Add a menu selection listener so that the menu is hidden
 						 * when the user selects an item from the drop down menu.
 						 */
-						menuItem.addSelectionListener(widgetSelectedAdapter(e -> setMenuVisible(false)));
+						menuItem.addSelectionListener(widgetSelectedAdapter(_ -> setMenuVisible(false)));
 					} else {
 						new MenuItem(menu, SWT.SEPARATOR);
 					}

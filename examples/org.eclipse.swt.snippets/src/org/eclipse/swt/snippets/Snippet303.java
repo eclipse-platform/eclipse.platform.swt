@@ -46,7 +46,7 @@ public static void main(String [] args) {
 		display.dispose();
 		return;
 	}
-	browser.addProgressListener(ProgressListener.completedAdapter(event ->	browser.execute(SCRIPT)));
+	browser.addProgressListener(ProgressListener.completedAdapter(_ ->	browser.execute(SCRIPT)));
 	browser.addStatusTextListener(event -> {
 		if (event.text.startsWith("MOUSEDOWN: ")) {
 			System.out.println(event.text);

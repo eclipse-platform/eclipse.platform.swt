@@ -149,7 +149,7 @@ public final class Issue0400_WaylandDifferentDndMouseEvents {
 			});
 
 			// 'DragDetect' listener is necessary to trigger the problem
-			composite.addListener(SWT.DragDetect, event -> {
+			composite.addListener(SWT.DragDetect, _ -> {
 			});
 		}
 

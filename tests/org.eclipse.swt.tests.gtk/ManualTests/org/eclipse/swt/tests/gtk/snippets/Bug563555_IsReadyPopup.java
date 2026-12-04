@@ -36,13 +36,13 @@ public class Bug563555_IsReadyPopup {
 
 			Button button = new Button(shell, SWT.NONE);
 			button.setText("Hide");
-			button.addListener(SWT.Selection, e -> shell.setVisible(false));
+			button.addListener(SWT.Selection, _ -> shell.setVisible(false));
 
 			int shellY = y + i*shellCy;
 			shell.setBounds(x, shellY, cx, shellCy);
 			shell.open();
 
-			shell.addListener(SWT.Activate, e -> {
+			shell.addListener(SWT.Activate, _ -> {
 				System.out.format("%s was activated\n", shellName);
 			});
 

@@ -52,7 +52,7 @@ public class Snippet282 {
 		buttons.setLayout(new GridLayout(4, true));
 		Button button = new Button(buttons, SWT.PUSH);
 		button.setText("Open");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			FileDialog dialog = new FileDialog (shell, SWT.OPEN);
 			dialog.setText("Open an image file or cancel");
 			String string = dialog.open ();
@@ -68,7 +68,7 @@ public class Snippet282 {
 
 		button = new Button(buttons, SWT.PUSH);
 		button.setText("Copy");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			Image image = imageButton.getImage();
 			if (image != null) {
 				ImageTransfer imageTransfer = ImageTransfer.getInstance();
@@ -80,7 +80,7 @@ public class Snippet282 {
 
 		button = new Button(buttons, SWT.PUSH);
 		button.setText("Paste");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			ImageData imageData = (ImageData)clipboard.getContents(ImageTransfer.getInstance());
 			if (imageData != null) {
 				imageButton.setText("");
@@ -104,7 +104,7 @@ public class Snippet282 {
 
 		button = new Button(buttons, SWT.PUSH);
 		button.setText("Clear");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			imageButton.setText("");
 			Image image = imageButton.getImage();
 			if (image != null) image.dispose();

@@ -38,7 +38,7 @@ public class Bug133691_PaintItemColumnWidth {
 		Button button = new Button(shell, SWT.PUSH);
 		button.setBounds(10,230,200,30);
 		button.setText("Add PaintItem Listener");
-		button.addListener(SWT.Selection, event -> tree.addListener(SWT.PaintItem, event1 -> {
+		button.addListener(SWT.Selection, _ -> tree.addListener(SWT.PaintItem, _ -> {
 			// do nothing
 		}));
 		shell.open();

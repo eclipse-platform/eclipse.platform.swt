@@ -36,7 +36,7 @@ public static void main(String[] args) {
 	Combo combo = new Combo(shell, SWT.NONE);
 	combo.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 	combo.setText("Here is some text");
-	combo.addSelectionListener(widgetDefaultSelectedAdapter(e -> System.out.println("Combo default selected (overrides default button)")));
+	combo.addSelectionListener(widgetDefaultSelectedAdapter(_ -> System.out.println("Combo default selected (overrides default button)")));
 	combo.addTraverseListener(e -> {
 		if (e.detail == SWT.TRAVERSE_RETURN) {
 			e.doit = false;
@@ -45,7 +45,7 @@ public static void main(String[] args) {
 	});
 	Button button = new Button(shell, SWT.PUSH);
 	button.setText("Ok");
-	button.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("Button selected")));
+	button.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("Button selected")));
 	shell.setDefaultButton(button);
 	shell.pack();
 	shell.open();

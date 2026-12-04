@@ -46,7 +46,7 @@ public static void main (String [] args) {
 	browser.setText (createHTML ());
 	final BrowserFunction function = new CustomFunction (browser, "theJavaFunction");
 
-	browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+	browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 		browser.addLocationListener(new LocationAdapter() {
 			@Override
 			public void changed(LocationEvent event) {

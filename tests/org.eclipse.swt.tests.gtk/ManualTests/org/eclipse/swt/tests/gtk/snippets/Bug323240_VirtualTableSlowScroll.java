@@ -63,7 +63,7 @@ public static void main(String[] args) {
 
 
 	final Label label = new Label(shell, SWT.NONE);
-	button.addListener (SWT.Selection, event -> {
+	button.addListener (SWT.Selection, _ -> {
 		long t1 = System.currentTimeMillis ();
 		table.setItemCount (COUNT);
 		long t2 = System.currentTimeMillis ();

@@ -37,7 +37,7 @@ public class Bug202013_ShellControlDisposed {
 		c.setLayout(new FillLayout());
 
 		Button b = new Button(c, SWT.PUSH);
-		b.addListener(SWT.Selection, event -> c.dispose());
+		b.addListener(SWT.Selection, _ -> c.dispose());
 
 		shell.open();
 

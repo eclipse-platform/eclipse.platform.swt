@@ -58,7 +58,7 @@ public class Snippet181 {
 		}
 		Button b = new Button(shell, SWT.PUSH);
 		b.setText("invert column order");
-		b.addListener(SWT.Selection, e -> {
+		b.addListener(SWT.Selection, _ -> {
 			int[] order = table.getColumnOrder();
 			for (int i = 0; i < order.length / 2; i++) {
 				int temp = order[i];

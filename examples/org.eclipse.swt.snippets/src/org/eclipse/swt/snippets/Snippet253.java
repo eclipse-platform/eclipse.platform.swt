@@ -38,7 +38,7 @@ public class Snippet253 {
 		}
 		final Button button = new Button (shell, SWT.PUSH);
 		button.setText ("Visible Items []");
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			Rectangle rect = table.getClientArea ();
 			int itemHeight = table.getItemHeight ();
 			int headerHeight = table.getHeaderHeight ();

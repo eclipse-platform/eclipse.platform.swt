@@ -96,7 +96,7 @@ public class Bug529534_CTabFolder_topRight_wrapped {
 
 	private static Image image(Display display, int shapeColor) {
 		Rectangle bounds = new Rectangle(0, 0, 16, 16);
-		final ImageGcDrawer imageGcDrawer = (gc, width, height) -> {
+		final ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 			gc.setBackground(display.getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
 			gc.fillRectangle(bounds);
 			gc.setBackground(display.getSystemColor(shapeColor));

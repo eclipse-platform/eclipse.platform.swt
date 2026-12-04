@@ -49,18 +49,18 @@ public class Bug306067_DesktopEffectShellEvent {
 		dropDownShell = new Shell(shell, SWT.ON_TOP | SWT.DROP_DOWN);
 		dropDownShell.setLayout(new RowLayout());
 		dropDownShell.setVisible(false);
-		dropDownShell.addListener(SWT.Deactivate, event -> {
+		dropDownShell.addListener(SWT.Deactivate, _ -> {
 			System.out.println("dropDownShell entering Deactivate event handler and will hide the dropdown shell");
 			hideDropDown();
 		});
 
-		dropDownShell.addListener(SWT.Close, event -> hideDropDown());
+		dropDownShell.addListener(SWT.Close, _ -> hideDropDown());
 
 
 		// create the button
 		button = new Button(shell, SWT.PUSH);
 		button.setText("Open");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			if (!dropDownShell.isVisible()) {
 				System.out
 						.println("Open button entering widgetSelected event handler and will show the dropdown shell");
@@ -85,7 +85,7 @@ public class Bug306067_DesktopEffectShellEvent {
 
 
 		shell.setSize(300, 300);
-		shell.addDisposeListener(e -> {
+		shell.addDisposeListener(_ -> {
 			if (dropDownShell != null && !dropDownShell.isDisposed()) {
 				dropDownShell.dispose();
 				dropDownShell = null;

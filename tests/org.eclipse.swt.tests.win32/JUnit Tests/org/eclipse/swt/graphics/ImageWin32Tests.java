@@ -54,7 +54,7 @@ public class ImageWin32Tests {
 
 	@Test
 	public void testImageDataForDifferentFractionalZoomsShouldBeDifferent() {
-		ImageGcDrawer noOpGcDrawer = (gc, height, width) -> {};
+		ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 		Image image = new Image(display, noOpGcDrawer, 10, 10);
 		int zoom1 = 125;
 		int zoom2 = 150;
@@ -68,7 +68,7 @@ public class ImageWin32Tests {
 
 	@Test
 	public void testImageShouldHaveDimesionAsPerZoomLevel() {
-		ImageGcDrawer noOpGcDrawer = (gc, height, width) -> {};
+		ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 		int zoom = DPIUtil.getDeviceZoom();
 		int scalingFactor = 2;
 		Image image = new Image(display, noOpGcDrawer, 10, 10);

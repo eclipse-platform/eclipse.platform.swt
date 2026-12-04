@@ -34,7 +34,7 @@ public class Bug114003_MaximizedShellLocation
 		b.setLayoutData (new RowData (100, SWT.DEFAULT));
 
 		b.setText("hide");
-		b.addSelectionListener(SelectionListener.widgetSelectedAdapter(arg0 -> {
+		b.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			shell.setVisible(false);
 			new Thread() {
 				@Override

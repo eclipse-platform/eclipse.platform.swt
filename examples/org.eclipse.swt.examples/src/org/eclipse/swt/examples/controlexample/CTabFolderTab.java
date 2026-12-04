@@ -89,19 +89,19 @@ class CTabFolderTab extends Tab {
 		tabHeightDefault = new Button(tabHeightGroup, SWT.RADIO);
 		tabHeightDefault.setText(ControlExample.getResourceString("Preferred"));
 		tabHeightDefault.setSelection(true);
-		tabHeightDefault.addSelectionListener (widgetSelectedAdapter(event -> setTabHeight(SWT.DEFAULT)));
+		tabHeightDefault.addSelectionListener (widgetSelectedAdapter(_ -> setTabHeight(SWT.DEFAULT)));
 
 		tabHeightSmall = new Button(tabHeightGroup, SWT.RADIO);
 		tabHeightSmall.setText("8");
-		tabHeightSmall.addSelectionListener (widgetSelectedAdapter(event -> setTabHeight(Integer.parseInt(tabHeightSmall.getText()))));
+		tabHeightSmall.addSelectionListener (widgetSelectedAdapter(_ -> setTabHeight(Integer.parseInt(tabHeightSmall.getText()))));
 
 		tabHeightMedium = new Button(tabHeightGroup, SWT.RADIO);
 		tabHeightMedium.setText("20");
-		tabHeightMedium.addSelectionListener (widgetSelectedAdapter(event -> setTabHeight(Integer.parseInt(tabHeightMedium.getText()))));
+		tabHeightMedium.addSelectionListener (widgetSelectedAdapter(_ -> setTabHeight(Integer.parseInt(tabHeightMedium.getText()))));
 
 		tabHeightLarge = new Button(tabHeightGroup, SWT.RADIO);
 		tabHeightLarge.setText("45");
-		tabHeightLarge.addSelectionListener (widgetSelectedAdapter(event -> setTabHeight(Integer.parseInt(tabHeightLarge.getText()))));
+		tabHeightLarge.addSelectionListener (widgetSelectedAdapter(_ -> setTabHeight(Integer.parseInt(tabHeightLarge.getText()))));
 	}
 
 	/**
@@ -122,7 +122,7 @@ class CTabFolderTab extends Tab {
 		item = new TableItem(colorAndFontTable, SWT.None);
 		item.setText(ControlExample.getResourceString ("Item_Background_Color"));
 
-		shell.addDisposeListener(event -> {
+		shell.addDisposeListener(_ -> {
 			if (itemFont != null) itemFont.dispose();
 			selectionBackgroundColor = null;
 			selectionForegroundColor = null;
@@ -204,40 +204,40 @@ class CTabFolderTab extends Tab {
 		singleTabButton = new Button (otherGroup, SWT.CHECK);
 		singleTabButton.setText (ControlExample.getResourceString("Set_Single_Tabs"));
 		singleTabButton.setSelection(false);
-		singleTabButton.addSelectionListener (widgetSelectedAdapter(event -> setSingleTabs()));
+		singleTabButton.addSelectionListener (widgetSelectedAdapter(_ -> setSingleTabs()));
 
 		showMinButton = new Button (otherGroup, SWT.CHECK);
 		showMinButton.setText (ControlExample.getResourceString("Set_Min_Visible"));
 		showMinButton.setSelection(false);
-		showMinButton.addSelectionListener (widgetSelectedAdapter(event -> setMinimizeVisible()));
+		showMinButton.addSelectionListener (widgetSelectedAdapter(_ -> setMinimizeVisible()));
 
 		showMaxButton = new Button (otherGroup, SWT.CHECK);
 		showMaxButton.setText (ControlExample.getResourceString("Set_Max_Visible"));
 		showMaxButton.setSelection(false);
-		showMaxButton.addSelectionListener (widgetSelectedAdapter(event -> setMaximizeVisible()));
+		showMaxButton.addSelectionListener (widgetSelectedAdapter(_ -> setMaximizeVisible()));
 
 		topRightButton = new Button (otherGroup, SWT.CHECK);
 		topRightButton.setText (ControlExample.getResourceString("Set_Top_Right"));
 		topRightButton.setSelection(false);
-		topRightButton.addSelectionListener (widgetSelectedAdapter(event -> setTopRight()));
+		topRightButton.addSelectionListener (widgetSelectedAdapter(_ -> setTopRight()));
 
 		imageButton = new Button (otherGroup, SWT.CHECK);
 		imageButton.setText (ControlExample.getResourceString("Set_Image"));
-		imageButton.addSelectionListener (widgetSelectedAdapter(event -> setImages()));
+		imageButton.addSelectionListener (widgetSelectedAdapter(_ -> setImages()));
 
 		unselectedImageButton = new Button (otherGroup, SWT.CHECK);
 		unselectedImageButton.setText (ControlExample.getResourceString("Set_Unselected_Image_Visible"));
 		unselectedImageButton.setSelection(true);
-		unselectedImageButton.addSelectionListener (widgetSelectedAdapter(event -> setUnselectedImageVisible()));
+		unselectedImageButton.addSelectionListener (widgetSelectedAdapter(_ -> setUnselectedImageVisible()));
 		unselectedCloseButton = new Button (otherGroup, SWT.CHECK);
 		unselectedCloseButton.setText (ControlExample.getResourceString("Set_Unselected_Close_Visible"));
 		unselectedCloseButton.setSelection(true);
-		unselectedCloseButton.addSelectionListener (widgetSelectedAdapter(event -> setUnselectedCloseVisible()));
+		unselectedCloseButton.addSelectionListener (widgetSelectedAdapter(_ -> setUnselectedCloseVisible()));
 
 		activateMRUButton = new Button (otherGroup, SWT.CHECK);
 		activateMRUButton.setText (ControlExample.getResourceString("Set_MRU_Active"));
 		activateMRUButton.setSelection(false);
-		activateMRUButton.addSelectionListener (widgetSelectedAdapter(event -> setMRUActive()));
+		activateMRUButton.addSelectionListener (widgetSelectedAdapter(_ -> setMRUActive()));
 
 	}
 
@@ -278,7 +278,7 @@ class CTabFolderTab extends Tab {
 			text.setText(ControlExample.getResourceString("CTabItem_content") + ": " + i);
 			item.setControl(text);
 		}
-		tabFolder1.addListener(SWT.Selection, event -> lastSelectedTab = tabFolder1.getSelectionIndex());
+		tabFolder1.addListener(SWT.Selection, _ -> lastSelectedTab = tabFolder1.getSelectionIndex());
 
 		/* If we have saved state, restore it */
 		tabFolder1.setSelection(lastSelectedTab);

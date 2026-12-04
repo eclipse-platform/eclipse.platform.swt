@@ -85,7 +85,7 @@ public void createControlPanel(Composite parent) {
 	aliasCombo.add("DEFAULT");
 	aliasCombo.add("ON");
 	aliasCombo.select(0);
-	aliasCombo.addListener(SWT.Selection, event -> example.redraw());
+	aliasCombo.addListener(SWT.Selection, _ -> example.redraw());
 
 	ColorMenu cm = new ColorMenu();
 	cm.setColorItems(true);

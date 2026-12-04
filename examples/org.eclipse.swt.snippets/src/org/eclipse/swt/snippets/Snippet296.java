@@ -69,7 +69,7 @@ public static void main (String[] args) {
 	 * The following listener ensures that a newly-selected item
 	 * in the Tree is always visible.
 	 */
-	tree.addSelectionListener(widgetSelectedAdapter(e->  {
+	tree.addSelectionListener(widgetSelectedAdapter(_->  {
 			TreeItem [] selectedItems = tree.getSelection();
 			if (selectedItems.length > 0) {
 				Rectangle itemRect = selectedItems[0].getBounds();
@@ -99,11 +99,11 @@ public static void main (String[] args) {
 	Button downButton = new Button (shell, SWT.PUSH);
 	downButton.setBounds (10, 220, 120, 30);
 	downButton.setText ("Down 10px");
-	downButton.addListener (SWT.Selection, event -> sc.setOrigin (0, sc.getOrigin ().y + 10));
+	downButton.addListener (SWT.Selection, _ -> sc.setOrigin (0, sc.getOrigin ().y + 10));
 	Button upButton = new Button (shell, SWT.PUSH);
 	upButton.setBounds (140, 220, 120, 30);
 	upButton.setText ("Up 10px");
-	upButton.addListener (SWT.Selection, event -> sc.setOrigin (0, sc.getOrigin ().y - 10));
+	upButton.addListener (SWT.Selection, _ -> sc.setOrigin (0, sc.getOrigin ().y - 10));
 	shell.open ();
 	while (!shell.isDisposed ()) {
 		if (!display.readAndDispatch ()) display.sleep ();

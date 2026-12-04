@@ -165,7 +165,7 @@ public class Bug561444_JvmCrash_SetRedraw {
 
 		button = new Button(grpTests, SWT.NONE);
 		button.setText("(C) Paint via GC()");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			for (Control control : testControls) {
 				paintRightSide(control);
 			}
@@ -173,7 +173,7 @@ public class Bug561444_JvmCrash_SetRedraw {
 
 		button = new Button(grpTests, SWT.NONE);
 		button.setText("(D) Invoke Control.redraw()");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			for (Control control : testControls) {
 				control.redraw();
 			}
@@ -181,7 +181,7 @@ public class Bug561444_JvmCrash_SetRedraw {
 
 		button = new Button(grpTests, SWT.NONE);
 		button.setText("(E) Invoke Text.setCursor()");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			for (Control control : testControls) {
 				control.setCursor(new Cursor(display, SWT.CURSOR_HAND));
 			}

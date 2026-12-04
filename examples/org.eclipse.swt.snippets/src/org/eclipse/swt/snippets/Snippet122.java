@@ -43,7 +43,7 @@ public static void main(String[] args) {
 	Menu menu = new Menu(shell, SWT.POP_UP);
 	final MenuItem copyItem = new MenuItem(menu, SWT.PUSH);
 	copyItem.setText("Copy");
-	copyItem.addSelectionListener(widgetSelectedAdapter(e -> {
+	copyItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			String selection = text.getSelectionText();
 			if (selection.length() == 0) {
 				return;
@@ -55,13 +55,13 @@ public static void main(String[] args) {
 
 	final MenuItem pasteItem = new MenuItem(menu, SWT.PUSH);
 	pasteItem.setText ("Paste");
-	pasteItem.addSelectionListener(widgetSelectedAdapter(e -> {
+	pasteItem.addSelectionListener(widgetSelectedAdapter(_ -> {
 			String string = (String) (cb.getContents(TextTransfer.getInstance()));
 			if (string != null) {
 				text.insert(string);
 			}
 		}));
-	menu.addMenuListener(MenuListener.menuShownAdapter(e -> {
+	menu.addMenuListener(MenuListener.menuShownAdapter(_ -> {
 		// is copy valid?
 		String selection = text.getSelectionText();
 		copyItem.setEnabled(selection.length() > 0);

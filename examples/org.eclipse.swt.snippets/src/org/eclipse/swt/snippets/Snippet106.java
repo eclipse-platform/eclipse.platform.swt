@@ -48,7 +48,7 @@ public static void main (String [] args) {
 	Button button = new Button (shell, SWT.PUSH);
 	final int index = 1;
 	button.setText ("Insert Column " + index + "a");
-	button.addListener (SWT.Selection, e -> {
+	button.addListener (SWT.Selection, _ -> {
 		TableColumn column = new TableColumn (table, SWT.NONE, index);
 		column.setText ("Column " + index + "a");
 		TableItem [] items = table.getItems ();

@@ -50,7 +50,7 @@ public static void main (String [] args) {
 	labelData.left = new FormAttachment (0, 0);
 	labelData.right = new FormAttachment (100, 0);
 	label.setLayoutData (labelData);
-	shell.addListener (SWT.Resize, e -> {
+	shell.addListener (SWT.Resize, _ -> {
 		Rectangle rect = shell.getClientArea ();
 		labelData.width = rect.width - insetX * 2;
 		shell.layout ();

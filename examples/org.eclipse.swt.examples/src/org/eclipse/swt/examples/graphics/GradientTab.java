@@ -133,7 +133,7 @@ public void createControlPanel(final Composite parent) {
 	ToolItem swapItem = new ToolItem(toolBar, SWT.PUSH);
 	swapItem.setText(GraphicsExample.getResourceString("SwapColors")); //$NON-NLS-1$
 	swapItem.setImage(example.loadImage(display, "swap.gif"));
-	swapItem.addListener(SWT.Selection, event -> {
+	swapItem.addListener(SWT.Selection, _ -> {
 		GraphicsBackground tmp = colorGB1;
 		colorGB1 = colorGB2;
 		colorGB2 = tmp;

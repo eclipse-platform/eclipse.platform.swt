@@ -70,7 +70,7 @@ public class Snippet391 {
 		sizeSpinner.setMinimum(1);
 		sizeSpinner.setMaximum(50);
 		sizeSpinner.setSelection(boxSizeCm);
-		sizeSpinner.addListener(SWT.Selection, e -> {
+		sizeSpinner.addListener(SWT.Selection, _ -> {
 			boxSizeCm = sizeSpinner.getSelection();
 			canvas.redraw();
 		});
@@ -81,7 +81,7 @@ public class Snippet391 {
 		GridData checkboxData = new GridData();
 		checkboxData.horizontalSpan = 2;
 		zoomCheckbox.setLayoutData(checkboxData);
-		zoomCheckbox.addListener(SWT.Selection, e -> {
+		zoomCheckbox.addListener(SWT.Selection, _ -> {
 			considerMonitorZoom = zoomCheckbox.getSelection();
 			canvas.redraw();
 		});
@@ -101,10 +101,10 @@ public class Snippet391 {
 		Button controlPrintRadio = new Button(modeGroup, SWT.RADIO);
 		controlPrintRadio.setText("Control Print");
 
-		directPaintRadio.addListener(SWT.Selection, e -> {
+		directPaintRadio.addListener(SWT.Selection, _ -> {
 			useControlPrint = !directPaintRadio.getSelection();
 		});
-		controlPrintRadio.addListener(SWT.Selection, e -> {
+		controlPrintRadio.addListener(SWT.Selection, _ -> {
 			useControlPrint = controlPrintRadio.getSelection();
 		});
 
@@ -120,7 +120,7 @@ public class Snippet391 {
 		GridData printData = new GridData(SWT.FILL, SWT.CENTER, true, false);
 		printData.horizontalSpan = 2;
 		printButton.setLayoutData(printData);
-		printButton.addListener(SWT.Selection, e -> printToPrinter(shell, canvas));
+		printButton.addListener(SWT.Selection, _ -> printToPrinter(shell, canvas));
 
 		// Create PDF button
 		Button pdfButton = new Button(controlPanel, SWT.PUSH);
@@ -128,7 +128,7 @@ public class Snippet391 {
 		GridData pdfData = new GridData(SWT.FILL, SWT.CENTER, true, false);
 		pdfData.horizontalSpan = 2;
 		pdfButton.setLayoutData(pdfData);
-		pdfButton.addListener(SWT.Selection, e -> createPdf(shell, canvas));
+		pdfButton.addListener(SWT.Selection, _ -> createPdf(shell, canvas));
 
 		shell.setSize(800, 600);
 		shell.open();

@@ -38,7 +38,7 @@ public static void main (String [] args) {
 
 	Button open = new Button (shell, SWT.PUSH);
 	open.setText ("Prompt for a String");
-	open.addSelectionListener(widgetSelectedAdapter(e -> {
+	open.addSelectionListener(widgetSelectedAdapter(_ -> {
 		final Shell dialog = new Shell (shell, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
 		dialog.setText("Dialog Shell");
 		FormLayout formLayout = new FormLayout ();
@@ -59,7 +59,7 @@ public static void main (String [] args) {
 		data.right = new FormAttachment (100, 0);
 		data.bottom = new FormAttachment (100, 0);
 		cancel.setLayoutData (data);
-		cancel.addSelectionListener (widgetSelectedAdapter(event -> {
+		cancel.addSelectionListener (widgetSelectedAdapter(_ -> {
 			System.out.println("User cancelled dialog");
 			dialog.close ();
 		}));
@@ -80,7 +80,7 @@ public static void main (String [] args) {
 		data.right = new FormAttachment (cancel, 0, SWT.DEFAULT);
 		data.bottom = new FormAttachment (100, 0);
 		ok.setLayoutData (data);
-		ok.addSelectionListener (widgetSelectedAdapter(event -> {
+		ok.addSelectionListener (widgetSelectedAdapter(_ -> {
 			System.out.println ("User typed: " + text.getText ());
 			dialog.close ();
 		}));

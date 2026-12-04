@@ -37,7 +37,7 @@ public class Snippet310 {
 		spinner.setValues(0, -100, 100, 0, 1, 10);
 		spinner.setLayoutData(new GridData(200, SWT.DEFAULT));
 		final ToolTip toolTip = new ToolTip(shell, SWT.BALLOON | SWT.ICON_WARNING);
-		spinner.addModifyListener(e -> {
+		spinner.addModifyListener(_ -> {
 			String string = spinner.getText();
 			String message = null;
 			try {

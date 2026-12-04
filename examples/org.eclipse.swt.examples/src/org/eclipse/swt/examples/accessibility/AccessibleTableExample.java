@@ -84,7 +84,7 @@ public class AccessibleTableExample {
 		btnGroup.setLayout(new FillLayout(SWT.VERTICAL));
 		Button btn = new Button(btnGroup, SWT.PUSH);
 		btn.setText("Add rows");
-		btn.addSelectionListener(widgetSelectedAdapter(e -> {
+		btn.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int currSize = table1.getItemCount();
 			int colCount = table1.getColumnCount();
 			CTableItem item = new CTableItem(table1, SWT.NONE);
@@ -97,7 +97,7 @@ public class AccessibleTableExample {
 		}));
 		btn = new Button(btnGroup, SWT.PUSH);
 		btn.setText("Remove rows");
-		btn.addSelectionListener(widgetSelectedAdapter(e -> {
+		btn.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int currSize = table1.getItemCount();
 			if (currSize > 0) {
 				table1.remove(currSize - 1);
@@ -105,7 +105,7 @@ public class AccessibleTableExample {
 		}));
 		btn = new Button(btnGroup, SWT.PUSH);
 		btn.setText("Remove selected rows");
-		btn.addSelectionListener(widgetSelectedAdapter(e -> {
+		btn.addSelectionListener(widgetSelectedAdapter(_ -> {
 			CTableItem[] selectedItems = table1.getSelection();
 			for (CTableItem selectedItem : selectedItems) {
 				selectedItem.dispose();
@@ -113,7 +113,7 @@ public class AccessibleTableExample {
 		}));
 		btn = new Button(btnGroup, SWT.PUSH);
 		btn.setText("Add column");
-		btn.addSelectionListener(widgetSelectedAdapter(e -> {
+		btn.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int currSize = table1.getColumnCount();
 			CTableColumn item = new CTableColumn(table1, SWT.NONE);
 			item.setText("Col " + currSize);
@@ -122,7 +122,7 @@ public class AccessibleTableExample {
 		btn = new Button(btnGroup, SWT.PUSH);
 		btn.setText("Remove last column");
 
-		btn.addSelectionListener(widgetSelectedAdapter(e -> {
+		btn.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int colCount = table1.getColumnCount();
 			if (colCount > 0) {
 				CTableColumn column = table1.getColumn(colCount - 1);

@@ -30,7 +30,7 @@ public class Bug573932_JvmCrash_TableColumn {
 
 		Button btnTestCrash = new Button(shell, 0);
 		btnTestCrash.setText ("Test crash (fixed in Bug 573932)");
-		btnTestCrash.addListener (SWT.Selection, e -> {
+		btnTestCrash.addListener (SWT.Selection, _ -> {
 			final Shell shellTest = new Shell (display);
 			shellTest.setLayout (new GridLayout ());
 
@@ -59,7 +59,7 @@ public class Bug573932_JvmCrash_TableColumn {
 
 			Button button = new Button(shellTest, 0);
 			button.setText ("Click me to crash");
-			button.addListener (SWT.Selection, e2 -> {
+			button.addListener (SWT.Selection, _ -> {
 				table.clearAll ();
 				new TableColumn (table, 0);
 			});
@@ -70,7 +70,7 @@ public class Bug573932_JvmCrash_TableColumn {
 
 		Button btnTestPerf = new Button(shell, 0);
 		btnTestPerf.setText ("Test performance (improved in Bug 573932)");
-		btnTestPerf.addListener (SWT.Selection, e -> {
+		btnTestPerf.addListener (SWT.Selection, _ -> {
 			final Shell shellTest = new Shell (display);
 			shellTest.setLayout (new GridLayout ());
 
@@ -85,7 +85,7 @@ public class Bug573932_JvmCrash_TableColumn {
 
 			Button button = new Button(shellTest, SWT.PUSH);
 			button.setText ("Test");
-			button.addListener (SWT.Selection, e2 -> {
+			button.addListener (SWT.Selection, _ -> {
 				for (int iIter = 0; iIter < 20; iIter++) {
 					StringBuilder sb = new StringBuilder ();
 
@@ -136,7 +136,7 @@ public class Bug573932_JvmCrash_TableColumn {
 
 		Button btnTestColumns = new Button(shell, 0);
 		btnTestColumns.setText ("Test correctness (unchanged)");
-		btnTestColumns.addListener (SWT.Selection, e -> {
+		btnTestColumns.addListener (SWT.Selection, _ -> {
 			final Shell shellTest = new Shell (display);
 			shellTest.setLayout (new GridLayout (4, true));
 
@@ -170,7 +170,7 @@ public class Bug573932_JvmCrash_TableColumn {
 			gridData.horizontalSpan = 4;
 			btnAddColumn.setLayoutData (gridData);
 			btnAddColumn.setText ("Add column");
-			btnAddColumn.addListener (SWT.Selection, e2 -> {
+			btnAddColumn.addListener (SWT.Selection, _ -> {
 				addColumn (tableN, columnID[0]);
 				addColumn (tableV, columnID[0]);
 				addColumn (treeN,  columnID[0]);
@@ -183,7 +183,7 @@ public class Bug573932_JvmCrash_TableColumn {
 			gridData.horizontalSpan = 4;
 			btnDelColumn.setLayoutData (gridData);
 			btnDelColumn.setText ("Del left column");
-			btnDelColumn.addListener (SWT.Selection, e2 -> {
+			btnDelColumn.addListener (SWT.Selection, _ -> {
 				if (0 != tableN.getColumnCount ())
 					tableN.getColumn (0).dispose ();
 

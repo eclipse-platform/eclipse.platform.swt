@@ -62,7 +62,7 @@ public static void main(String[] args) {
 	coolData.right = new FormAttachment(100);
 	coolData.top = new FormAttachment(0);
 	coolBar.setLayoutData(coolData);
-	coolBar.addListener(SWT.Resize, event -> shell.layout());
+	coolBar.addListener(SWT.Resize, _ -> shell.layout());
 	FormData textData = new FormData();
 	textData.left = new FormAttachment(0);
 	textData.right = new FormAttachment(100);

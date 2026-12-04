@@ -33,7 +33,7 @@ public class Bug547811_DateTimePopup {
         Button btn = new Button(sh, SWT.PUSH);
         btn.setLayoutData(new GridData(SWT.LEFT, SWT.CENTER, false, false, 2, 1));
         btn.setText("Open sub shell");
-        btn.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+        btn.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
             Shell ssh = new Shell(sh, SWT.ON_TOP);
             ssh.setLayout(new GridLayout(2, true));
             new DateTime(ssh, SWT.DATE | SWT.DROP_DOWN);

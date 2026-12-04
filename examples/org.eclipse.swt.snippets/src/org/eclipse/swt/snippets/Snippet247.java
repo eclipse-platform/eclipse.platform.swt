@@ -45,7 +45,7 @@ public static void main (String [] args) {
 	Button button = new Button (shell, SWT.PUSH);
 	button.pack();
 	button.setText("OK");
-	button.addSelectionListener(widgetSelectedAdapter(e->System.out.println("OK selected")));
+	button.addSelectionListener(widgetSelectedAdapter(_->System.out.println("OK selected")));
 
 	shell.setDefaultButton(button);
 	shell.pack ();

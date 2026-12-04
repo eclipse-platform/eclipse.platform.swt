@@ -374,7 +374,7 @@ abstract class Tab {
 			final Button setGetButton = new Button (otherGroup, SWT.PUSH);
 			setGetButton.setText (ControlExample.getResourceString ("Set_Get"));
 			setGetButton.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
-			setGetButton.addSelectionListener (widgetSelectedAdapter(e -> {
+			setGetButton.addSelectionListener (widgetSelectedAdapter(_ -> {
 				if (getExampleWidgets().length >  0) {
 					if (setGetDialog == null) {
 						setGetDialog = createSetGetDialog(methodNames);
@@ -427,10 +427,10 @@ abstract class Tab {
 		/* Add listeners to set/reset colors and fonts. */
 		colorDialog = new ColorDialog (shell);
 		fontDialog = new FontDialog (shell);
-		colorAndFontTable.addSelectionListener(widgetDefaultSelectedAdapter(event -> changeFontOrColor (colorAndFontTable.getSelectionIndex())));
-		changeButton.addSelectionListener(widgetSelectedAdapter(event -> changeFontOrColor (colorAndFontTable.getSelectionIndex())));
-		defaultsButton.addSelectionListener(widgetSelectedAdapter(e -> resetColorsAndFonts ()));
-		shell.addDisposeListener(event -> {
+		colorAndFontTable.addSelectionListener(widgetDefaultSelectedAdapter(_ -> changeFontOrColor (colorAndFontTable.getSelectionIndex())));
+		changeButton.addSelectionListener(widgetSelectedAdapter(_ -> changeFontOrColor (colorAndFontTable.getSelectionIndex())));
+		defaultsButton.addSelectionListener(widgetSelectedAdapter(_ -> resetColorsAndFonts ()));
+		shell.addDisposeListener(_ -> {
 			if (font != null) font.dispose();
 			foregroundColor = null;
 			backgroundColor = null;
@@ -514,10 +514,10 @@ abstract class Tab {
 		popupMenuButton.setText(ControlExample.getResourceString("PopupMenu"));
 
 		/* Add the listeners */
-		enabledButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleWidgetEnabled ()));
-		visibleButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleWidgetVisibility ()));
-		backgroundImageButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleWidgetBackgroundImage ()));
-		popupMenuButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleWidgetPopupMenu ()));
+		enabledButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleWidgetEnabled ()));
+		visibleButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleWidgetVisibility ()));
+		backgroundImageButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleWidgetBackgroundImage ()));
+		popupMenuButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleWidgetPopupMenu ()));
 
 		/* Set the default state */
 		enabledButton.setSelection(true);
@@ -545,9 +545,9 @@ abstract class Tab {
 		backgroundModeColorButton.setText(ControlExample.getResourceString("BackgroundColor"));
 
 		/* Add the listeners */
-		backgroundModeCombo.addSelectionListener (widgetSelectedAdapter(event -> setExampleGroupBackgroundMode ()));
-		backgroundModeImageButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleGroupBackgroundImage ()));
-		backgroundModeColorButton.addSelectionListener (widgetSelectedAdapter(event -> setExampleGroupBackgroundColor ()));
+		backgroundModeCombo.addSelectionListener (widgetSelectedAdapter(_ -> setExampleGroupBackgroundMode ()));
+		backgroundModeImageButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleGroupBackgroundImage ()));
+		backgroundModeColorButton.addSelectionListener (widgetSelectedAdapter(_ -> setExampleGroupBackgroundColor ()));
 
 		/* Set the default state */
 		backgroundModeCombo.setText(backgroundModeCombo.getItem(0));
@@ -577,7 +577,7 @@ abstract class Tab {
 			doitCombo.setItems ("", "true", "false");
 			if ((setFieldsMask & DOIT) != 0) doitCombo.setText(Boolean.toString(setFieldsEvent.doit));
 			doitCombo.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			doitCombo.addSelectionListener(widgetSelectedAdapter(e -> {
+			doitCombo.addSelectionListener(widgetSelectedAdapter(_ -> {
 				String newValue = doitCombo.getText();
 				if (newValue.isEmpty()) {
 					setFieldsMask &= ~DOIT;
@@ -598,7 +598,7 @@ abstract class Tab {
 			detailCombo.setVisibleItemCount(detailCombo.getItemCount());
 			if ((setFieldsMask & DETAIL) != 0) detailCombo.setText (DETAIL_CONSTANTS[detailType][setFieldsEvent.detail]);
 			detailCombo.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			detailCombo.addSelectionListener(widgetSelectedAdapter(e -> {
+			detailCombo.addSelectionListener(widgetSelectedAdapter(_ -> {
 				String newValue = detailCombo.getText();
 				if (newValue.isEmpty()) {
 					setFieldsMask &= ~DETAIL;
@@ -620,7 +620,7 @@ abstract class Tab {
 			final Text textText = new Text (group, SWT.BORDER);
 			if ((setFieldsMask & TEXT) != 0) textText.setText(setFieldsEvent.text);
 			textText.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			textText.addModifyListener(e -> {
+			textText.addModifyListener(_ -> {
 				String newValue = textText.getText();
 				if (newValue.isEmpty()) {
 					setFieldsMask &= ~TEXT;
@@ -637,7 +637,7 @@ abstract class Tab {
 			final Text xText = new Text (group, SWT.BORDER);
 			if ((setFieldsMask & X) != 0) xText.setText(Integer.toString(setFieldsEvent.x));
 			xText.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			xText.addModifyListener(e -> {
+			xText.addModifyListener(_ -> {
 				String newValue = xText.getText ();
 				try {
 					int newIntValue = Integer.parseInt (newValue);
@@ -655,7 +655,7 @@ abstract class Tab {
 			final Text yText = new Text (group, SWT.BORDER);
 			if ((setFieldsMask & Y) != 0) yText.setText(Integer.toString(setFieldsEvent.y));
 			yText.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			yText.addModifyListener(e -> {
+			yText.addModifyListener(_ -> {
 				String newValue = yText.getText ();
 				try {
 					int newIntValue = Integer.parseInt (newValue);
@@ -673,7 +673,7 @@ abstract class Tab {
 			final Text widthText = new Text (group, SWT.BORDER);
 			if ((setFieldsMask & WIDTH) != 0) widthText.setText(Integer.toString(setFieldsEvent.width));
 			widthText.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			widthText.addModifyListener(e -> {
+			widthText.addModifyListener(_ -> {
 				String newValue = widthText.getText ();
 				try {
 					int newIntValue = Integer.parseInt (newValue);
@@ -691,7 +691,7 @@ abstract class Tab {
 			final Text heightText = new Text (group, SWT.BORDER);
 			if ((setFieldsMask & HEIGHT) != 0) heightText.setText(Integer.toString(setFieldsEvent.height));
 			heightText.setLayoutData (new GridData (SWT.FILL, SWT.CENTER, true, false));
-			heightText.addModifyListener(e -> {
+			heightText.addModifyListener(_ -> {
 				String newValue = heightText.getText ();
 				try {
 					int newIntValue = Integer.parseInt (newValue);
@@ -709,7 +709,7 @@ abstract class Tab {
 		GridData data = new GridData (70, SWT.DEFAULT);
 		data.horizontalAlignment = SWT.RIGHT;
 		ok.setLayoutData (data);
-		ok.addSelectionListener (widgetSelectedAdapter(e -> {
+		ok.addSelectionListener (widgetSelectedAdapter(_ -> {
 			EVENT_INFO[index].setFields = setFieldsMask;
 			EVENT_INFO[index].event = setFieldsEvent;
 			dialog.dispose();
@@ -730,17 +730,17 @@ abstract class Tab {
 
 		MenuItem cut = new MenuItem (popup, SWT.PUSH);
 		cut.setText (ControlExample.getResourceString("MenuItem_Cut"));
-		cut.addListener (SWT.Selection, event -> eventConsole.cut ());
+		cut.addListener (SWT.Selection, _ -> eventConsole.cut ());
 		MenuItem copy = new MenuItem (popup, SWT.PUSH);
 		copy.setText (ControlExample.getResourceString("MenuItem_Copy"));
-		copy.addListener (SWT.Selection, event -> eventConsole.copy ());
+		copy.addListener (SWT.Selection, _ -> eventConsole.copy ());
 		MenuItem paste = new MenuItem (popup, SWT.PUSH);
 		paste.setText (ControlExample.getResourceString("MenuItem_Paste"));
-		paste.addListener (SWT.Selection, event -> eventConsole.paste ());
+		paste.addListener (SWT.Selection, _ -> eventConsole.paste ());
 		new MenuItem (popup, SWT.SEPARATOR);
 		MenuItem selectAll = new MenuItem (popup, SWT.PUSH);
 		selectAll.setText(ControlExample.getResourceString("MenuItem_SelectAll"));
-		selectAll.addListener (SWT.Selection, event -> eventConsole.selectAll ());
+		selectAll.addListener (SWT.Selection, _ -> eventConsole.selectAll ());
 	}
 
 	/**
@@ -787,7 +787,7 @@ abstract class Tab {
 		Button selectAll = new Button (dialog, SWT.PUSH);
 		selectAll.setText(ControlExample.getResourceString ("Select_All"));
 		selectAll.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_FILL));
-		selectAll.addSelectionListener (widgetSelectedAdapter(e -> {
+		selectAll.addSelectionListener (widgetSelectedAdapter(_ -> {
 			TableItem [] items = table.getItems();
 			for (int i = 0; i < EVENT_INFO.length; i++) {
 				items[i].setChecked(true);
@@ -799,7 +799,7 @@ abstract class Tab {
 		Button deselectAll = new Button (dialog, SWT.PUSH);
 		deselectAll.setText(ControlExample.getResourceString ("Deselect_All"));
 		deselectAll.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_FILL));
-		deselectAll.addSelectionListener (widgetSelectedAdapter(e -> {
+		deselectAll.addSelectionListener (widgetSelectedAdapter(_ -> {
 			TableItem [] items = table.getItems();
 			for (int i = 0; i < EVENT_INFO.length; i++) {
 				items[i].setChecked(false);
@@ -848,7 +848,7 @@ abstract class Tab {
 		ok.setText(ControlExample.getResourceString ("OK"));
 		dialog.setDefaultButton(ok);
 		ok.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_FILL));
-		ok.addSelectionListener (widgetSelectedAdapter(e -> {
+		ok.addSelectionListener (widgetSelectedAdapter(_ -> {
 			TableItem [] items = table.getItems();
 			for (int i = 0; i < EVENT_INFO.length; i++) {
 				eventsFilter[i] = items[i].getChecked();
@@ -891,7 +891,7 @@ abstract class Tab {
 		 */
 		Button listenersButton = new Button (listenersGroup, SWT.PUSH);
 		listenersButton.setText (ControlExample.getResourceString ("Select_Listeners"));
-		listenersButton.addSelectionListener (widgetSelectedAdapter(e -> {
+		listenersButton.addSelectionListener (widgetSelectedAdapter(_ -> {
 			createListenerSelectionDialog ();
 			recreateExampleWidgets ();
 		}));
@@ -901,14 +901,14 @@ abstract class Tab {
 		 */
 		final Button untypedEventsCheckbox = new Button (listenersGroup, SWT.CHECK);
 		untypedEventsCheckbox.setText (ControlExample.getResourceString ("UntypedEvents"));
-		untypedEventsCheckbox.addSelectionListener (widgetSelectedAdapter(e -> untypedEvents = untypedEventsCheckbox.getSelection ()));
+		untypedEventsCheckbox.addSelectionListener (widgetSelectedAdapter(_ -> untypedEvents = untypedEventsCheckbox.getSelection ()));
 
 		/*
 		 * Create the checkbox to add/remove listeners to/from the example widgets.
 		 */
 		final Button listenCheckbox = new Button (listenersGroup, SWT.CHECK);
 		listenCheckbox.setText (ControlExample.getResourceString ("Listen"));
-		listenCheckbox.addSelectionListener (widgetSelectedAdapter(e -> {
+		listenCheckbox.addSelectionListener (widgetSelectedAdapter(_ -> {
 			logging = listenCheckbox.getSelection ();
 			recreateExampleWidgets ();
 		}));
@@ -919,7 +919,7 @@ abstract class Tab {
 		Button clearButton = new Button (listenersGroup, SWT.PUSH);
 		clearButton.setText (ControlExample.getResourceString ("Clear"));
 		clearButton.setLayoutData(new GridData(GridData.HORIZONTAL_ALIGN_END));
-		clearButton.addSelectionListener (widgetSelectedAdapter(e -> eventConsole.setText ("")));
+		clearButton.addSelectionListener (widgetSelectedAdapter(_ -> eventConsole.setText ("")));
 
 		/* Initialize the eventsFilter to log all events. */
 		int customEventCount = getCustomEventNames ().length;
@@ -963,12 +963,12 @@ abstract class Tab {
 		nameCombo.setText(methodNames[0]);
 		nameCombo.setVisibleItemCount(methodNames.length);
 		nameCombo.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
-		nameCombo.addSelectionListener(widgetSelectedAdapter(e -> resetLabels()));
+		nameCombo.addSelectionListener(widgetSelectedAdapter(_ -> resetLabels()));
 		returnTypeLabel = new Label(dialog, SWT.NONE);
 		returnTypeLabel.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, false, false));
 		setButton = new Button(dialog, SWT.PUSH);
 		setButton.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, false, false));
-		setButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		setButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			setValue();
 			setText.selectAll();
 			setText.setFocus();
@@ -977,7 +977,7 @@ abstract class Tab {
 		setText.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, false, false));
 		getButton = new Button(dialog, SWT.PUSH);
 		getButton.setLayoutData(new GridData(SWT.FILL, SWT.BEGINNING, false, false));
-		getButton.addSelectionListener(widgetSelectedAdapter(e -> getValue()));
+		getButton.addSelectionListener(widgetSelectedAdapter(_ -> getValue()));
 		getText = new Text(dialog, SWT.MULTI | SWT.BORDER | SWT.READ_ONLY | SWT.H_SCROLL | SWT.V_SCROLL);
 		GridData data = new GridData(SWT.FILL, SWT.FILL, true, true);
 		data.widthHint = 240;
@@ -986,7 +986,7 @@ abstract class Tab {
 		resetLabels();
 		dialog.setDefaultButton(setButton);
 		dialog.pack();
-		dialog.addDisposeListener(e -> setGetDialog = null);
+		dialog.addDisposeListener(_ -> setGetDialog = null);
 		return dialog;
 	}
 
@@ -1204,7 +1204,7 @@ abstract class Tab {
 		fillVButton.setText (ControlExample.getResourceString("Fill_Y"));
 
 		/* Add the listeners */
-		SelectionListener selectionListener = widgetSelectedAdapter(event -> setExampleWidgetSize ());
+		SelectionListener selectionListener = widgetSelectedAdapter(_ -> setExampleWidgetSize ());
 		preferredButton.addSelectionListener(selectionListener);
 		tooSmallButton.addSelectionListener(selectionListener);
 		smallButton.addSelectionListener(selectionListener);

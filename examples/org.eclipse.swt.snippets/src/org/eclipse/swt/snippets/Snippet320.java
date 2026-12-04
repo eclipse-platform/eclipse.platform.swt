@@ -67,7 +67,7 @@ public static void main(String [] args) {
 				break;
 		}
 	});
-	text.addListener(SWT.Modify, event -> {
+	text.addListener(SWT.Modify, _ -> {
 		String string = text.getText();
 		if (string.length() == 0) {
 			popupShell.setVisible(false);
@@ -82,7 +82,7 @@ public static void main(String [] args) {
 		}
 	});
 
-	table.addListener(SWT.DefaultSelection, event -> {
+	table.addListener(SWT.DefaultSelection, _ -> {
 		text.setText(table.getSelection()[0].getText());
 		popupShell.setVisible(false);
 	});
@@ -92,7 +92,7 @@ public static void main(String [] args) {
 		}
 	});
 
-	Listener focusOutListener = event -> display.asyncExec(() -> {
+	Listener focusOutListener = _ -> display.asyncExec(() -> {
 		if (display.isDisposed()) return;
 		Control control = display.getFocusControl();
 		if (control == null || (control != text && control != table)) {
@@ -102,7 +102,7 @@ public static void main(String [] args) {
 	table.addListener(SWT.FocusOut, focusOutListener);
 	text.addListener(SWT.FocusOut, focusOutListener);
 
-	shell.addListener(SWT.Move, event -> popupShell.setVisible(false));
+	shell.addListener(SWT.Move, _ -> popupShell.setVisible(false));
 
 	while (!shell.isDisposed()) {
 		if (!display.readAndDispatch()) display.sleep();

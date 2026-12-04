@@ -52,7 +52,7 @@ public class Bug_514483_getCursorLocation
 		Shell childShell = new Shell(shell, SWT.ON_TOP);
 		childShell.setBackground(display.getSystemColor(SWT.COLOR_DARK_YELLOW));
 
-		childShell.addMouseListener(MouseListener.mouseDownAdapter(e -> {
+		childShell.addMouseListener(MouseListener.mouseDownAdapter(_ -> {
 			Point loc = display.getCursorLocation();
 			resultLbl.setText(loc.toString());
 			if (loc.x > 300 && loc.x < 700 && loc.y > 300 && loc.y < 700) // give user some slack.

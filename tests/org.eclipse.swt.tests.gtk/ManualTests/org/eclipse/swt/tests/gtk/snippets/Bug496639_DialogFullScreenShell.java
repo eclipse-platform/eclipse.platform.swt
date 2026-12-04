@@ -39,11 +39,11 @@ public class Bug496639_DialogFullScreenShell {
 
 		MenuItem toggleFullScreenMenuItem = new MenuItem(fileMenu, SWT.CHECK);
 		toggleFullScreenMenuItem.setText("Toggle full screen");
-		toggleFullScreenMenuItem.addListener(SWT.Selection, event -> shell.setFullScreen(toggleFullScreenMenuItem.getSelection()));
+		toggleFullScreenMenuItem.addListener(SWT.Selection, _ -> shell.setFullScreen(toggleFullScreenMenuItem.getSelection()));
 
 		MenuItem showDialogMenuItem = new MenuItem(fileMenu, SWT.PUSH);
 		showDialogMenuItem.setText("Show dialog");
-		showDialogMenuItem.addListener(SWT.Selection, event -> {
+		showDialogMenuItem.addListener(SWT.Selection, _ -> {
 			Shell dialogShell = new Shell(shell, SWT.DIALOG_TRIM | SWT.PRIMARY_MODAL);
 			dialogShell.setLayout(new FillLayout());
 

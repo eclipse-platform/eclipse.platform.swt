@@ -39,7 +39,7 @@ public class Snippet314 {
 		MenuItem saveItem = new MenuItem (fileMenu, SWT.PUSH);
 		saveItem.setText ("&Save\tCtrl+S");
 		saveItem.setAccelerator (SWT.MOD1 + 'S');
-		saveItem.addListener (SWT.Selection, e -> {
+		saveItem.addListener (SWT.Selection, _ -> {
 			shell.setModified (false);
 			// Update Shell title, to hint that it's not in modified state.
 			if(shell.getText().startsWith("*")) {
@@ -48,9 +48,9 @@ public class Snippet314 {
 		});
 		MenuItem exitItem =  new MenuItem (fileMenu, SWT.PUSH);
 		exitItem.setText ("Exit");
-		exitItem.addListener (SWT.Selection, e -> shell.close ());
+		exitItem.addListener (SWT.Selection, _ -> shell.close ());
 		Text text = new Text (shell, SWT.H_SCROLL | SWT.V_SCROLL | SWT.BORDER);
-		text.addListener (SWT.Modify, e -> {
+		text.addListener (SWT.Modify, _ -> {
 			shell.setModified (true);
 			// Update Shell title, to hint that it's in modified state.
 			if(!shell.getText().startsWith("*")) {

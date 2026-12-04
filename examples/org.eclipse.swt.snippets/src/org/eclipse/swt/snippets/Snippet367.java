@@ -90,7 +90,7 @@ public class Snippet367 {
 		fileItem.setMenu(fileMenu);
 		MenuItem exitItem = new MenuItem(fileMenu, SWT.PUSH);
 		exitItem.setText("&Exit");
-		exitItem.addListener(SWT.Selection, e -> shell.close());
+		exitItem.addListener(SWT.Selection, _ -> shell.close());
 
 		new Label (shell, SWT.NONE).setText (IMAGE_200 + ":");
 		new Label (shell, SWT.NONE).setImage (new Image (display, IMAGE_PATH_200));

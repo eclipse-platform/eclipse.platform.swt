@@ -40,7 +40,7 @@ public static void main (String [] args) {
 	table.setMenu (menu);
 	MenuItem item = new MenuItem (menu, SWT.PUSH);
 	item.setText ("Delete Selection");
-	item.addListener (SWT.Selection, event -> table.remove (table.getSelectionIndices ()));
+	item.addListener (SWT.Selection, _ -> table.remove (table.getSelectionIndices ()));
 	shell.pack ();
 	shell.open ();
 	while (!shell.isDisposed ()) {

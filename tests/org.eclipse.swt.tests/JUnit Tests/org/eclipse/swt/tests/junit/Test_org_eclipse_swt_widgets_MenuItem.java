@@ -83,7 +83,7 @@ public void test_ConstructorLorg_eclipse_swt_widgets_MenuII() {
 @Test
 public void test_addArmListenerLorg_eclipse_swt_events_ArmListener() {
 	listenerCalled = false;
-	ArmListener listener = e -> listenerCalled = true;
+	ArmListener listener = _ -> listenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, () -> menuItem.addArmListener(null));
 
@@ -101,7 +101,7 @@ public void test_addArmListenerLorg_eclipse_swt_events_ArmListener() {
 @Test
 public void test_addHelpListenerLorg_eclipse_swt_events_HelpListener() {
 	listenerCalled = false;
-	HelpListener listener = e -> listenerCalled = true;
+	HelpListener listener = _ -> listenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, () -> menuItem.addHelpListener(null));
 
@@ -145,7 +145,7 @@ public void test_addSelectionListenerLorg_eclipse_swt_events_SelectionListener()
 @Test
 public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	listenerCalled = false;
-	SelectionListener listener = SelectionListener.widgetSelectedAdapter(e -> listenerCalled = true);
+	SelectionListener listener = SelectionListener.widgetSelectedAdapter(_ -> listenerCalled = true);
 
 	menuItem.addSelectionListener(listener);
 	menuItem.notifyListeners(SWT.Selection, new Event());

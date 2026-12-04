@@ -174,7 +174,7 @@ public void test_addShellListenerLorg_eclipse_swt_events_ShellListener() {
 
 @Test
 public void test_addShellListenerShellActivatedAdapterLorg_eclipse_swt_events_ShellListener() {
-	ShellListener listener = ShellListener.shellActivatedAdapter(e -> eventOccurred = true);
+	ShellListener listener = ShellListener.shellActivatedAdapter(_ -> eventOccurred = true);
 	shell.addShellListener(listener);
 	eventOccurred = false;
 
@@ -222,7 +222,7 @@ public void test_addShellListenerShellActivatedAdapterLorg_eclipse_swt_events_Sh
 
 @Test
 public void test_addShellListenerShellDeactivatedAdapterLorg_eclipse_swt_events_ShellListener() {
-	ShellListener listener = ShellListener.shellDeactivatedAdapter(e -> eventOccurred = true);
+	ShellListener listener = ShellListener.shellDeactivatedAdapter(_ -> eventOccurred = true);
 	shell.addShellListener(listener);
 	eventOccurred = false;
 
@@ -270,7 +270,7 @@ public void test_addShellListenerShellDeactivatedAdapterLorg_eclipse_swt_events_
 
 @Test
 public void test_addShellListenerShellDeiconifiedAdapterLorg_eclipse_swt_events_ShellListener() {
-	ShellListener listener = ShellListener.shellDeiconifiedAdapter(e -> eventOccurred = true);
+	ShellListener listener = ShellListener.shellDeiconifiedAdapter(_ -> eventOccurred = true);
 	shell.addShellListener(listener);
 	eventOccurred = false;
 
@@ -318,7 +318,7 @@ public void test_addShellListenerShellDeiconifiedAdapterLorg_eclipse_swt_events_
 
 @Test
 public void test_addShellListenerShellIconifiedAdapterLorg_eclipse_swt_events_ShellListener() {
-	ShellListener listener = ShellListener.shellIconifiedAdapter(e -> eventOccurred = true);
+	ShellListener listener = ShellListener.shellIconifiedAdapter(_ -> eventOccurred = true);
 	shell.addShellListener(listener);
 	eventOccurred = false;
 
@@ -366,7 +366,7 @@ public void test_addShellListenerShellIconifiedAdapterLorg_eclipse_swt_events_Sh
 
 @Test
 public void test_addShellListenerShellClosedAdapterLorg_eclipse_swt_events_ShellListener() {
-	ShellListener listener = ShellListener.shellClosedAdapter(e -> eventOccurred = true);
+	ShellListener listener = ShellListener.shellClosedAdapter(_ -> eventOccurred = true);
 	shell.addShellListener(listener);
 	eventOccurred = false;
 
@@ -677,16 +677,16 @@ public void test_activateEventSend() throws InterruptedException {
 	AtomicBoolean focusInCalled = new AtomicBoolean();
 	AtomicBoolean focusOutCalled = new AtomicBoolean();
 	Shell testShell = new Shell(shell, SWT.SHELL_TRIM);
-	testShell.addListener(SWT.Activate, e -> {
+	testShell.addListener(SWT.Activate, _ -> {
 		activateCalled.set(true);
 	});
-	testShell.addListener(SWT.FocusIn, e -> {
+	testShell.addListener(SWT.FocusIn, _ -> {
 		focusInCalled.set(true);
 	});
-	testShell.addListener(SWT.Deactivate, e -> {
+	testShell.addListener(SWT.Deactivate, _ -> {
 		deactivateCalled.set(true);
 	});
-	testShell.addListener(SWT.FocusOut, e -> {
+	testShell.addListener(SWT.FocusOut, _ -> {
 		focusOutCalled.set(true);
 	});
 	activateCalled.set(false);
@@ -982,7 +982,7 @@ public void test_childDisposesParent () {
 	createShell();
 	Shell root = new Shell(testShell, SWT.SHELL_TRIM);
 	Shell child = new Shell(root, SWT.SHELL_TRIM);
-	child.addListener(SWT.Dispose, e -> root.dispose());
+	child.addListener(SWT.Dispose, _ -> root.dispose());
 	root.dispose();
 }
 
@@ -1099,7 +1099,7 @@ public void test_onTopChildShellDisposedInFocusOut() throws InterruptedException
 	Text popupText = new Text(popup, SWT.BORDER);
 	popup.setSize(100, 100);
 	// Close when the focus leaves, as popups do
-	popupText.addListener(SWT.FocusOut, e -> popup.dispose());
+	popupText.addListener(SWT.FocusOut, _ -> popup.dispose());
 	popup.open();
 	popupText.forceFocus();
 	SwtTestUtil.processEvents();
@@ -1152,7 +1152,7 @@ public void test_onTopChildShellDeactivatedByFocusInParent() throws InterruptedE
 	popup.setSize(100, 100);
 	AtomicInteger deactivated = new AtomicInteger();
 	// Close on deactivation, as popups do
-	popup.addListener(SWT.Deactivate, e -> {
+	popup.addListener(SWT.Deactivate, _ -> {
 		deactivated.incrementAndGet();
 		popup.dispose();
 	});

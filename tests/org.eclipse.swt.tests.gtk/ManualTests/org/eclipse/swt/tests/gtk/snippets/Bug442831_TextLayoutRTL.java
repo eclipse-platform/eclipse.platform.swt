@@ -69,13 +69,13 @@ public class Bug442831_TextLayoutRTL {
 		shell.setText("SWT Application");
 
 		btnRightToLeft = new Button(shell, SWT.CHECK);
-		btnRightToLeft.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> update()));
+		btnRightToLeft.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> update()));
 		btnRightToLeft.setBounds(643, 30, 134, 25);
 		btnRightToLeft.setData("name", "btnRightToLeft");
 		btnRightToLeft.setText("RTL");
 
 		text = new Text(shell, SWT.BORDER | SWT.WRAP | SWT.MULTI);
-		text.addModifyListener(e -> update());
+		text.addModifyListener(_ -> update());
 		text.setBounds(22, 30, 593, 125);
 		text.setData("name", "text");
 

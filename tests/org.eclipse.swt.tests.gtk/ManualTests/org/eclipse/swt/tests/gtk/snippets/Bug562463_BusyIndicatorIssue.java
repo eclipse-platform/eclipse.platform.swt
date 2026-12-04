@@ -44,10 +44,10 @@ public class Bug562463_BusyIndicatorIssue {
         shell.setLayout(new RowLayout(SWT.HORIZONTAL));
         Button b1 = new Button(shell, SWT.NONE);
         b1.setText("Run task with default BusyIndicator...");
-        b1.addListener(SWT.Selection, event -> BusyIndicator.showWhile(display, new Task("without a spinning cursor")));
+        b1.addListener(SWT.Selection, _ -> BusyIndicator.showWhile(display, new Task("without a spinning cursor")));
         Button b2 = new Button(shell, SWT.NONE);
         b2.setText("Run task with updated BusyIndicator...");
-        b2.addListener(SWT.Selection, event -> showWhile(display, new Task("with a spinning cursor")));
+        b2.addListener(SWT.Selection, _ -> showWhile(display, new Task("with a spinning cursor")));
         shell.pack();
         shell.open ();
         while (!shell.isDisposed ()) {

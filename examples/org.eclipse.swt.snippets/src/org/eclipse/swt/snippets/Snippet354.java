@@ -55,9 +55,9 @@ public class Snippet354 {
 		file.setMenu(dropdown);
 		MenuItem exit = new MenuItem(dropdown, SWT.PUSH);
 		exit.setText("Exit");
-		exit.addSelectionListener(widgetSelectedAdapter(e -> display.dispose()));
+		exit.addSelectionListener(widgetSelectedAdapter(_ -> display.dispose()));
 
-		Listener keyDownFilter = event -> System.out.println("Key event!");
+		Listener keyDownFilter = _ -> System.out.println("Key event!");
 		display.addFilter(SWT.KeyDown, keyDownFilter);
 		display.addFilter(SWT.KeyUp, keyDownFilter);
 
@@ -79,7 +79,7 @@ public class Snippet354 {
 
 			MenuItem sysItem = getItem(systemMenu, SWT.ID_QUIT);
 			sysItem.addArmListener(armListener);
-			sysItem.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("Quit selected")));
+			sysItem.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("Quit selected")));
 			sysItem = getItem(systemMenu, SWT.ID_HIDE_OTHERS);
 			sysItem.addArmListener(armListener);
 			sysItem.addSelectionListener(widgetSelectedAdapter(e -> {
@@ -94,17 +94,17 @@ public class Snippet354 {
 			}));
 			sysItem = getItem(systemMenu, SWT.ID_PREFERENCES);
 			sysItem.addArmListener(armListener);
-			sysItem.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("Preferences selected")));
+			sysItem.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("Preferences selected")));
 			sysItem = getItem(systemMenu, SWT.ID_ABOUT);
 			sysItem.addArmListener(armListener);
-			sysItem.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("About selected")));
+			sysItem.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("About selected")));
 
 			int prefsIndex = systemMenu.indexOf(getItem(systemMenu, SWT.ID_PREFERENCES));
 			MenuItem newAppMenuItem = new MenuItem(systemMenu, SWT.CASCADE, prefsIndex + 1);
 			newAppMenuItem.setText("SWT-added item");
 			newAppMenuItem.setAccelerator(SWT.MOD1 | 'i');
 			newAppMenuItem.addArmListener(armListener);
-			newAppMenuItem.addSelectionListener(widgetSelectedAdapter(e -> System.out.println("SWT-added item selected")));
+			newAppMenuItem.addSelectionListener(widgetSelectedAdapter(_ -> System.out.println("SWT-added item selected")));
 			Menu subMenu = new Menu(systemMenu);
 
 			for (int i = 0; i < 4; i++) {

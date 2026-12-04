@@ -55,7 +55,7 @@ public class Bug568033_StyledText_CRLF_IAE {
 
 		final Button button = new Button(shell, 0);
 		button.setText("Test that errors are still caught");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			text.setText("0123\r\n6789");
 
 			try {

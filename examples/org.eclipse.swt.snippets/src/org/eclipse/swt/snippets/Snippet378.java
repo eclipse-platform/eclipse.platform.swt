@@ -58,13 +58,13 @@ public class Snippet378 {
 			mouseOffset.set(styledText.getOffsetAtPoint(new Point(e.x, e.y)));
 			label.setText("Right-click to place additional caret at offset " + mouseOffset.get());
 		});
-		styledText.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> refreshSelection(styledText.getSelectionRanges(), selectionSummaryLabel)));
-		styledText.addCaretListener(e -> styledText.getDisplay().asyncExec(() -> refreshSelection(styledText.getSelectionRanges(), selectionSummaryLabel)));
+		styledText.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> refreshSelection(styledText.getSelectionRanges(), selectionSummaryLabel)));
+		styledText.addCaretListener(_ -> styledText.getDisplay().asyncExec(() -> refreshSelection(styledText.getSelectionRanges(), selectionSummaryLabel)));
 
 		styledText.setMenu(new Menu(styledText));
 		MenuItem addCaretMenuItem = new MenuItem(styledText.getMenu(), SWT.PUSH);
 		addCaretMenuItem.setText("Place caret at current mouse location");
-		addCaretMenuItem.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> addCaretAtOffset(styledText, mouseOffset.get())));
+		addCaretMenuItem.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> addCaretAtOffset(styledText, mouseOffset.get())));
 
 		shell.setSize(800, 600);
 		shell.open();

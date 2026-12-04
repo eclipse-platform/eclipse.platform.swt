@@ -236,7 +236,7 @@ public class Issue644_CompleteTableEditor {
 		Caret caret = new Caret(canvas, SWT.NONE);
 		caret.setBounds(caretBound);
 		canvas.setCaret(caret);
-		canvas.addListener(SWT.MouseDown, event -> {
+		canvas.addListener(SWT.MouseDown, _ -> {
 			canvas.setFocus();
 		});
 		// Create a paint handler for the canvas

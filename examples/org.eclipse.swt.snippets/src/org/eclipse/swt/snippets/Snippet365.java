@@ -87,9 +87,9 @@ public class Snippet365 {
 		// shell.setBackground(display.getSystemColor(SWT.COLOR_CYAN));
 
 		// Gradient background for Shell
-		shell.addListener(SWT.Resize, event -> {
+		shell.addListener(SWT.Resize, _ -> {
 			Rectangle rect = shell.getClientArea();
-			ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) ->  {
+			ImageGcDrawer imageGcDrawer = (gc, _, _) ->  {
 				gc.setForeground(display.getSystemColor(SWT.COLOR_BLUE));
 				gc.setBackground(display.getSystemColor(SWT.COLOR_GREEN));
 				gc.fillGradientRectangle(rect.x, rect.y, rect.width, 1, false);
@@ -458,7 +458,7 @@ public class Snippet365 {
 	private static Image getBackgroundImage(final Display display) {
 		if (newImage == null) {
 			Rectangle rect = new Rectangle(0, 0, 115, 5);
-			ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
+			ImageGcDrawer imageGcDrawer = (gc, _, _) -> {
 				gc.setForeground(display.getSystemColor(SWT.COLOR_WHITE));
 				gc.setBackground(display.getSystemColor(SWT.COLOR_RED));
 				gc.fillGradientRectangle(rect.x , rect.y, rect.width, 1, false);

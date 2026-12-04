@@ -39,7 +39,7 @@ public class Snippet4 {
 		b.pack();
 		Rectangle clientArea = shell.getClientArea();
 		b.setLocation(clientArea.x + 10, clientArea.y + 10);
-		b.addSelectionListener(widgetSelectedAdapter(e -> {
+		b.addSelectionListener(widgetSelectedAdapter(_ -> {
 			Shell dialog = new Shell(shell, SWT.DIALOG_TRIM);
 			dialog.addListener(SWT.Traverse, t -> {
 				if (t.detail == SWT.TRAVERSE_ESCAPE) {

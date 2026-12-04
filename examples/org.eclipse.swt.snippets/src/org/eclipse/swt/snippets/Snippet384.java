@@ -154,7 +154,7 @@ public class Snippet384 {
 	    Combo themeCombo = new Combo(shell, SWT.DROP_DOWN | SWT.READ_ONLY);
 	    themeCombo.setItems("Light Theme", "Dark Theme", "Darker Theme");
 	    themeCombo.select(0);
-	    themeCombo.addListener(SWT.Selection, e -> {
+	    themeCombo.addListener(SWT.Selection, _ -> {
 	    	int selected = themeCombo.getSelectionIndex();
 	    	switch (selected) {
 	    		case 1:
@@ -203,7 +203,7 @@ public class Snippet384 {
 	}
 
 	private static void addImageUpdateScaleListener(Scale scale, PixelTransformer transformer,  IntConsumer transformerUpdateMethod, Map<PixelTransformer, List<Label>> transformedImageStorage, List<Image> imagesToTransformOnUpdate ) {
-		scale.addListener(SWT.Selection, e -> {
+		scale.addListener(SWT.Selection, _ -> {
 			int scaleValue = scale.getSelection();
 			transformerUpdateMethod.accept(scaleValue);
 			updateImageRow(transformer, transformedImageStorage, imagesToTransformOnUpdate);
@@ -221,7 +221,7 @@ public class Snippet384 {
 		lowValue.setEditable(false);
 		lowValue.setText(String.valueOf(init));
 
-		scale.addListener(SWT.Selection, e -> {
+		scale.addListener(SWT.Selection, _ -> {
 			int selection = scale.getSelection();
 			lowValue.setText(String.valueOf(selection));
 			lowValue.requestLayout();

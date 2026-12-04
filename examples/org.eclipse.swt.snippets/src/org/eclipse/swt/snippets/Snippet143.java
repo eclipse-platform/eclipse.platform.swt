@@ -43,10 +43,10 @@ public static void main(String[] args) {
 	} else {
 		final TrayItem item = new TrayItem (tray, SWT.NONE);
 		item.setToolTipText("SWT TrayItem");
-		item.addListener (SWT.Show, event -> System.out.println("show"));
-		item.addListener (SWT.Hide, event -> System.out.println("hide"));
-		item.addListener (SWT.Selection, event -> System.out.println("selection"));
-		item.addListener (SWT.DefaultSelection, event -> System.out.println("default selection"));
+		item.addListener (SWT.Show, _ -> System.out.println("show"));
+		item.addListener (SWT.Hide, _ -> System.out.println("hide"));
+		item.addListener (SWT.Selection, _ -> System.out.println("selection"));
+		item.addListener (SWT.DefaultSelection, _ -> System.out.println("default selection"));
 		final Menu menu = new Menu (shell, SWT.POP_UP);
 		for (int i = 0; i < 8; i++) {
 			MenuItem mi = new MenuItem (menu, SWT.PUSH);
@@ -54,7 +54,7 @@ public static void main(String[] args) {
 			mi.addListener (SWT.Selection, event -> System.out.println("selection " + event.widget));
 			if (i == 0) menu.setDefaultItem(mi);
 		}
-		item.addListener (SWT.MenuDetect, event -> menu.setVisible (true));
+		item.addListener (SWT.MenuDetect, _ -> menu.setVisible (true));
 		item.setImage (image2);
 		item.setHighlightImage (image);
 	}

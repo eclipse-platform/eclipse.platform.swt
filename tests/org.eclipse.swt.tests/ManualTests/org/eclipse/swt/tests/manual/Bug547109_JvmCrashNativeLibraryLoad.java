@@ -124,7 +124,7 @@ public class Bug547109_JvmCrashNativeLibraryLoad {
 
 		if (isSwtJar()) {
 			button.setText("Click me && wait for msgbox\n\nIf you have crashes/errors, bug exists. Check console to see detected problems.");
-			button.addListener(SWT.Selection, event -> {
+			button.addListener(SWT.Selection, _ -> {
 				test(shell);
 			});
 		} else {

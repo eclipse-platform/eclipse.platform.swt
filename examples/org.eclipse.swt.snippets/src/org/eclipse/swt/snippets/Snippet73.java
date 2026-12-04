@@ -38,7 +38,7 @@ public static void main (String [] args) {
 		MenuItem menuItem = new MenuItem (menu, SWT.PUSH);
 		menuItem.setText (treeItem.getText ());
 	}
-	menu.addListener (SWT.Show, event -> {
+	menu.addListener (SWT.Show, _ -> {
 		MenuItem [] menuItems = menu.getItems ();
 		TreeItem [] treeItems = tree.getSelection ();
 		for (MenuItem menuItem : menuItems) {

@@ -89,7 +89,7 @@ public static void main(String[] args) {
 	b.setText("close");
 	b.pack();
 	b.setLocation(10, 68);
-	b.addListener(SWT.Selection, e -> shell.close());
+	b.addListener(SWT.Selection, _ -> shell.close());
 	shell.open();
 	while (!shell.isDisposed()) {
 		if (!display.readAndDispatch())

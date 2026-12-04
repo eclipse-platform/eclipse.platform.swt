@@ -37,7 +37,7 @@ public static void main (String [] args) {
 
 	Button open = new Button (shell, SWT.PUSH);
 	open.setText ("Open Dialog");
-	open.addSelectionListener (widgetSelectedAdapter(e-> {
+	open.addSelectionListener (widgetSelectedAdapter(_-> {
 			final Shell dialog = new Shell (shell, SWT.DIALOG_TRIM);
 			dialog.setLayout (new GridLayout (3, false));
 
@@ -50,7 +50,7 @@ public static void main (String [] args) {
 			Button ok = new Button (dialog, SWT.PUSH);
 			ok.setText ("OK");
 			ok.setLayoutData(new GridData (SWT.FILL, SWT.CENTER, false, false));
-			ok.addSelectionListener (widgetSelectedAdapter(event -> {
+			ok.addSelectionListener (widgetSelectedAdapter(_ -> {
 					System.out.println ("Calendar date selected (MM/DD/YYYY) = " + (calendar.getMonth () + 1) + "/" + calendar.getDay () + "/" + calendar.getYear ());
 					System.out.println ("Date selected (MM/YYYY) = " + (date.getMonth () + 1) + "/" + date.getYear ());
 					System.out.println ("Time selected (HH:MM) = " + time.getHours () + ":" + (time.getMinutes () < 10 ? "0" : "") + time.getMinutes ());

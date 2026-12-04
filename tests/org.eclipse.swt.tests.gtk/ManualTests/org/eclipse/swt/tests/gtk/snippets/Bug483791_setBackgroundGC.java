@@ -43,7 +43,7 @@ public final class Bug483791_setBackgroundGC {
 
 		final Button b = new Button(shell, SWT.PUSH);
 		b.setText("CLICK");
-		b.addSelectionListener(SelectionListener.widgetSelectedAdapter(arg0 -> {
+		b.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			l.setBackground(display.getSystemColor(SWT.COLOR_CYAN));
 			// these don't help
 			/*

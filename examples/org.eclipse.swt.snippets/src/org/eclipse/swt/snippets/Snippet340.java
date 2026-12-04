@@ -46,7 +46,7 @@ public static void main(String[] args) {
 
 	final Text textField = new Text(shell, SWT.SINGLE | SWT.BORDER);
 	textField.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-	textField.addModifyListener(e -> {
+	textField.addModifyListener(_ -> {
 		String textValue = textField.getText();
 		String message = textValue + " is not valid input.";
 		try {

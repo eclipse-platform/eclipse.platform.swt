@@ -87,7 +87,7 @@ public void createControlPanel(Composite parent) {
 	alphaSpinner.setMinimum(0);
 	alphaSpinner.setMaximum(255);
 	alphaSpinner.setSelection(127);
-	alphaSpinner.addListener(SWT.Selection, event -> example.redraw());
+	alphaSpinner.addListener(SWT.Selection, _ -> example.redraw());
 
 	// color menu
 	ColorMenu cm = new ColorMenu();

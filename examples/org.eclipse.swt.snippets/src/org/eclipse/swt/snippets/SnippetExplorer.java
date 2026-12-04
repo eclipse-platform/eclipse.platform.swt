@@ -309,7 +309,7 @@ public class SnippetExplorer {
 		filterField = new Text(leftContainer, SWT.SINGLE | SWT.BORDER | SWT.SEARCH | SWT.ICON_SEARCH | SWT.ICON_CANCEL);
 		filterField.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
 		filterField.setMessage(FILTER_HINT);
-		filterField.addListener(SWT.Modify, event -> {
+		filterField.addListener(SWT.Modify, _ -> {
 			listUpdater.updateInMs(FILTER_DELAY_MS);
 		});
 		snippetTable = new Table(leftContainer, SWT.MULTI | SWT.BORDER | SWT.FULL_SELECTION);
@@ -334,12 +334,12 @@ public class SnippetExplorer {
 
 		startSelectedButton = new Button(buttonRow, SWT.LEAD);
 		startSelectedButton.setText("  Start &selected Snippets");
-		snippetTable.addListener(SWT.Selection, event -> {
+		snippetTable.addListener(SWT.Selection, _ -> {
 			startSelectedButton.setEnabled(snippetTable.getSelectionCount() > 0);
 			updateInfoTab(snippetTable.getSelection());
 		});
 		startSelectedButton.setEnabled(snippetTable.getSelectionCount() > 0);
-		startSelectedButton.addListener(SWT.Selection, event -> {
+		startSelectedButton.addListener(SWT.Selection, _ -> {
 			launchSnippet(snippetTable.getSelection());
 		});
 
@@ -360,7 +360,7 @@ public class SnippetExplorer {
 		runnerCombo.add("Serial");
 		runnerMapping.add(null);
 		runnerCombo.setData(runnerMapping);
-		runnerCombo.addListener(SWT.Modify, event -> {
+		runnerCombo.addListener(SWT.Modify, _ -> {
 			if (runnerMapping.size() > runnerCombo.getSelectionIndex()) {
 				snippetRunner = runnerMapping.get(runnerCombo.getSelectionIndex());
 			} else {

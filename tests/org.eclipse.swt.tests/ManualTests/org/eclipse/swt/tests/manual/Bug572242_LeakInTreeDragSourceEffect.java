@@ -69,12 +69,12 @@ public final class Bug572242_LeakInTreeDragSourceEffect {
 
 		Button btnOpenTestShell = new Button (shellMain, SWT.PUSH);
 		btnOpenTestShell.setText ("Click me");
-		btnOpenTestShell.addListener (SWT.Selection, e2 -> {
+		btnOpenTestShell.addListener (SWT.Selection, _ -> {
 			final Shell shell = new Shell(shellMain, SWT.DIALOG_TRIM);
 			shell.setLayout (new GridLayout (2, true));
 
 			// Trigger GC after DragSource is disposed to invoke leak detector
-			shell.addListener (SWT.Dispose, e -> display.asyncExec (() -> System.gc()));
+			shell.addListener (SWT.Dispose, _ -> display.asyncExec (() -> System.gc()));
 
 			new Label(shell, 0).setText ("Table");
 			new Label(shell, 0).setText ("Tree");

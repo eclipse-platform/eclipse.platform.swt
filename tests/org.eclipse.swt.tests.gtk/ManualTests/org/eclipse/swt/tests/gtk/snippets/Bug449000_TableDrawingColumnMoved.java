@@ -48,7 +48,7 @@ public class Bug449000_TableDrawingColumnMoved {
 		column3.setText("Column 3");
 		column3.setMoveable(true);
 
-		column3.addControlListener(ControlListener.controlResizedAdapter(e -> table.getClientArea()));
+		column3.addControlListener(ControlListener.controlResizedAdapter(_ -> table.getClientArea()));
 
 		TableItem item = new TableItem(table, SWT.NONE);
 		item.setText(new String[] { "column 1 widget.text", "column 2 widget.text",

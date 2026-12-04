@@ -48,7 +48,7 @@ public static void main(String[] args) {
 	button.setText("Change");
 	button.pack();
 	button.setLocation(10, 180);
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		for (int i = 0; i < 4; i++) {
 			populateItem(items[i]);
 		}

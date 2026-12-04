@@ -51,12 +51,12 @@ Menu createFileMenu() {
 	item = new MenuItem (menu, SWT.PUSH);
 	item.setText (resources.getString("Open_menuitem"));
 	item.setAccelerator(SWT.MOD1 + 'O');
-	item.addSelectionListener(widgetSelectedAdapter(event -> openFile()));
+	item.addSelectionListener(widgetSelectedAdapter(_ -> openFile()));
 
 	// Exit
 	item = new MenuItem (menu, SWT.PUSH);
 	item.setText (resources.getString("Exit_menuitem"));
-	item.addSelectionListener (widgetSelectedAdapter(e -> menuFileExit ()));
+	item.addSelectionListener (widgetSelectedAdapter(_ -> menuFileExit ()));
 	return menu;
 }
 
@@ -76,7 +76,7 @@ void createShell (Display display) {
 	GridLayout layout = new GridLayout();
 	layout.numColumns = 1;
 	shell.setLayout(layout);
-	shell.addShellListener(ShellListener.shellClosedAdapter(e -> {
+	shell.addShellListener(ShellListener.shellClosedAdapter(_ -> {
 		text.removeLineStyleListener(lineStyler);
 	}));
 }

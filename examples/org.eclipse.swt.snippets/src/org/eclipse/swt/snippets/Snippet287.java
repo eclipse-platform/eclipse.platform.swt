@@ -52,7 +52,7 @@ public static void main(String[] args) {
 
 	Button button = new Button (shell, SWT.PUSH);
 	button.setText ("Find '" + SEARCH_STRING + "'");
-	button.addListener (SWT.Selection, event -> {
+	button.addListener (SWT.Selection, _ -> {
 		int itemCount = tree.getItemCount ();
 		for (int i = 0; i < itemCount; i++) {
 			TreeItem item = tree.getItem (i);

@@ -54,12 +54,12 @@ public static void main (String [] args) {
 	final ScrollBar vBar2 = sc2.getVerticalBar ();
 	final ScrollBar hBar1 = sc1.getHorizontalBar ();
 	final ScrollBar hBar2 = sc2.getHorizontalBar ();
-	SelectionListener listener1 = widgetSelectedAdapter(e -> {
+	SelectionListener listener1 = widgetSelectedAdapter(_ -> {
 			int x =  hBar1.getSelection() * (hBar2.getMaximum() - hBar2.getThumb()) / Math.max(1, hBar1.getMaximum() - hBar1.getThumb());
 			int y =  vBar1.getSelection() * (vBar2.getMaximum() - vBar2.getThumb()) / Math.max(1, vBar1.getMaximum() - vBar1.getThumb());
 			sc2.setOrigin (x, y);
 		});
-	SelectionListener listener2 = widgetSelectedAdapter(e -> {
+	SelectionListener listener2 = widgetSelectedAdapter(_ -> {
 			int x =  hBar2.getSelection() * (hBar1.getMaximum() - hBar1.getThumb()) / Math.max(1, hBar2.getMaximum() - hBar2.getThumb());
 			int y =  vBar2.getSelection() * (vBar1.getMaximum() - vBar1.getThumb()) / Math.max(1, vBar2.getMaximum() - vBar2.getThumb());
 			sc1.setOrigin (x, y);

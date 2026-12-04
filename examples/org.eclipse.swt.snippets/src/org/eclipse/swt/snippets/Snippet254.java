@@ -71,7 +71,7 @@ public class Snippet254 {
 		tree.setLayoutData(new RowData (200, 200));
 		final Button button = new Button (shell, SWT.PUSH);
 		button.setText ("Visible Items []");
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			int visibleCount = 0;
 			Rectangle rect = tree.getClientArea ();
 			TreeItem item = tree.getTopItem ();

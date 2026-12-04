@@ -348,7 +348,7 @@ public void test_addLjava_lang_StringI() {
 @Test
 public void test_addModifyListenerLorg_eclipse_swt_events_ModifyListener() {
 	ccombo = new CCombo(shell, 0);
-	ModifyListener listener = event -> listenerCalled = true;
+	ModifyListener listener = _ -> listenerCalled = true;
 	assertThrows(IllegalArgumentException.class, () -> ccombo.addModifyListener(null));
 
 	// test whether all content modifying API methods send a Modify event
@@ -702,7 +702,7 @@ public void test_removeLjava_lang_String() {
 
 @Test
 public void test_removeModifyListenerLorg_eclipse_swt_events_ModifyListener() {
-	ModifyListener listener = event -> listenerCalled = true;
+	ModifyListener listener = _ -> listenerCalled = true;
 	assertThrows(IllegalArgumentException.class, () -> ccombo.addModifyListener(null));
 
 	// test whether all content modifying API methods send a Modify event

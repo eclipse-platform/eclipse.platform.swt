@@ -45,7 +45,7 @@ public class Snippet159 {
 			System.out.println("TitleEvent: "+event.title);
 			shell.setText(event.title);
 		});
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 			/* Set HTML title tag using JavaScript and DOM when page has been loaded */
 			boolean result = browser.execute("document.title='" + newTitle + "'");
 			if (!result) {

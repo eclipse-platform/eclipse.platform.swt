@@ -119,7 +119,7 @@ class TreeTab extends ScrollableTab {
 		item = new TableItem(colorAndFontTable, SWT.None);
 		item.setText(ControlExample.getResourceString ("Header_Background_Color"));
 
-		shell.addDisposeListener(event -> {
+		shell.addDisposeListener(_ -> {
 			if (itemFont != null) itemFont.dispose();
 			if (cellFont != null) cellFont.dispose();
 			itemBackgroundColor = null;
@@ -254,15 +254,15 @@ class TreeTab extends ScrollableTab {
 		editableButton.setText(ControlExample.getResourceString("Editable"));
 
 		/* Add the listeners */
-		linesVisibleButton.addSelectionListener (widgetSelectedAdapter(event -> setWidgetLinesVisible ()));
-		multipleColumns.addSelectionListener (widgetSelectedAdapter(event -> recreateExampleWidgets ()));
-		headerVisibleButton.addSelectionListener (widgetSelectedAdapter(event -> setWidgetHeaderVisible ()));
-		sortIndicatorButton.addSelectionListener (widgetSelectedAdapter(event -> setWidgetSortIndicator ()));
-		moveableColumns.addSelectionListener (widgetSelectedAdapter(event -> setColumnsMoveable ()));
-		resizableColumns.addSelectionListener (widgetSelectedAdapter(event -> setColumnsResizable ()));
-		headerImagesButton.addSelectionListener (widgetSelectedAdapter(event -> recreateExampleWidgets ()));
-		subImagesButton.addSelectionListener (widgetSelectedAdapter(event -> recreateExampleWidgets ()));
-		editableButton.addSelectionListener(widgetSelectedAdapter(event -> makeTreeContentEditable()));
+		linesVisibleButton.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetLinesVisible ()));
+		multipleColumns.addSelectionListener (widgetSelectedAdapter(_ -> recreateExampleWidgets ()));
+		headerVisibleButton.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetHeaderVisible ()));
+		sortIndicatorButton.addSelectionListener (widgetSelectedAdapter(_ -> setWidgetSortIndicator ()));
+		moveableColumns.addSelectionListener (widgetSelectedAdapter(_ -> setColumnsMoveable ()));
+		resizableColumns.addSelectionListener (widgetSelectedAdapter(_ -> setColumnsResizable ()));
+		headerImagesButton.addSelectionListener (widgetSelectedAdapter(_ -> recreateExampleWidgets ()));
+		subImagesButton.addSelectionListener (widgetSelectedAdapter(_ -> recreateExampleWidgets ()));
+		editableButton.addSelectionListener(widgetSelectedAdapter(_ -> makeTreeContentEditable()));
 	}
 
 	void makeTreeContentEditable() {
@@ -297,7 +297,7 @@ class TreeTab extends ScrollableTab {
 		text.setFocus();
 
 		// Add a focus out listener to commit changes on focus lost
-		text.addListener(SWT.FocusOut, e -> {
+		text.addListener(SWT.FocusOut, _ -> {
 			item.setText(text.getText());
 			text.dispose(); // Dispose the text field after editing
 		});
@@ -458,7 +458,7 @@ class TreeTab extends ScrollableTab {
 
 		packColumnsButton = new Button (sizeGroup, SWT.PUSH);
 		packColumnsButton.setText (ControlExample.getResourceString("Pack_Columns"));
-		packColumnsButton.addSelectionListener(widgetSelectedAdapter(event -> {
+		packColumnsButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			packColumns (tree1);
 			packColumns (tree2);
 			setExampleWidgetSize ();
@@ -868,7 +868,7 @@ class TreeTab extends ScrollableTab {
 		item.setText("getItem(Point) on mouse coordinates");
 		final Tree t = (Tree) event.widget;
 		menuMouseCoords = t.toControl(event.x, event.y);
-		item.addSelectionListener(widgetSelectedAdapter(e -> {
+		item.addSelectionListener(widgetSelectedAdapter(_ -> {
 			eventConsole.append ("getItem(Point(" + menuMouseCoords + ")) returned: " + t.getItem(menuMouseCoords));
 			eventConsole.append ("\n");
 		}));

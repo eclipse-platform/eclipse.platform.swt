@@ -82,7 +82,7 @@ public class Snippet212 {
 				event.gc.drawImage(image, x, y);
 			}
 		});
-		styledText.addListener(SWT.Dispose, event -> {
+		styledText.addListener(SWT.Dispose, _ -> {
 			StyleRange[] styles = styledText.getStyleRanges();
 			for (StyleRange style : styles) {
 				if (style.data != null) {
@@ -94,7 +94,7 @@ public class Snippet212 {
 		Button button = new Button (shell, SWT.PUSH);
 		button.setText("Add Image");
 		button.setLayoutData(new GridData(SWT.CENTER, SWT.CENTER, false, false));
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			FileDialog dialog = new FileDialog(shell);
 			String filename = dialog.open();
 			if (filename != null) {

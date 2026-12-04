@@ -55,7 +55,7 @@ public class Snippet130 {
 			}
 			return "Text computed in the background";
 		});
-		b.addSelectionListener(widgetSelectedAdapter(e -> {
+		b.addSelectionListener(widgetSelectedAdapter(_ -> {
 			int id = nextId.incrementAndGet();
 			text.append("\nStart long running task " + id);
 			BusyIndicator.execute(() -> {
@@ -72,7 +72,7 @@ public class Snippet130 {
 			}, display);
 
 		}));
-		b2.addSelectionListener(widgetSelectedAdapter(e -> {
+		b2.addSelectionListener(widgetSelectedAdapter(_ -> {
 			text.append("\nWaiting for Background Work to complete...");
 			b2.setEnabled(false);
 			BusyIndicator.showWhile(future);

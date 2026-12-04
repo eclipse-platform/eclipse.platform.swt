@@ -49,10 +49,10 @@ public class Bug578171_macOS_JvmCrash_ShowMenuWindow {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("Show popup after 2000ms");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			display.timerExec(2000, () -> {
 				Shell popup = new Shell(shell, SWT.DIALOG_TRIM);
-				popup.addListener(SWT.Activate, e2 -> {
+				popup.addListener(SWT.Activate, _ -> {
 					System.out.println("Popup Shell SWT.Activate: It's a bug when it happens without clicking the popup");
 				});
 

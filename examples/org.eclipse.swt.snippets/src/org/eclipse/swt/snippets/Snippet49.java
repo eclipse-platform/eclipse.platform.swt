@@ -34,7 +34,7 @@ public static void main (String [] args) {
 		ToolItem item = new ToolItem (toolBar, SWT.PUSH);
 		item.setText ("Item " + i);
 	}
-	shell.addListener (SWT.Resize, e -> {
+	shell.addListener (SWT.Resize, _ -> {
 		Rectangle rect = shell.getClientArea ();
 		Point size = toolBar.computeSize (rect.width, SWT.DEFAULT);
 		toolBar.setSize (size);

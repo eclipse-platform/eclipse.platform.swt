@@ -39,7 +39,7 @@ public class Issue1062_FileChooserNativeDialog {
 
 		Button button = new Button(shell, 0);
 		button.setText("Open File Dialog");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			FileDialog dialog = new FileDialog(shell, SWT.OPEN);
 			dialog.setText("Right click to open a menu and after that try to close dialog");
 			String string = dialog.open();
@@ -48,7 +48,7 @@ public class Issue1062_FileChooserNativeDialog {
 
 		button = new Button(shell, 0);
 		button.setText("Open Directory Dialog");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			DirectoryDialog dialog = new DirectoryDialog(shell, SWT.OPEN);
 			dialog.setText("Right click to open a menu and after that try to close dialog");
 			String string = dialog.open();

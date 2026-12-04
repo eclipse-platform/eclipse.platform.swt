@@ -70,7 +70,7 @@ public void test_addSelectionListenerLorg_eclipse_swt_events_SelectionListener()
 @Test
 public void test_addSelectionListenerWidgetSelectedAdapterLorg_eclipse_swt_events_SelectionListener() {
 	listenerCalled = false;
-	SelectionListener listener = SelectionListener.widgetSelectedAdapter(e -> listenerCalled = true);
+	SelectionListener listener = SelectionListener.widgetSelectedAdapter(_ -> listenerCalled = true);
 
 	treeColumn.addSelectionListener(listener);
 	treeColumn.notifyListeners(SWT.Selection, new Event());

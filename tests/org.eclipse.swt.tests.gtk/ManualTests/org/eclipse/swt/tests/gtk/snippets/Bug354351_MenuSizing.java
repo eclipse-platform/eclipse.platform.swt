@@ -50,7 +50,7 @@ public class Bug354351_MenuSizing {
 			button.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
 			button.setText("Button");
 
-			shell.addListener(SWT.Close, event -> shell.dispose());
+			shell.addListener(SWT.Close, _ -> shell.dispose());
 
 			shell.pack();
 

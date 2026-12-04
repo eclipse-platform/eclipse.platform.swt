@@ -36,7 +36,7 @@ public static void main( String[] args) {
 
 	Button copy = new Button(shell, SWT.PUSH);
 	copy.setText("Copy");
-	copy.addListener (SWT.Selection, e -> {
+	copy.addListener (SWT.Selection, _ -> {
 		String textData = text.getSelectionText();
 		if (textData.length() > 0) {
 			TextTransfer textTransfer = TextTransfer.getInstance();
@@ -46,7 +46,7 @@ public static void main( String[] args) {
 
 	Button paste = new Button(shell, SWT.PUSH);
 	paste.setText("Paste");
-	paste.addListener (SWT.Selection, e -> {
+	paste.addListener (SWT.Selection, _ -> {
 		TextTransfer transfer = TextTransfer.getInstance();
 		String data = (String)cb.getContents(transfer);
 		if (data != null) {

@@ -38,7 +38,7 @@ public final class Bug577879_JvmCrash_16bppGrayscalePng {
 
 		Button button = new Button(shell, 0);
 		button.setText ("Test");
-		button.addListener (SWT.Selection, e -> {
+		button.addListener (SWT.Selection, _ -> {
 			InputStream fileStream = Bug577879_JvmCrash_16bppGrayscalePng.class.getResourceAsStream("Bug577879_JvmCrash_16bppGrayscalePng.png");
 			Image image = new Image (display, fileStream);
 			imageLabel.setImage (image);

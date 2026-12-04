@@ -37,7 +37,7 @@ public static void main (String [] args) {
 	button.setText("Change cursor");
 	Point size = button.computeSize(SWT.DEFAULT, SWT.DEFAULT);
 	button.setSize(size);
-	button.addListener(SWT.Selection, e -> {
+	button.addListener(SWT.Selection, _ -> {
 		FileDialog dialog = new FileDialog(shell);
 		dialog.setFilterExtensions(new String[] {"*.ico", "*.gif", "*.*"});
 		String name = dialog.open();

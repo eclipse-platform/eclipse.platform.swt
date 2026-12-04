@@ -52,7 +52,7 @@ public class Bug551588_TextLayoutExample {
 		textLayout.setText(longString);
 
 		sc.setContent(textLayout);
-		sc.addListener(SWT.Resize, event -> {
+		sc.addListener(SWT.Resize, _ -> {
 			int availableWidth = sc.getClientArea().width;
 			textLayout.setSize(textLayout.computeSize(availableWidth, SWT.DEFAULT));
 			int availableWidthPrime = sc.getClientArea().width;

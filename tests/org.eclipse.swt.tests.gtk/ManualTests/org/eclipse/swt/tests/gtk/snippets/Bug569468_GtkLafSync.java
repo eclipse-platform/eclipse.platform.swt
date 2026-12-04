@@ -48,7 +48,7 @@ public class Bug569468_GtkLafSync {
 		Button button = new Button(shell, SWT.PUSH);
 		int[] counter = new int[1];
 		button.setText("SWT Button #9999");
-		button.addListener(SWT.Paint, e -> {
+		button.addListener(SWT.Paint, _ -> {
 			button.setText("SWT Button #" + counter[0]++);
 		});
 

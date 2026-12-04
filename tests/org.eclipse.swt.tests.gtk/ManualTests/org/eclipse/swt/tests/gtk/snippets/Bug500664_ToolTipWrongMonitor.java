@@ -29,7 +29,7 @@ public class Bug500664_ToolTipWrongMonitor {
 		SWT.V_SCROLL);
 			text.setBounds(10,10,150,150);
 			text.setText("TextField");
-			text.addModifyListener(e -> {
+			text.addModifyListener(_ -> {
 				ToolTip t = new ToolTip(shell, SWT.BALLOON);
 				t.setText("Balloon widget.tooltip");
 				t.setLocation(shell.getLocation());

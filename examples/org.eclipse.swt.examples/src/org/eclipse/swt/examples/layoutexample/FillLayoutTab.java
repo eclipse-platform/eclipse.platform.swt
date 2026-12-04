@@ -59,7 +59,7 @@ class FillLayoutTab extends Tab {
 		/* Add TableEditors */
 		comboEditor = new TableEditor (table);
 		nameEditor = new TableEditor (table);
-		table.addMouseListener(MouseListener.mouseDownAdapter(e -> {
+		table.addMouseListener(MouseListener.mouseDownAdapter(_ -> {
 			resetEditors();
 			index = table.getSelectionIndex();
 			if (index == -1)

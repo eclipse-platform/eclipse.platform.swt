@@ -51,7 +51,7 @@ public class Bug550958_TableLosesHeader {
 
 		final Button btnTest = new Button(shell, SWT.PUSH);
 		btnTest.setText("Test!");
-		btnTest.addListener(SWT.Selection, event -> {
+		btnTest.addListener(SWT.Selection, _ -> {
 			table.setParent(hiddenComposite);
 			table.setParent(shell);
 

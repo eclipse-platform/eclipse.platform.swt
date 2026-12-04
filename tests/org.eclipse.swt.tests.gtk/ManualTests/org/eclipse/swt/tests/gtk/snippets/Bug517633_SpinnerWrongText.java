@@ -33,7 +33,7 @@ public class Bug517633_SpinnerWrongText {
 		Spinner spin = new Spinner(shell, SWT.BORDER);
 		spin.setValues(1000, 0, 10000, 0, 1, 10);
 		spin.setLayoutData(new GridData(SWT.LEFT, SWT.TOP, false, false));
-		spin.addListener(SWT.Selection, e -> info.setText("Value changed: " + spin.getSelection()));
+		spin.addListener(SWT.Selection, _ -> info.setText("Value changed: " + spin.getSelection()));
 		shell.pack();
 		shell.open();
 		while (!shell.isDisposed()) {

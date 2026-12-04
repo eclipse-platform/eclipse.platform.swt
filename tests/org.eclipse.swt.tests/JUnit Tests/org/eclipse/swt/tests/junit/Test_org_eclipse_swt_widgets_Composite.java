@@ -202,7 +202,7 @@ public void test_setTabList$Lorg_eclipse_swt_widgets_Control() {
 @Test
 public void test_bug2162_transparentStyle() {
 	Composite c = new Composite(shell, SWT.TRANSPARENT);
-	c.addPaintListener(e -> {});
+	c.addPaintListener(_ -> {});
 
 	shell.setLayout(new FillLayout());
 	shell.open();

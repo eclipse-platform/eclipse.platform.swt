@@ -36,7 +36,7 @@ public class Bug570238_FontDescriptionLeak {
 
 		Button button = new Button(shell, 0);
 		button.setText("Test leak");
-		button.addListener(SWT.Selection, e -> {
+		button.addListener(SWT.Selection, _ -> {
 			for (int i = 0; i < 10*1024; i++) {
 				// What actually leaks here is the result of Control.getFontDescription()
 				label.computeSize(SWT.DEFAULT, SWT.DEFAULT);

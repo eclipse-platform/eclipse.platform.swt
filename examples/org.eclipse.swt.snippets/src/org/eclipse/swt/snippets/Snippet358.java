@@ -41,7 +41,7 @@ public static void main(String [] args) {
 
 	Button button = new Button(shell, SWT.PUSH);
 	button.setText("Print item visibilities");
-	button.addListener(SWT.Selection, event -> {
+	button.addListener(SWT.Selection, _ -> {
 		Rectangle treeBounds = new Rectangle(0, 0, 0, 0);
 		Point treeSize = tree.getSize();
 		treeBounds.width = treeSize.x;

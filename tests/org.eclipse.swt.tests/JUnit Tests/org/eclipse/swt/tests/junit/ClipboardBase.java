@@ -107,7 +107,7 @@ public class ClipboardBase {
 			shell.setLayout(new RowLayout(SWT.VERTICAL));
 			Button button = new Button(shell, SWT.PUSH);
 			button.setText("Press me!");
-			button.addListener(SWT.Selection, (e) -> pressed.set(true));
+			button.addListener(SWT.Selection, (_) -> pressed.set(true));
 			button.setSize(200, 50);
 			Label label = new Label(shell, SWT.NONE);
 			label.setText("""

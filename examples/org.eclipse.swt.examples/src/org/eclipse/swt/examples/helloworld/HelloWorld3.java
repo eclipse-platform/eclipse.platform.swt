@@ -42,7 +42,7 @@ public Shell open (Display display) {
 	final Label label = new Label (shell, SWT.CENTER);
 	label.setText (resHello.getString("Hello_world"));
 	label.pack();
-	shell.addControlListener(ControlListener.controlResizedAdapter(e ->	label.setBounds (shell.getClientArea ())));
+	shell.addControlListener(ControlListener.controlResizedAdapter(_ ->	label.setBounds (shell.getClientArea ())));
 	shell.pack();
 	shell.open ();
 	return shell;

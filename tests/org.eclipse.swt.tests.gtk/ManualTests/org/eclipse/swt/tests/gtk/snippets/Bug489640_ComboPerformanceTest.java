@@ -88,7 +88,7 @@ public class Bug489640_ComboPerformanceTest {
 		final Button button = new Button(shell, SWT.PUSH);
 		button.setLayoutData(new GridData(SWT.RIGHT, SWT.TOP, false, false));
 		button.setText("Refill Combo at runtime");
-		button.addListener(SWT.Selection, event -> {
+		button.addListener(SWT.Selection, _ -> {
 			final Map<String, Charset> charSets = Charset.availableCharsets();
 			final List<String> encodings = new ArrayList<>(charSets.keySet());
 			encodings.sort(null);

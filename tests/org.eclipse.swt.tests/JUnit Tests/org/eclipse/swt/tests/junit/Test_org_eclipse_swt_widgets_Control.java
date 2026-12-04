@@ -98,7 +98,7 @@ public void test_addControlListenerLorg_eclipse_swt_events_ControlListener() {
 
 @Test
 public void test_addControlListenerControlMovedAdapterLorg_eclipse_swt_events_ControlListener() {
-	ControlListener listener = ControlListener.controlMovedAdapter(e -> eventOccurred = true);
+	ControlListener listener = ControlListener.controlMovedAdapter(_ -> eventOccurred = true);
 	control.addControlListener(listener);
 	eventOccurred = false;
 
@@ -122,7 +122,7 @@ public void test_addControlListenerControlMovedAdapterLorg_eclipse_swt_events_Co
 
 @Test
 public void test_addControlListenerControlResizedAdapterLorg_eclipse_swt_events_ControlListener() {
-	ControlListener listener = ControlListener.controlResizedAdapter(e -> eventOccurred = true);
+	ControlListener listener = ControlListener.controlResizedAdapter(_ -> eventOccurred = true);
 	control.addControlListener(listener);
 	eventOccurred = false;
 
@@ -168,7 +168,7 @@ public void test_addFocusListenerLorg_eclipse_swt_events_FocusListener() {
 
 @Test
 public void test_addFocusListenerFocusGainedAdapterLorg_eclipse_swt_events_FocusListener() {
-	FocusListener listener = FocusListener.focusGainedAdapter(e -> eventOccurred = true);
+	FocusListener listener = FocusListener.focusGainedAdapter(_ -> eventOccurred = true);
 	control.addFocusListener(listener);
 	eventOccurred = false;
 
@@ -192,7 +192,7 @@ public void test_addFocusListenerFocusGainedAdapterLorg_eclipse_swt_events_Focus
 
 @Test
 public void test_addFocusListenerFocusLostAdapterLorg_eclipse_swt_events_FocusListener() {
-	FocusListener listener = FocusListener.focusLostAdapter(e -> eventOccurred = true);
+	FocusListener listener = FocusListener.focusLostAdapter(_ -> eventOccurred = true);
 	control.addFocusListener(listener);
 	eventOccurred = false;
 
@@ -216,7 +216,7 @@ public void test_addFocusListenerFocusLostAdapterLorg_eclipse_swt_events_FocusLi
 
 @Test
 public void test_addHelpListenerLorg_eclipse_swt_events_HelpListener() {
-	HelpListener listener = e -> eventOccurred = true;
+	HelpListener listener = _ -> eventOccurred = true;
 	control.addHelpListener(listener);
 	eventOccurred = false;
 	control.notifyListeners(SWT.Help, new Event());
@@ -247,7 +247,7 @@ public void test_addKeyListenerLorg_eclipse_swt_events_KeyListener() {
 }
 @Test
 public void test_addKeyListenerKeyPressedAdapterLorg_eclipse_swt_events_KeyListener() {
-	KeyListener listener = KeyListener.keyPressedAdapter(event -> eventOccurred = true);
+	KeyListener listener = KeyListener.keyPressedAdapter(_ -> eventOccurred = true);
 	control.addKeyListener(listener);
 	eventOccurred = false;
 
@@ -262,7 +262,7 @@ public void test_addKeyListenerKeyPressedAdapterLorg_eclipse_swt_events_KeyListe
 }
 @Test
 public void test_addKeyListenerKeyReleasedAdapterLorg_eclipse_swt_events_KeyListener() {
-	KeyListener listener = KeyListener.keyReleasedAdapter(event -> eventOccurred = true);
+	KeyListener listener = KeyListener.keyReleasedAdapter(_ -> eventOccurred = true);
 	control.addKeyListener(listener);
 	eventOccurred = false;
 
@@ -306,7 +306,7 @@ public void test_addMouseListenerLorg_eclipse_swt_events_MouseListener() {
 
 @Test
 public void test_addMouseMoveListenerLorg_eclipse_swt_events_MouseMoveListener() {
-	MouseMoveListener listener = e -> eventOccurred = true;
+	MouseMoveListener listener = _ -> eventOccurred = true;
 	control.addMouseMoveListener(listener);
 	eventOccurred = false;
 	control.notifyListeners(SWT.MouseMove, new Event());
@@ -345,7 +345,7 @@ public void test_addMouseTrackListenerLorg_eclipse_swt_events_MouseTrackListener
 
 @Test
 public void test_addMouseTrackListenerMouseEnterAdapterLorg_eclipse_swt_events_MouseTrackListener() {
-	MouseTrackListener listener = MouseTrackListener.mouseEnterAdapter(e -> eventOccurred = true);
+	MouseTrackListener listener = MouseTrackListener.mouseEnterAdapter(_ -> eventOccurred = true);
 	control.addMouseTrackListener(listener);
 	eventOccurred = false;
 
@@ -377,7 +377,7 @@ public void test_addMouseTrackListenerMouseEnterAdapterLorg_eclipse_swt_events_M
 
 @Test
 public void test_addMouseTrackListenerMouseExitAdapterLorg_eclipse_swt_events_MouseTrackListener() {
-	MouseTrackListener listener = MouseTrackListener.mouseExitAdapter(e -> eventOccurred = true);
+	MouseTrackListener listener = MouseTrackListener.mouseExitAdapter(_ -> eventOccurred = true);
 	control.addMouseTrackListener(listener);
 	eventOccurred = false;
 
@@ -409,7 +409,7 @@ public void test_addMouseTrackListenerMouseExitAdapterLorg_eclipse_swt_events_Mo
 
 @Test
 public void test_addMouseTrackListenerMouseHoverAdapterLorg_eclipse_swt_events_MouseTrackListener() {
-	MouseTrackListener listener = MouseTrackListener.mouseHoverAdapter(e -> eventOccurred = true);
+	MouseTrackListener listener = MouseTrackListener.mouseHoverAdapter(_ -> eventOccurred = true);
 	control.addMouseTrackListener(listener);
 	eventOccurred = false;
 
@@ -441,7 +441,7 @@ public void test_addMouseTrackListenerMouseHoverAdapterLorg_eclipse_swt_events_M
 
 @Test
 public void test_addPaintListenerLorg_eclipse_swt_events_PaintListener() {
-	PaintListener listener = e -> eventOccurred = true;
+	PaintListener listener = _ -> eventOccurred = true;
 	control.addPaintListener(listener);
 	eventOccurred = false;
 	Event event = new Event();
@@ -453,7 +453,7 @@ public void test_addPaintListenerLorg_eclipse_swt_events_PaintListener() {
 }
 @Test
 public void test_addTraverseListenerLorg_eclipse_swt_events_TraverseListener() {
-	TraverseListener listener = e -> eventOccurred = true;
+	TraverseListener listener = _ -> eventOccurred = true;
 	control.addTraverseListener(listener);
 	eventOccurred = false;
 	control.notifyListeners(SWT.Traverse, new Event());
@@ -1141,15 +1141,15 @@ public void test_ExceptionsThrownInDisposeListenerDontPreventDisposal () {
 		});
 		final int[] listenerInvocations = new int[1];
 
-		control.addDisposeListener (e -> {
+		control.addDisposeListener (_ -> {
 				listenerInvocations[0]++;
 		});
 
-		control.addDisposeListener (e -> {
+		control.addDisposeListener (_ -> {
 				throw new RuntimeException("Test exception handling");
 		});
 
-		control.addDisposeListener (e -> {
+		control.addDisposeListener (_ -> {
 				listenerInvocations[0]++;
 		});
 

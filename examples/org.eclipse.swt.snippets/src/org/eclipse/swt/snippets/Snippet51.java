@@ -41,7 +41,7 @@ public static void main(String [] args) {
 	Button upButton = new Button(shell, SWT.PUSH);
 	upButton.setText("Scroll up one page");
 	upButton.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false));
-	upButton.addListener(SWT.Selection, event -> {
+	upButton.addListener(SWT.Selection, _ -> {
 		int height = table.getClientArea().height;
 		int visibleItemCount = height / table.getItemHeight();
 		int topIndex = table.getTopIndex();
@@ -53,7 +53,7 @@ public static void main(String [] args) {
 	Button downButton = new Button(shell, SWT.PUSH);
 	downButton.setText("Scroll down one page");
 	downButton.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, false));
-	downButton.addListener(SWT.Selection, event -> {
+	downButton.addListener(SWT.Selection, _ -> {
 		int height = table.getClientArea().height;
 		int visibleItemCount = height / table.getItemHeight();
 		int topIndex = table.getTopIndex();

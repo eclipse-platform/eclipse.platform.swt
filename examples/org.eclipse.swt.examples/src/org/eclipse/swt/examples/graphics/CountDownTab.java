@@ -69,7 +69,7 @@ public class CountDownTab extends AnimatedGraphicsTab {
 
 		// add selection listener to reset nextNumber after
 		// the sequence has completed
-		playItem.addListener(SWT.Selection, event -> {
+		playItem.addListener(SWT.Selection, _ -> {
 			if (nextNumber < 1)
 				nextNumber = startNumber;
 		});
@@ -86,7 +86,7 @@ public class CountDownTab extends AnimatedGraphicsTab {
 		lineWidthSpinner.setSelection(20);
 		lineWidthSpinner.setMinimum(1);
 		lineWidthSpinner.setMaximum(100);
-		lineWidthSpinner.addListener(SWT.Selection, event -> {
+		lineWidthSpinner.addListener(SWT.Selection, _ -> {
 			if (!pauseItem.isEnabled()) {
 				example.redraw();
 			}
@@ -103,7 +103,7 @@ public class CountDownTab extends AnimatedGraphicsTab {
 		aliasCombo.add("ON");
 		aliasCombo.select(0);
 		antialias = aliasValues[0];
-		aliasCombo.addListener(SWT.Selection, event -> {
+		aliasCombo.addListener(SWT.Selection, _ -> {
 			antialias = aliasValues[aliasCombo.getSelectionIndex()];
 			if (!pauseItem.isEnabled()) {
 				example.redraw();
@@ -121,7 +121,7 @@ public class CountDownTab extends AnimatedGraphicsTab {
 		lineCapCombo.add("ROUND");
 		lineCapCombo.select(0);
 		lineCap = capValues[0];
-		lineCapCombo.addListener(SWT.Selection, event -> {
+		lineCapCombo.addListener(SWT.Selection, _ -> {
 			lineCap = capValues[lineCapCombo.getSelectionIndex()];
 			if (!pauseItem.isEnabled()) {
 				example.redraw();

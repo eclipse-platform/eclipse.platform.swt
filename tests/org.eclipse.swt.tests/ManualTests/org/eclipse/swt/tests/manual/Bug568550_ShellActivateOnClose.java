@@ -37,7 +37,7 @@ public class Bug568550_ShellActivateOnClose {
 			new TableItem(table, 0).setText("Item " + iItem);
 		}
 
-		table.addListener(SWT.DefaultSelection, event -> {
+		table.addListener(SWT.DefaultSelection, _ -> {
 			popupShell.setVisible(false);
 			popupShell.dispose();
 		});
@@ -67,8 +67,8 @@ public class Bug568550_ShellActivateOnClose {
 
 		Label isActive = new Label(shell, 0);
 		isActive.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-		shell.addListener(SWT.Activate,   e -> isActive.setText("[Shell active: yes]"));
-		shell.addListener(SWT.Deactivate, e -> isActive.setText("[Shell active: no]"));
+		shell.addListener(SWT.Activate,   _ -> isActive.setText("[Shell active: yes]"));
+		shell.addListener(SWT.Deactivate, _ -> isActive.setText("[Shell active: no]"));
 
 		StyledText styledText = new StyledText(shell, 0);
 		styledText.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));

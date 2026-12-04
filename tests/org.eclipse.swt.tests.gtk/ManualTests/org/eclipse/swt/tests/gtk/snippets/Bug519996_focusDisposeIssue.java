@@ -32,7 +32,7 @@ public class Bug519996_focusDisposeIssue {
 
 		Button button = new Button(shell, SWT.PUSH);
 		button.setText("focus and close");
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			combo.setFocus();
 			shell.close();
 		}));

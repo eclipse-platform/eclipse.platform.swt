@@ -74,7 +74,7 @@ public void createControlPanel(Composite parent) {
 	imageCb.add(GraphicsExample.getResourceString("SWT")); //$NON-NLS-1$
 	imageCb.add(GraphicsExample.getResourceString("Ovals")); //$NON-NLS-1$
 	imageCb.select(0);
-	imageCb.addListener(SWT.Selection, event -> example.redraw());
+	imageCb.addListener(SWT.Selection, _ -> example.redraw());
 }
 
 @Override

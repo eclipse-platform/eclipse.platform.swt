@@ -61,7 +61,7 @@ public class Snippet361 {
 
 		Button fileButton = new Button(shell, SWT.PUSH);
 		fileButton.setText("&Open Image File");
-		fileButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		fileButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			String filename = new FileDialog(shell).open();
 			if (filename != null) {
 				image = Toolkit.getDefaultToolkit().getImage(filename);
@@ -73,7 +73,7 @@ public class Snippet361 {
 		final Combo translateXCombo = new Combo(shell, SWT.NONE);
 		translateXCombo.setItems("0", "image width", "image height", "100", "200");
 		translateXCombo.select(0);
-		translateXCombo.addModifyListener(e -> {
+		translateXCombo.addModifyListener(_ -> {
 			translateX = numericValue(translateXCombo);
 			canvas.repaint();
 		});
@@ -82,7 +82,7 @@ public class Snippet361 {
 		final Combo translateYCombo = new Combo(shell, SWT.NONE);
 		translateYCombo.setItems("0", "image width", "image height", "100", "200");
 		translateYCombo.select(0);
-		translateYCombo.addModifyListener(e -> {
+		translateYCombo.addModifyListener(_ -> {
 			translateY = numericValue(translateYCombo);
 			canvas.repaint();
 		});
@@ -91,14 +91,14 @@ public class Snippet361 {
 		final Combo rotateCombo = new Combo(shell, SWT.NONE);
 		rotateCombo.setItems("0", "Pi", "Pi/2", "Pi/4", "Pi/8");
 		rotateCombo.select(0);
-		rotateCombo.addModifyListener(e -> {
+		rotateCombo.addModifyListener(_ -> {
 			rotate = numericValue(rotateCombo);
 			canvas.repaint();
 		});
 
 		Button printButton = new Button(shell, SWT.PUSH);
 		printButton.setText("&Print Image");
-		printButton.addSelectionListener(widgetSelectedAdapter(e -> {
+		printButton.addSelectionListener(widgetSelectedAdapter(_ -> {
 			performPrintAction(display, shell);
 		}));
 

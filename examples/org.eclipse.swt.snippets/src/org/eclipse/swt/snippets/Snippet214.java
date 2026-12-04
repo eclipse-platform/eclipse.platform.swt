@@ -45,7 +45,7 @@ public class Snippet214 {
 			Button button = new Button (group, SWT.RADIO);
 			button.setText ("Button " + i);
 		}
-		shell.addListener (SWT.Resize, event -> {
+		shell.addListener (SWT.Resize, _ -> {
 			ImageGcDrawer imageGcDrawer = (gc, imageWidth, imageHeight) -> {
 				gc.setForeground (display.getSystemColor (SWT.COLOR_WHITE));
 				gc.setBackground (display.getSystemColor (SWT.COLOR_BLUE));

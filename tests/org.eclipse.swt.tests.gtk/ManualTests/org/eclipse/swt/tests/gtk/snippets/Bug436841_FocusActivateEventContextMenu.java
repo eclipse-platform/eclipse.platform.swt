@@ -45,7 +45,7 @@ public class Bug436841_FocusActivateEventContextMenu {
 		showInItem.setText("Show In");
 		Menu showInMenu = new Menu(menu);
 		showInItem.setMenu(showInMenu);
-		showInMenu.addMenuListener(MenuListener.menuShownAdapter(e -> {
+		showInMenu.addMenuListener(MenuListener.menuShownAdapter(_ -> {
 			Shell activeShell = display.getActiveShell();
 			System.out.println("menuShown: activeShell == " + activeShell);
 		}));

@@ -52,7 +52,7 @@ public static void main (String [] args) {
 			if (showBorder) composite.setBackground (black);
 			final Text text = new Text (composite, SWT.NONE);
 			final int inset = showBorder ? 1 : 0;
-			composite.addListener (SWT.Resize, e1 -> {
+			composite.addListener (SWT.Resize, _ -> {
 				Rectangle rect1 = composite.getClientArea ();
 				text.setBounds (rect1.x + inset, rect1.y + inset, rect1.width - inset * 2, rect1.height - inset * 2);
 			});

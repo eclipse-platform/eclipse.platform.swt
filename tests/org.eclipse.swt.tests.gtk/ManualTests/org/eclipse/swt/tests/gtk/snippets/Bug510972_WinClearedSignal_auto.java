@@ -53,7 +53,7 @@ public class Bug510972_WinClearedSignal_auto {
 		browser.execute("callCustomFunction()");
 
 
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 			System.out.println("load finished.");
 			browser.execute("document.body.style.backgroundColor = 'red'");
 			browser.execute("callCustomFunction()");

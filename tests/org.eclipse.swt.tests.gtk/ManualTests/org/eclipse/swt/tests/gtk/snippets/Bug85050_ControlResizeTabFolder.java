@@ -41,7 +41,7 @@ public class Bug85050_ControlResizeTabFolder {
 		Button button2 = new Button(tabFolder, SWT.PUSH);
 		button2.setText("ralph");
 		item.setControl(button2);
-		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		button.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			System.out.println("before: " + tabFolder.computeTrim(0, 0, 0, 0));
 			// tabFolder.setFont(new Font(display, "Arial", 2, SWT.ITALIC));
 			item2.setImage(new Image(display, 60, 60));

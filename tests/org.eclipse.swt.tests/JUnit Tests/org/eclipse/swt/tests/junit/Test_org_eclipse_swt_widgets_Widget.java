@@ -119,7 +119,7 @@ protected void afterDispose(Display display) {
 
 @Test
 public void test_addDisposeListenerLorg_eclipse_swt_events_DisposeListener() {
-	DisposeListener listener = e -> {
+	DisposeListener listener = _ -> {
 	};
 	widget.addDisposeListener(listener);
 	widget.removeDisposeListener(listener);
@@ -129,7 +129,7 @@ public void test_addListenerILorg_eclipse_swt_widgets_Listener() {
 	assertThrows(IllegalArgumentException.class, () -> widget.addListener(SWT.Dispose, null),
 			"No exception thrown for listener == null");
 
-	Listener listener = e -> {
+	Listener listener = _ -> {
 	};
 	widget.addListener(SWT.Dispose, listener);
 	widget.removeListener(SWT.Dispose, listener);
@@ -159,10 +159,10 @@ public void test_removeListenerILorg_eclipse_swt_widgets_Listener() {
 	assertThrows(IllegalArgumentException.class, () -> widget.removeListener(SWT.Paint, null),
 			"No exception thrown for listener == null");
 
-	widget.removeListener(SWT.Paint, e -> {
+	widget.removeListener(SWT.Paint, _ -> {
 	});
 
-	Listener listener = e -> {
+	Listener listener = _ -> {
 	};
 	widget.addListener(SWT.Paint, listener);
 	widget.removeListener(SWT.Paint, listener);

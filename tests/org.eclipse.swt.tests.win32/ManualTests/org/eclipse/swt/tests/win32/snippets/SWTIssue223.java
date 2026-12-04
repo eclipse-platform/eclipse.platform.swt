@@ -36,7 +36,7 @@ public class SWTIssue223 {
 		table.addListener(SWT.SetData, event -> {
 			((TableItem) event.item).setText("Row " + event.index);
 		});
-		table.addListener(SWT.PaintItem, event -> {
+		table.addListener(SWT.PaintItem, _ -> {
 		});
 
 		final TableColumn tableColumn = new TableColumn(table, SWT.LEFT);

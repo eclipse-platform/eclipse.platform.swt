@@ -92,7 +92,7 @@ public class AdvancedGraphics {
 		});
 		shell.setSize(shell.computeSize(rect.width, rect.height));
 		shell.open();
-		shell.addListener(SWT.Dispose, event -> {
+		shell.addListener(SWT.Dispose, _ -> {
 			if (image != null) image.dispose();
 			font.dispose();
 		});

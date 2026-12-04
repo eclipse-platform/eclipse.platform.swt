@@ -74,14 +74,14 @@ public static void main(String[] args) {
 			canvas.traverse(traversal, event);
 		}
 	});
-	canvas.addFocusListener(focusLostAdapter(e->canvas.redraw()));
-	canvas.addFocusListener(focusGainedAdapter(e->canvas.redraw()));
+	canvas.addFocusListener(focusLostAdapter(_->canvas.redraw()));
+	canvas.addFocusListener(focusGainedAdapter(_->canvas.redraw()));
 
 
 	Text text2 = new Text(composite, SWT.SINGLE);
 	Button button = new Button(childShell, SWT.PUSH);
 	button.setText("Default &Button");
-	button.addListener(SWT.Selection, event -> System.out.println("Default button selected"));
+	button.addListener(SWT.Selection, _ -> System.out.println("Default button selected"));
 	childShell.setDefaultButton(button);
 
 	Listener printTraverseListener = event -> {

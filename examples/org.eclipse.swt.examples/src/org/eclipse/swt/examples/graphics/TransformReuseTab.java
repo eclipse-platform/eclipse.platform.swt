@@ -66,42 +66,42 @@ public void createControlPanel(final Composite parent) {
 
 	final Button rotateButton = new Button(comp, SWT.PUSH);
 	rotateButton.setText(GraphicsExample.getResourceString("Rotate")); //$NON-NLS-1$
-	rotateButton.addListener(SWT.Selection, event -> {
+	rotateButton.addListener(SWT.Selection, _ -> {
 		this.transform.rotate(45);
 		example.redraw();
 	});
 
 	final Button scaleButton = new Button(comp, SWT.PUSH);
 	scaleButton.setText(GraphicsExample.getResourceString("Scale")); //$NON-NLS-1$
-	scaleButton.addListener(SWT.Selection, event -> {
+	scaleButton.addListener(SWT.Selection, _ -> {
 		this.transform.scale(2, 2);
 		example.redraw();
 	});
 
 	final Button shearButton = new Button(comp, SWT.PUSH);
 	shearButton.setText(GraphicsExample.getResourceString("Shear")); //$NON-NLS-1$
-	shearButton.addListener(SWT.Selection, event -> {
+	shearButton.addListener(SWT.Selection, _ -> {
 		this.transform.shear(2, 2);
 		example.redraw();
 	});
 
 	final Button translateButton = new Button(comp, SWT.PUSH);
 	translateButton.setText(GraphicsExample.getResourceString("Translate")); //$NON-NLS-1$
-	translateButton.addListener(SWT.Selection, event -> {
+	translateButton.addListener(SWT.Selection, _ -> {
 		this.transform.translate(100, 50);
 		example.redraw();
 	});
 
 	final Button identityButton = new Button(comp, SWT.PUSH);
 	identityButton.setText(GraphicsExample.getResourceString("Identity")); //$NON-NLS-1$
-	identityButton.addListener(SWT.Selection, event -> {
+	identityButton.addListener(SWT.Selection, _ -> {
 		this.transform.identity();
 		example.redraw();
 	});
 
 	final Button resetButton = new Button(comp, SWT.PUSH);
 	resetButton.setText(GraphicsExample.getResourceString("Reset")); //$NON-NLS-1$
-	resetButton.addListener(SWT.Selection, event -> resetTransform(parent.getDisplay()));
+	resetButton.addListener(SWT.Selection, _ -> resetTransform(parent.getDisplay()));
 }
 
 @Override

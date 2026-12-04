@@ -45,14 +45,14 @@ public class Issue3522_CTabFolderDirtyIndicatorTextJump {
 
 		Button redrawAll = new Button(shell, SWT.PUSH);
 		redrawAll.setText("Repaint all tabs (dirty indicator is painted first)");
-		redrawAll.addListener(SWT.Selection, event -> {
+		redrawAll.addListener(SWT.Selection, _ -> {
 			folder.redraw();
 			folder.update();
 		});
 
 		Button redrawSelected = new Button(shell, SWT.PUSH);
 		redrawSelected.setText("Repaint selected tab only");
-		redrawSelected.addListener(SWT.Selection, event -> {
+		redrawSelected.addListener(SWT.Selection, _ -> {
 			Rectangle bounds = selectedItem.getBounds();
 			folder.redraw(bounds.x, bounds.y, bounds.width, bounds.height, false);
 			folder.update();

@@ -73,13 +73,13 @@ public class Bug569529_macOS_LinkAndTextHogCPU {
 
 			Button btnCreateDestroy = new Button(parent, SWT.PUSH);
 			btnCreateDestroy.setText("Create/Destroy");
-			btnCreateDestroy.addListener(SWT.Selection, event -> {
+			btnCreateDestroy.addListener(SWT.Selection, _ -> {
 				createDestroy.run();
 			});
 
 			Button btnShowHide = new Button(parent, SWT.PUSH);
 			btnShowHide.setText("Show/hide");
-			btnShowHide.addListener(SWT.Selection, event -> {
+			btnShowHide.addListener(SWT.Selection, _ -> {
 				for (Link item : items)
 				{
 					item.setVisible(!item.getVisible());
@@ -88,7 +88,7 @@ public class Bug569529_macOS_LinkAndTextHogCPU {
 
 			Button btnEnableDisable = new Button(parent, SWT.PUSH);
 			btnEnableDisable.setText("Enable/disable");
-			btnEnableDisable.addListener(SWT.Selection, event -> {
+			btnEnableDisable.addListener(SWT.Selection, _ -> {
 				for (Link item : items)
 				{
 					item.setEnabled(!item.getEnabled());
@@ -98,7 +98,7 @@ public class Bug569529_macOS_LinkAndTextHogCPU {
 			Button btnSetRemoveColors = new Button(parent, SWT.PUSH);
 			btnSetRemoveColors.setText("Set/remove colors");
 			final boolean[] hasColors = new boolean[]{false};
-			btnSetRemoveColors.addListener(SWT.Selection, event -> {
+			btnSetRemoveColors.addListener(SWT.Selection, _ -> {
 				hasColors[0] = !hasColors[0];
 				for (Link item : items)
 				{
@@ -144,13 +144,13 @@ public class Bug569529_macOS_LinkAndTextHogCPU {
 
 			Button btnCreateDestroy = new Button(parent, SWT.PUSH);
 			btnCreateDestroy.setText("Create/Destroy");
-			btnCreateDestroy.addListener(SWT.Selection, event -> {
+			btnCreateDestroy.addListener(SWT.Selection, _ -> {
 				createDestroy.run();
 			});
 
 			Button btnShowHide = new Button(parent, SWT.PUSH);
 			btnShowHide.setText("Show/hide");
-			btnShowHide.addListener(SWT.Selection, event -> {
+			btnShowHide.addListener(SWT.Selection, _ -> {
 				for (Text item : items)
 				{
 					item.setVisible(!item.getVisible());
@@ -159,7 +159,7 @@ public class Bug569529_macOS_LinkAndTextHogCPU {
 
 			Button btnEnableDisable = new Button(parent, SWT.PUSH);
 			btnEnableDisable.setText("Enable/disable");
-			btnEnableDisable.addListener(SWT.Selection, event -> {
+			btnEnableDisable.addListener(SWT.Selection, _ -> {
 				for (Text item : items)
 				{
 					item.setEnabled(!item.getEnabled());
@@ -169,7 +169,7 @@ public class Bug569529_macOS_LinkAndTextHogCPU {
 			Button btnSetRemoveColors = new Button(parent, SWT.PUSH);
 			btnSetRemoveColors.setText("Set/remove colors");
 			final boolean[] hasColors = new boolean[]{false};
-			btnSetRemoveColors.addListener(SWT.Selection, event -> {
+			btnSetRemoveColors.addListener(SWT.Selection, _ -> {
 				hasColors[0] = !hasColors[0];
 				for (Text item : items)
 				{

@@ -91,7 +91,7 @@ public void test_ConstructorLorg_eclipse_swt_widgets_MenuItem() {
 @Test
 public void test_addHelpListenerLorg_eclipse_swt_events_HelpListener() {
 	listenerCalled = false;
-	HelpListener listener = e -> listenerCalled = true;
+	HelpListener listener = _ -> listenerCalled = true;
 
 	assertThrows(IllegalArgumentException.class, () -> menu.addHelpListener(null),
 			"No exception thrown for addHelpListener with null argument");
@@ -145,7 +145,7 @@ public void test_addMenuListenerLorg_eclipse_swt_events_MenuListener() {
 
 @Test
 public void test_addMenuListenerMenuShownAdapterLorg_eclipse_swt_events_MenuListener() {
-	MenuListener listener = MenuListener.menuShownAdapter(e -> listenerCalled = true);
+	MenuListener listener = MenuListener.menuShownAdapter(_ -> listenerCalled = true);
 	menu.addMenuListener(listener);
 	listenerCalled = false;
 
@@ -169,7 +169,7 @@ public void test_addMenuListenerMenuShownAdapterLorg_eclipse_swt_events_MenuList
 
 @Test
 public void test_addMenuListenerMenuHiddenAdapterLorg_eclipse_swt_events_MenuListener() {
-	MenuListener listener = MenuListener.menuHiddenAdapter(e -> listenerCalled = true);
+	MenuListener listener = MenuListener.menuHiddenAdapter(_ -> listenerCalled = true);
 	menu.addMenuListener(listener);
 	listenerCalled = false;
 

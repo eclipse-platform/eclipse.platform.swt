@@ -50,7 +50,7 @@ public class Bug531048_VirtualTableCheese {
 		final Table table = new Table(shell, SWT.VIRTUAL | SWT.BORDER | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
 		button.setText("Change content");
 		button.addSelectionListener(SelectionListener
-				.widgetSelectedAdapter(e -> table.setItemCount(table.getItemCount() == COUNT1 ? COUNT2 : COUNT1)));
+				.widgetSelectedAdapter(_ -> table.setItemCount(table.getItemCount() == COUNT1 ? COUNT2 : COUNT1)));
 
 		table.setHeaderVisible(true);
 		final Listener listener = event -> {

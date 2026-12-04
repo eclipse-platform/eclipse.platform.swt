@@ -192,7 +192,7 @@ public class BrowserExample {
 				Point pt = ((Canvas)e.widget).getSize();
 				e.gc.drawImage(images[index], 0, 0, pt.x, pt.y);
 			});
-			canvas.addListener(SWT.MouseDown, e -> browser.setUrl(getResourceString("Startup")));
+			canvas.addListener(SWT.MouseDown, _ -> browser.setUrl(getResourceString("Startup")));
 
 			final Display display = parent.getDisplay();
 			display.asyncExec(new Runnable() {
@@ -221,7 +221,7 @@ public class BrowserExample {
 				data.right = new FormAttachment(100, 0);
 			}
 			locationBar.setLayoutData(data);
-			locationBar.addListener(SWT.DefaultSelection, e -> browser.setUrl(locationBar.getText()));
+			locationBar.addListener(SWT.DefaultSelection, _ -> browser.setUrl(locationBar.getText()));
 		}
 		if (statusBar) {
 			status = new Label(parent, SWT.NONE);

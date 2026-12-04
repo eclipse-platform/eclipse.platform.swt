@@ -48,7 +48,7 @@ public static void main(String[] args) {
 			label.update();
 		}
 	};
-	Listener hideListener = event -> {
+	Listener hideListener = _ -> {
 		label.setText("");
 		label.update();
 	};

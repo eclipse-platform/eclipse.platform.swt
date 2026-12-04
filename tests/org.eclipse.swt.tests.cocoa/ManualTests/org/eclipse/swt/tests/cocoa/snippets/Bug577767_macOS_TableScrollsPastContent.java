@@ -58,7 +58,7 @@ public final class Bug577767_macOS_TableScrollsPastContent {
 			table.getItem (0).getBounds ();
 
 		// A way to get rid of popup for convenience of testing
-		table.addListener (SWT.MouseDown, e -> popup.dispose ());
+		table.addListener (SWT.MouseDown, _ -> popup.dispose ());
 
 		popup.setLocation (button.toDisplay (20, 20));
 		popup.setSize (200, 200);
@@ -95,7 +95,7 @@ public final class Bug577767_macOS_TableScrollsPastContent {
 			tree.getItem (0).getBounds ();
 
 		// A way to get rid of popup for convenience of testing
-		tree.addListener (SWT.MouseDown, e -> popup.dispose ());
+		tree.addListener (SWT.MouseDown, _ -> popup.dispose ());
 
 		popup.setLocation (button.toDisplay (20, 20));
 		popup.setSize (200, 200);
@@ -117,25 +117,25 @@ public final class Bug577767_macOS_TableScrollsPastContent {
 
 		Button btnTestRegularTable = new Button(shell, SWT.PUSH);
 		btnTestRegularTable.setText ("Test regular Table");
-		btnTestRegularTable.addListener (SWT.Selection, e -> {
+		btnTestRegularTable.addListener (SWT.Selection, _ -> {
 			testTable (btnTestRegularTable, false);
 		});
 
 		Button btnTestVirtualTable = new Button(shell, SWT.PUSH);
 		btnTestVirtualTable.setText ("Test virtual Table");
-		btnTestVirtualTable.addListener (SWT.Selection, e -> {
+		btnTestVirtualTable.addListener (SWT.Selection, _ -> {
 			testTable (btnTestVirtualTable, true);
 		});
 
 		Button btnTestRegularTree = new Button(shell, SWT.PUSH);
 		btnTestRegularTree.setText ("Test regular Tree");
-		btnTestRegularTree.addListener (SWT.Selection, e -> {
+		btnTestRegularTree.addListener (SWT.Selection, _ -> {
 			testTree (btnTestRegularTree, false);
 		});
 
 		Button btnTestVirtualTree = new Button(shell, SWT.PUSH);
 		btnTestVirtualTree.setText ("Test virtual Tree");
-		btnTestVirtualTree.addListener (SWT.Selection, e -> {
+		btnTestVirtualTree.addListener (SWT.Selection, _ -> {
 			testTree (btnTestVirtualTree, true);
 		});
 

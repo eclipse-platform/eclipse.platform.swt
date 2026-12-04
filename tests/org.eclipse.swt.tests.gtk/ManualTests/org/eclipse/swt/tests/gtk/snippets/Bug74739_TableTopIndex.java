@@ -142,7 +142,7 @@ public class Bug74739_TableTopIndex {
 
 
 		ScrollBar scrollBar = table.getVerticalBar();
-		scrollBar.addSelectionListener(SelectionListener.widgetSelectedAdapter(e -> {
+		scrollBar.addSelectionListener(SelectionListener.widgetSelectedAdapter(_ -> {
 			int tableIndex = table.getTopIndex();
 			System.out.println("widget.table index is: " + tableIndex);
 		}));

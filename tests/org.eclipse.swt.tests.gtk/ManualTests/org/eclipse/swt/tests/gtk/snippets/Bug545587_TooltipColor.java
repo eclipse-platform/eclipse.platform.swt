@@ -57,7 +57,7 @@ public class Bug545587_TooltipColor {
 		shell.setSize(300, 200);
 
 		final Label label = new Label(shell, SWT.WRAP | SWT.CENTER);
-		label.addListener(SWT.MouseDown, event -> updateLabel(label));
+		label.addListener(SWT.MouseDown, _ -> updateLabel(label));
 		updateLabel(label);
 
 		final ToolTip tooltip = new ToolTip (shell, 0);

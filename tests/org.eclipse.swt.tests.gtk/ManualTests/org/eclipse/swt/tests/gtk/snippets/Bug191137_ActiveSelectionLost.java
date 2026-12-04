@@ -41,7 +41,7 @@ public class Bug191137_ActiveSelectionLost {
 		Button button = new Button(dTable, SWT.NONE);
 		button.setText("Third click me to dispose this widget.table.");
 		button.setBounds(10,40,350,60);
-		button.addMouseListener(MouseListener.mouseDownAdapter(e -> dTable.dispose()));
+		button.addMouseListener(MouseListener.mouseDownAdapter(_ -> dTable.dispose()));
 
 		table.setBounds(0,0,400,200);
 

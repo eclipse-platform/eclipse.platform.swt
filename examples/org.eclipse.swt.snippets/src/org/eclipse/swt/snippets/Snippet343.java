@@ -51,13 +51,13 @@ public static void main(String[] args) {
 	/* update the item's height if needed in response to changes in the text's size */
 	final int TRIAL_WIDTH = 100;
 	final int trimWidth = text.computeTrim(0, 0, TRIAL_WIDTH, 100).width - TRIAL_WIDTH;
-	text.addListener(SWT.Modify, event -> {
+	text.addListener(SWT.Modify, _ -> {
 		Point size = text.computeSize(text.getSize().x - trimWidth, SWT.DEFAULT);
 		if (expandItem1.getHeight() != size.y) {
 			expandItem1.setHeight(size.y);
 		}
 	});
-	expandBar.addListener(SWT.Resize, event -> display.asyncExec(() -> {
+	expandBar.addListener(SWT.Resize, _ -> display.asyncExec(() -> {
 		/*
 		 * The following is done asynchronously to allow the Text's width
 		 * to be changed before re-calculating its preferred height.

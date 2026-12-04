@@ -44,7 +44,7 @@ public class Snippet160 {
 			return;
 		}
 		browser.addStatusTextListener(event -> browser.setData("query", event.text));
-		browser.addProgressListener(ProgressListener.completedAdapter(event -> {
+		browser.addProgressListener(ProgressListener.completedAdapter(_ -> {
 			/*
 			 * Use JavaScript to query the desired node content through the Document Object
 			 * Model

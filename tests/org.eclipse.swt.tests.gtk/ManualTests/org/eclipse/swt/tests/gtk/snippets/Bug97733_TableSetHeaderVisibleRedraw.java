@@ -37,7 +37,7 @@ public static void main(String[] args) {
 	column.setText("1");
 	column.setWidth(120);
 	new TableItem(table, SWT.NONE).setText(new String[] {"abc","def"});
-	shell.addListener(SWT.MouseDown, event -> {
+	shell.addListener(SWT.MouseDown, _ -> {
 		if (counter == 0) {
 			System.out.println("setRedraw(false)");
 			table.setRedraw(false);

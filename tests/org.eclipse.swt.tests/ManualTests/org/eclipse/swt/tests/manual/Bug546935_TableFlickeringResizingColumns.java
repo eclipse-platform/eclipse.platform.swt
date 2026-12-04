@@ -68,13 +68,13 @@ public class Bug546935_TableFlickeringResizingColumns {
 		{
 			final int[] itemsMeasured = new int[1];
 			final int[] itemsPainted = new int[1];
-			table.addListener(SWT.MeasureItem, event -> {
+			table.addListener(SWT.MeasureItem, _ -> {
 				itemsMeasured[0]++;
 			});
-			table.addListener(SWT.PaintItem, event -> {
+			table.addListener(SWT.PaintItem, _ -> {
 				itemsPainted[0]++;
 			});
-			table.addListener(SWT.Paint, event -> {
+			table.addListener(SWT.Paint, _ -> {
 				System.out.format("Measured=%d Painted=%d%n", itemsMeasured[0], itemsPainted[0]);
 				itemsMeasured[0] = 0;
 				itemsPainted[0] = 0;
@@ -83,7 +83,7 @@ public class Bug546935_TableFlickeringResizingColumns {
 
 		Button btnPackColumn = new Button(shell, SWT.PUSH);
 		btnPackColumn.setText("Pack columns");
-		btnPackColumn.addListener(SWT.Selection, e -> {
+		btnPackColumn.addListener(SWT.Selection, _ -> {
 			for (int iColumn = 0; iColumn < table.getColumnCount(); iColumn++) {
 				table.getColumn(iColumn).pack();
 			}

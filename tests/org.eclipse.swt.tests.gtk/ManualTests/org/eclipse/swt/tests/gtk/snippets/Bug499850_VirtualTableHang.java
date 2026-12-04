@@ -61,7 +61,7 @@ public class Bug499850_VirtualTableHang {
 		table.setLayoutData (new RowData (400, 300));
 		Button button = new Button (shell, SWT.PUSH);
 		button.setText ("Add Items");
-		button.addListener (SWT.Selection, event -> {
+		button.addListener (SWT.Selection, _ -> {
 			table.setItemCount (COUNT);
 			shell.layout ();
 		});
@@ -70,7 +70,7 @@ public class Bug499850_VirtualTableHang {
 		removeButton.setText("Remove All");
 		final Label label = new Label(shell, SWT.NONE);
 		label.setLayoutData(new RowData (400, 30));
-		removeButton.addListener(SWT.Selection, e -> {
+		removeButton.addListener(SWT.Selection, _ -> {
 			long t1 = System.currentTimeMillis ();
 			table.removeAll();
 			long t2 = System.currentTimeMillis ();

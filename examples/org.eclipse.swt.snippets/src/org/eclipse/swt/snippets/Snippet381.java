@@ -125,7 +125,7 @@ public class Snippet381 {
 		valueControl.setText(valueName);
 		valueControl.setSelection(initialValue);
 		valueControl.setLayoutData(new GridData(SWT.FILL, SWT.NONE, true, false));
-		valueControl.addListener(SWT.Selection, e -> {
+		valueControl.addListener(SWT.Selection, _ -> {
 			try {
 				valueUpdater.accept(valueControl.getSelection());
 				paintComposites.forEach(Composite::redraw);
@@ -137,7 +137,7 @@ public class Snippet381 {
 	private static void createFloatValueControl(Composite container, String valueName, float initialValue,
 			Consumer<Float> valueUpdater) {
 		Text valueControl = createNumberValueControl(container, valueName, initialValue + "");
-		valueControl.addListener(SWT.CHANGED, e -> {
+		valueControl.addListener(SWT.CHANGED, _ -> {
 			try {
 				float newValue = Float.parseFloat(valueControl.getText().trim());
 				valueUpdater.accept(newValue);
@@ -150,7 +150,7 @@ public class Snippet381 {
 	private static void createIntValueControl(Composite container, String valueName, int initialValue,
 			Consumer<Integer> valueUpdater) {
 		Text valueControl = createNumberValueControl(container, valueName, initialValue + "");
-		valueControl.addListener(SWT.CHANGED, e -> {
+		valueControl.addListener(SWT.CHANGED, _ -> {
 			try {
 				int newValue = Integer.parseInt(valueControl.getText().trim());
 				valueUpdater.accept(newValue);
