@@ -354,7 +354,7 @@ void init(int style) {
 
 	// A tab control is rescaled after the folder itself, so its size can only be
 	// measured reliably once it has processed the zoom change on its own.
-	tabControlZoomListener = event -> updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
+	tabControlZoomListener = _ -> updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
 
 	int[] folderEvents = new int[]{
 		SWT.Dispose,
@@ -1588,7 +1588,7 @@ void initAccessible() {
 		}
 	});
 
-	addListener(SWT.Selection, event -> {
+	addListener(SWT.Selection, _ -> {
 		if (isFocusControl()) {
 			if (selectedIndex == -1) {
 				accessible.setFocus(ACC.CHILDID_SELF);
@@ -1598,7 +1598,7 @@ void initAccessible() {
 		}
 	});
 
-	addListener(SWT.FocusIn, event -> {
+	addListener(SWT.FocusIn, _ -> {
 		if (selectedIndex == -1) {
 			accessible.setFocus(ACC.CHILDID_SELF);
 		} else {

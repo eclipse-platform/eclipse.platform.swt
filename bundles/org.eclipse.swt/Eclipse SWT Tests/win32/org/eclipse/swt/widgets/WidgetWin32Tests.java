@@ -356,7 +356,7 @@ class WidgetWin32Tests {
 		}
 		boolean[] listenerRan = new boolean[1];
 		SWTError[] callbackFailure = new SWTError[1];
-		labels[labels.length - 1].addListener(SWT.ZoomChanged, e -> {
+		labels[labels.length - 1].addListener(SWT.ZoomChanged, _ -> {
 			listenerRan[0] = true;
 			try {
 				new Callback((Runnable) () -> {}, "run", void.class, new Type[0]).dispose();
@@ -389,7 +389,7 @@ class WidgetWin32Tests {
 		DPIUtil.setDeviceZoom(scaledZoom);
 		Event event = shell.createZoomChangedEvent(scaledZoom, true);
 		Control.DPIChangeExecution execution = new Control.DPIChangeExecution(event, true,
-				(display, runnable) -> SWT.error(SWT.ERROR_NO_HANDLES));
+				(_, _) -> SWT.error(SWT.ERROR_NO_HANDLES));
 		event.data = execution;
 		shell.sendZoomChangedEvent(event, shell);
 
@@ -408,7 +408,7 @@ class WidgetWin32Tests {
 			// Like an application rebuilding its children on a zoom change, after their
 			// adaptation to the new zoom has already been scheduled
 			Control disposedChild = composite.getChildren()[0];
-			composite.addListener(SWT.ZoomChanged, event -> disposedChild.dispose());
+			composite.addListener(SWT.ZoomChanged, _ -> disposedChild.dispose());
 
 			int layoutCountBefore = layout.layoutCount;
 			DPITestUtil.changeDPIZoomOnMonitorChange(shell, shell.nativeZoom * 2);
@@ -432,7 +432,7 @@ class WidgetWin32Tests {
 			Composite composite = createCompositeWithChildren(shell);
 			// Like an application closing the shell while the adaptation of its
 			// controls to the new zoom is still pending
-			composite.addListener(SWT.ZoomChanged, event -> shell.dispose());
+			composite.addListener(SWT.ZoomChanged, _ -> shell.dispose());
 
 			DPITestUtil.changeDPIZoomOnMonitorChange(shell, shell.nativeZoom * 2);
 

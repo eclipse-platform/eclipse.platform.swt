@@ -243,12 +243,12 @@ void createPopupShell(int year, int month, int day) {
 		hideCalendar();
 	});
 
-	addListener (SWT.Dispose, event -> {
+	addListener (SWT.Dispose, _ -> {
 		if (popupShell != null && !popupShell.isDisposed ()) {
 			disposePopupShell();
 		}
 	});
-	addListener(SWT.FocusOut, event -> {
+	addListener(SWT.FocusOut, _ -> {
 		hideCalendar();
 		display.removeFilter(SWT.MouseDown, clickListener);
 	});

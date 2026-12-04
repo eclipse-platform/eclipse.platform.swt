@@ -484,7 +484,7 @@ private interface Operation {
 
 private void storeAndApplyOperationForAllHandles(Operation operation) {
 	operations.add(operation);
-	zoomToHandle.forEach((zoom, handle) -> operation.apply(handle));
+	zoomToHandle.forEach((_, handle) -> operation.apply(handle));
 }
 
 private <T> T applyUsingAnyHandle(Function<TransformHandle, T> function) {

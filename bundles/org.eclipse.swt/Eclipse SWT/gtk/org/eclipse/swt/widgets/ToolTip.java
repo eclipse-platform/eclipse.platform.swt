@@ -944,7 +944,7 @@ public void setVisible (boolean visible) {
 private void hookOutsideClick (boolean hook) {
 	if (hook) {
 		if (outsideClickFilter != null) return;
-		outsideClickFilter = event -> setVisible (false);
+		outsideClickFilter = _ -> setVisible (false);
 		display.addFilter (SWT.MouseDown, outsideClickFilter);
 		display.addFilter (SWT.Deactivate, outsideClickFilter);
 	} else if (outsideClickFilter != null) {

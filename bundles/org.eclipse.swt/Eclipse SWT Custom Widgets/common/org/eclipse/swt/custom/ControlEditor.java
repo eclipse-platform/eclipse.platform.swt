@@ -122,7 +122,7 @@ public class ControlEditor {
 public ControlEditor (Composite parent) {
 	this.parent = parent;
 
-	controlListener = e -> layout ();
+	controlListener = _ -> layout ();
 	for (int event : EVENTS) {
 		parent.addListener (event, controlListener);
 	}

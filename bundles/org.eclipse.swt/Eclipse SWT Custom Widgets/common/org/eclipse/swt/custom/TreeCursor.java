@@ -193,7 +193,7 @@ public TreeCursor(Tree parent, int style) {
 		}
 		_resize();
 	};
-	disposeColumnListener = event -> {
+	disposeColumnListener = _ -> {
 		if (column != null) {
 			if (tree.getColumnCount() == 1) {
 				column = null;
@@ -216,7 +216,7 @@ public TreeCursor(Tree parent, int style) {
 		}
 		_resize();
 	};
-	resizeListener = event -> _resize();
+	resizeListener = _ -> _resize();
 	ScrollBar hBar = tree.getHorizontalBar();
 	if (hBar != null) {
 		hBar.addListener(SWT.Selection, resizeListener);

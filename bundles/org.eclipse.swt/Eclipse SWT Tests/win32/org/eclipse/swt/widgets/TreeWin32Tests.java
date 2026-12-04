@@ -122,7 +122,7 @@ class TreeWin32Tests {
 	@Test
 	public void test_hoveredRowWithEraseItemListenerHasOneBackground() {
 		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
-		paintedTree.addListener(SWT.EraseItem, event -> {});
+		paintedTree.addListener(SWT.EraseItem, _ -> {});
 		hover();
 		assertArrayEquals(captureColumn(0), captureColumn(1));
 		assertArrayEquals(captureColumn(0), captureColumn(2));
@@ -142,7 +142,7 @@ class TreeWin32Tests {
 	@Test
 	public void test_reorderedColumnsHaveOneBackground() {
 		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
-		paintedTree.addListener(SWT.EraseItem, event -> {});
+		paintedTree.addListener(SWT.EraseItem, _ -> {});
 		paintedTree.setColumnOrder(new int[] { 2, 0, 1 });
 		paintedTree.setSelection(paintedItem);
 		hover();
@@ -165,7 +165,7 @@ class TreeWin32Tests {
 		int[] painted = captureRowTop();
 		assertFalse(Arrays.equals(unselected, painted), "the selection was not painted");
 		assertFalse(Arrays.equals(selected, painted), "the simulated hover did not reach the tree");
-		paintedTree.addListener(SWT.EraseItem, event -> {});
+		paintedTree.addListener(SWT.EraseItem, _ -> {});
 		int[] withListener = captureRowTop();
 		// When scaled, the paint paths draw the selection border differently and up to a pixel apart.
 		int[] extent = selectionExtent(unselected, painted);
@@ -205,7 +205,7 @@ class TreeWin32Tests {
 		assumeTrue(OS.IsDarkModeAvailable());
 		display.setData(DARK_THEME_KEY, true);
 		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
-		paintedTree.addListener(SWT.EraseItem, event -> {});
+		paintedTree.addListener(SWT.EraseItem, _ -> {});
 		paintedTree.setBackground(new Color(DARK_BACKGROUND));
 		paintedTree.setSelection(paintedItem);
 		focusTarget.setFocus();

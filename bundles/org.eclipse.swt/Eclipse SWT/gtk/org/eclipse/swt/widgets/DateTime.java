@@ -168,7 +168,7 @@ public DateTime (Composite parent, int style) {
 	if (isDateWithDropDownButton ()) {
 		createDropDownButton ();
 		createPopupShell (-1, -1, -1);
-		addListener (SWT.Resize, event -> setDropDownButtonSize ());
+		addListener (SWT.Resize, _ -> setDropDownButtonSize ());
 	}
 	initAccessible ();
 
@@ -494,7 +494,7 @@ private void createHandleForDateTime() {
 void createDropDownButton () {
 	down = new Button (this, SWT.ARROW  | SWT.DOWN);
 	GTK.gtk_widget_set_can_focus (down.handle, false);
-	down.addListener (SWT.Selection, event -> {
+	down.addListener (SWT.Selection, _ -> {
 		setFocus ();
 		dropDownCalendar (!isDropped ());
 	});

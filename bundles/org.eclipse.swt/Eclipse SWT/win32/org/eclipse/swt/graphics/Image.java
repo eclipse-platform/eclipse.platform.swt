@@ -151,7 +151,7 @@ public final class Image extends Resource implements Drawable {
 			if (zoom == -1) {
 				return null;
 			}
-			return zoomLevelToImageHandle.computeIfAbsent(zoom, __ -> creator.get());
+			return zoomLevelToImageHandle.computeIfAbsent(zoom, _ -> creator.get());
 		}
 
 		boolean contains(int zoom) {
@@ -191,7 +191,7 @@ public final class Image extends Resource implements Drawable {
 
 		<R> R executeOnHandle(int zoom, Function<AtomicReference<DestroyableImageHandle>,R> executable) {
 			AtomicReference<R> computedValue = new AtomicReference<>();
-			zoomLevelToImageHandle.compute(zoom, (key, value) -> {
+			zoomLevelToImageHandle.compute(zoom, (_, value) -> {
 				AtomicReference<DestroyableImageHandle> handleReference = new AtomicReference<>(value);
 				computedValue.set(executable.apply(handleReference));
 				return handleReference.get();
@@ -1042,7 +1042,7 @@ void executeOnImageHandleAtBestFittingSize(Consumer<ImageHandle> handleAtSizeCon
 public static void drawAtSize(GC gc, ImageData imageData, int width, int height) {
 
 	StrictChecks.runWithStrictChecksDisabled(() -> {
-		Image imageToDraw = new Image(gc.device, (ImageDataProvider) zoom -> imageData);
+		Image imageToDraw = new Image(gc.device, (ImageDataProvider) _ -> imageData);
 		gc.drawImage(imageToDraw, 0, 0, imageData.width, imageData.height, 0, 0, width,
 				height, false);
 		imageToDraw.dispose();
@@ -1266,7 +1266,7 @@ void destroy () {
 
 private void destroyHandles() {
 	lastRequestedHandle.destroy();
-	imageHandleManager.destroyHandles(__ -> true);
+	imageHandleManager.destroyHandles(_ -> true);
 }
 
 @Override

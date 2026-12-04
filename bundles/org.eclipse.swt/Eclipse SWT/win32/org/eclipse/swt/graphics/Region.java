@@ -486,7 +486,7 @@ static class ZoomToRegionMap {
 		if (disposed) {
 			return;
 		}
-		zoomToRegionHandleMap.computeIfAbsent(zoom, __ -> handleSupplier.get());
+		zoomToRegionHandleMap.computeIfAbsent(zoom, _ -> handleSupplier.get());
 	}
 
 	private long get(int zoom) {
@@ -669,7 +669,7 @@ public void translate (Point pt) {
 
 private void storeAndApplyOperationForAllHandles(Operation operation) {
 	operations.add(operation);
-	zoomToHandle.forEach((zoom, handle) -> operation.apply(handle));
+	zoomToHandle.forEach((_, handle) -> operation.apply(handle));
 }
 
 private <T> T applyUsingAnyHandle(Function<RegionHandle, T> function) {

@@ -2143,7 +2143,7 @@ public class Accessible {
 					osAccessible = new Accessible(this, addr[0]);
 					osAccessible.item = item;
 					if (!found) {
-						item.addListener(SWT.Dispose, e -> {
+						item.addListener(SWT.Dispose, _ -> {
 							List<Accessible> list = new ArrayList<>(children);
 							for (Accessible accChild : list) {
 								if (accChild.item == item) {

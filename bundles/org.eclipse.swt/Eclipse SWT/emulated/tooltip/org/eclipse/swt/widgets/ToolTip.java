@@ -110,7 +110,7 @@ public ToolTip (Shell parent, int style) {
 	addListener (SWT.Dispose, listener);
 	tip.addListener (SWT.Paint, listener);
 	tip.addListener (SWT.MouseDown, listener);
-	parentListener = event -> dispose ();
+	parentListener = _ -> dispose ();
 	parent.addListener(SWT.Dispose, parentListener);
 }
 

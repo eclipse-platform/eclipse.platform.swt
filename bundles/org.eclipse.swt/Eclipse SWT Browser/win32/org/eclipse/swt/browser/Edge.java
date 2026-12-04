@@ -543,7 +543,7 @@ class WebViewProvider {
 	}
 
 	private <T> CompletableFuture<T> wakeDisplayAfterFuture(CompletableFuture<T> future) {
-		return future.handle((nil1, nil2) -> {
+		return future.handle((_, _) -> {
 			Display display = browser.getDisplay();
 			if (!display.isDisposed()) {
 				try {
@@ -1052,7 +1052,7 @@ public boolean execute(String script) {
  * {@link Browser#setJavascriptEnabled(boolean)}.
  */
 private boolean executeInternal(String script) {
-	IUnknown completion = newCallback((long result, long json) -> COM.S_OK);
+	IUnknown completion = newCallback((long _, long _) -> COM.S_OK);
 	int hr = webViewProvider.getWebView(true).ExecuteScript(stringToWstr(script), completion);
 	completion.Release();
 	return hr == COM.S_OK;
@@ -1262,7 +1262,7 @@ int handleDOMContentLoaded(long pView, long pArgs) {
 	LocationEvent startEvent = navigations.get(pNavId[0]);
 	if (startEvent != null && startEvent.top) {
 		if (lastCustomText != null && getUrl().equals(ABOUT_BLANK)) {
-			IUnknown postExecute = newCallback((long result, long json) -> {
+			IUnknown postExecute = newCallback((long _, long _) -> {
 				sendProgressCompleted();
 				return COM.S_OK;
 			});

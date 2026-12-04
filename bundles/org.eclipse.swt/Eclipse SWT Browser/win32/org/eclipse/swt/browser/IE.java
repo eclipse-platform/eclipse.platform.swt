@@ -320,7 +320,7 @@ public void create(Composite parent, int style) {
 				int result = OS.RegQueryValueEx(key[0], lpValueName, 0, null, (int[])null, null);
 				if (result == 0 || result == OS.ERROR_FILE_NOT_FOUND) {
 					if (OS.RegSetValueEx(key[0], lpValueName, 0, OS.REG_DWORD, new int[] {version}, 4) == 0) {
-						parent.getDisplay().addListener(SWT.Dispose, event -> {
+						parent.getDisplay().addListener(SWT.Dispose, _ -> {
 							long[] key1 = new long[1];
 							if (OS.RegOpenKeyEx(OS.HKEY_CURRENT_USER, subkey, 0, OS.KEY_WRITE, key1) == 0) {
 								OS.RegDeleteValue(key1[0], lpValueName);

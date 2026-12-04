@@ -3372,7 +3372,7 @@ public class Accessible {
 		}
 
 		/* Check cache for childID, if found, return corresponding osChildID. */
-		return childToIdMap.computeIfAbsent(childID, key -> new SWTAccessibleDelegate(this, childID));
+		return childToIdMap.computeIfAbsent(childID, _ -> new SWTAccessibleDelegate(this, childID));
 	}
 
 	NSString concatStringsAsRole(NSString str1, NSString str2) {

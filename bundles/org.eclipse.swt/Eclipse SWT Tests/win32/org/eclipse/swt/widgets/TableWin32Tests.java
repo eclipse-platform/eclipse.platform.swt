@@ -70,7 +70,7 @@ class TableWin32Tests {
 	public void test_fullSelectionWithEraseItemListenerFillsEveryColumn() {
 		assumeTrue(OS.IsDarkModeAvailable());
 		openTable(SWT.FULL_SELECTION);
-		table.addListener(SWT.EraseItem, event -> {});
+		table.addListener(SWT.EraseItem, _ -> {});
 		assertEquals(DARK_UNFOCUSED_SELECTION, rgbAt(COLUMN_WIDTH - 10));
 		assertEquals(DARK_UNFOCUSED_SELECTION, rgbAt(COLUMN_WIDTH + 10));
 	}
