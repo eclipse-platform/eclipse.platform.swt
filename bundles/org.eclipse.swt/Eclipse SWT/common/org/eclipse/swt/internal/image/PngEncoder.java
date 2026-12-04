@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2011 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -236,87 +236,87 @@ void writeTransparency() {
 void writeImageData() throws IOException {
 
 	ByteArrayOutputStream baos = new ByteArrayOutputStream(1024);
-	OutputStream os = new DeflaterOutputStream(baos, new Deflater(switch (loader.compression) {
+	int level = switch (loader.compression) {
 	case 0 -> NO_COMPRESSION;
 	case 1 -> BEST_SPEED;
 	case 3 -> BEST_COMPRESSION;
 	default -> DEFAULT_COMPRESSION;
-	}));
+	};
+	try (Deflater deflater = new Deflater(level);
+			OutputStream os = new DeflaterOutputStream(baos, deflater)) {
 
-	if (colorType == 3) {
+		if (colorType == 3) {
 
-		byte[] lineData = new byte[width];
+			byte[] lineData = new byte[width];
 
-		for (int y = 0; y < height; y++) {
+			for (int y = 0; y < height; y++) {
 
-			int filter = 0;
-			os.write(filter);
+				int filter = 0;
+				os.write(filter);
 
-			data.getPixels(0, y, width, lineData, 0);
+				data.getPixels(0, y, width, lineData, 0);
 
-			os.write(lineData);
+				os.write(lineData);
 
-		}
-
-	}
-
-	else {
-
-		int[] lineData = new int[width];
-		byte[] alphaData = null;
-		if (colorType == 6) {
-			alphaData = new byte[width];
-		}
-
-		int redMask = data.palette.redMask;
-		int redShift = data.palette.redShift;
-		int greenMask = data.palette.greenMask;
-		int greenShift = data.palette.greenShift;
-		int blueShift = data.palette.blueShift;
-		int blueMask = data.palette.blueMask;
-
-		byte[] lineBytes = new byte[width * (colorType == 6 ? 4 : 3)];
-
-		for (int y = 0; y < height; y++) {
-
-			int filter = 0;
-			os.write(filter);
-
-			data.getPixels(0, y, width, lineData, 0);
-
-			if (colorType == 6) {
-				data.getAlphas(0, y, width, alphaData, 0);
 			}
 
-			int offset = 0;
-			for (int x = 0; x < lineData.length; x++) {
+		}
 
-				int pixel = lineData[x];
+		else {
 
-				int r = pixel & redMask;
-				lineBytes[offset++] = (byte) ((redShift < 0) ? r >>> -redShift
-						: r << redShift);
-				int g = pixel & greenMask;
-				lineBytes[offset++] = (byte) ((greenShift < 0) ? g >>> -greenShift
-						: g << greenShift);
-				int b = pixel & blueMask;
-				lineBytes[offset++] = (byte) ((blueShift < 0) ? b >>> -blueShift
-						: b << blueShift);
+			int[] lineData = new int[width];
+			byte[] alphaData = null;
+			if (colorType == 6) {
+				alphaData = new byte[width];
+			}
+
+			int redMask = data.palette.redMask;
+			int redShift = data.palette.redShift;
+			int greenMask = data.palette.greenMask;
+			int greenShift = data.palette.greenShift;
+			int blueShift = data.palette.blueShift;
+			int blueMask = data.palette.blueMask;
+
+			byte[] lineBytes = new byte[width * (colorType == 6 ? 4 : 3)];
+
+			for (int y = 0; y < height; y++) {
+
+				int filter = 0;
+				os.write(filter);
+
+				data.getPixels(0, y, width, lineData, 0);
 
 				if (colorType == 6) {
-					lineBytes[offset++] = alphaData[x];
+					data.getAlphas(0, y, width, alphaData, 0);
 				}
+
+				int offset = 0;
+				for (int x = 0; x < lineData.length; x++) {
+
+					int pixel = lineData[x];
+
+					int r = pixel & redMask;
+					lineBytes[offset++] = (byte) ((redShift < 0) ? r >>> -redShift
+							: r << redShift);
+					int g = pixel & greenMask;
+					lineBytes[offset++] = (byte) ((greenShift < 0) ? g >>> -greenShift
+							: g << greenShift);
+					int b = pixel & blueMask;
+					lineBytes[offset++] = (byte) ((blueShift < 0) ? b >>> -blueShift
+							: b << blueShift);
+
+					if (colorType == 6) {
+						lineBytes[offset++] = alphaData[x];
+					}
+
+				}
+
+				os.write(lineBytes);
 
 			}
 
-			os.write(lineBytes);
-
 		}
-
 	}
-
-	os.flush();
-	os.close();
 
 	writeChunk(TAG_IDAT, baos.toByteArray());
 
