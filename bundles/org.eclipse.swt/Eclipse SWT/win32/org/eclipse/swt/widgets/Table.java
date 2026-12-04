@@ -7340,6 +7340,8 @@ void destroyImageList() {
 @Override
 void handleDPIChange(Event event, float scalingFactor) {
 	super.handleDPIChange(event, scalingFactor);
+	// A listener of a child may have disposed this widget while it was adapted
+	if (isDisposed()) return;
 	settingItemHeight = true;
 	var scrollWidth = 0;
 	// Request ScrollWidth

@@ -872,6 +872,8 @@ LRESULT wmScroll (ScrollBar bar, boolean update, long hwnd, int msg, long wParam
 @Override
 void handleDPIChange(Event event, float scalingFactor) {
 	super.handleDPIChange(event, scalingFactor);
+	// A listener of a child may have disposed this widget while it was adapted
+	if (isDisposed()) return;
 	for (ExpandItem item : getItems()) {
 		notifyZoomChanged(item, event);
 	}
