@@ -1166,7 +1166,16 @@ int setBounds (int x, int y, int width, int height, boolean move, boolean resize
 			resizeHandle (newWidth, newHeight);
 		}
 	}
-	if (!sameOrigin || !sameExtent) {
+	/*
+	 * GTK cannot size a widget to 0x0, so a zero-sized widget is hidden instead,
+	 * see below. On GTK4, do not show such a widget to allocate it: it would stay
+	 * visible at its old size. GTK4 does not allocate a hidden widget, and the
+	 * parent keeps the position stored by moveHandle() and, unless it is 0x0, the
+	 * size stored by resizeHandle().
+	 */
+	boolean zeroSized = resize ? width == 0 || height == 0 : (state & (ZERO_WIDTH | ZERO_HEIGHT)) != 0;
+	boolean keepHidden = GTK.GTK4 && zeroSized && !GTK.gtk_widget_get_visible (topHandle);
+	if ((!sameOrigin || !sameExtent) && !keepHidden) {
 		/*
 		* Cause a size allocation this widget's topHandle.  Note that
 		* all calls to gtk_widget_size_allocate() must be preceded by
