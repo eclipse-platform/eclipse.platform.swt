@@ -21,6 +21,7 @@ import java.lang.invoke.*;
 import java.nio.charset.*;
 import java.util.*;
 
+import org.eclipse.swt.internal.Callback;
 import org.eclipse.swt.internal.gtk.*;
 
 /**
@@ -32,10 +33,29 @@ import org.eclipse.swt.internal.gtk.*;
  * returns <code>0</code>/<code>false</code> and does nothing, as the former JNI
  * glue did.
  * </p>
+ * <p>
+ * An exception thrown by a {@link Callback} that runs during a call is thrown
+ * when the call returns, as with JNI.
+ * </p>
  */
 public class WebKitFFM {
 
 	private static final Linker LINKER = Linker.nativeLinker();
+
+	/**
+	 * Calls a JNI native method, which throws the exception that a {@link Callback} running
+	 * during a downcall left pending. Unlike the return from a JNI native method, the return
+	 * from a downcall does not throw it, and in compiled code it would be thrown later in
+	 * unrelated code.
+	 */
+	private static final MethodHandle CHECK_EXCEPTION;
+	static {
+		try {
+			CHECK_EXCEPTION = MethodHandles.dropReturn(MethodHandles.lookup().findStatic(Callback.class, "getEntryCount", MethodType.methodType(int.class)));
+		} catch (ReflectiveOperationException e) {
+			throw new ExceptionInInitializerError(e);
+		}
+	}
 
 	/** Symbols of the loaded WebKitGTK library and its dependencies, or <code>null</code>. */
 	private static final SymbolLookup LOOKUP = loadWebKit();
@@ -200,7 +220,12 @@ public class WebKitFFM {
 	 */
 	private static MethodHandle downcall(String name, FunctionDescriptor descriptor) {
 		MemorySegment address = LOOKUP == null ? null : LOOKUP.find(name).orElse(null);
-		return address == null ? MethodHandles.empty(descriptor.toMethodType()) : LINKER.downcallHandle(address, descriptor);
+		if (address == null) return MethodHandles.empty(descriptor.toMethodType());
+		MethodHandle handle = LINKER.downcallHandle(address, descriptor);
+		Class<?> returnType = handle.type().returnType();
+		MethodHandle filter = returnType == void.class ? CHECK_EXCEPTION
+				: MethodHandles.foldArguments(MethodHandles.identity(returnType), CHECK_EXCEPTION);
+		return MethodHandles.filterReturnValue(handle, filter);
 	}
 
 	private static final MemoryLayout GDK_RECTANGLE = MemoryLayout.structLayout(JAVA_INT, JAVA_INT, JAVA_INT, JAVA_INT);
