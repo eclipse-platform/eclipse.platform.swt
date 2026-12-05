@@ -496,6 +496,90 @@ private void drawLineBackground(LineDrawInfo lineInfo, int paintY, GC gc, Color 
 	}
 }
 
+/** Cocoa already keeps the syntax colors of selected text. */
+private boolean keepsSyntaxColorsInSelection() {
+	return !"cocoa".equals(SWT.getPlatform());
+}
+
+/** Whether the widget styles its text, as a code editor does. */
+private boolean hasStyles() {
+	return styleCount > 0 || styledText.isListening(ST.LineGetStyle);
+}
+
+/** Draws the selected ranges with their own styles on the selection background, tinting syntax colors that would not read against it. */
+private void drawSelectionKeepingSyntaxColors(LineDrawInfo lineInfo, int paintX, int paintY, GC gc, Point[] selection, Color selectionFg, Color selectionBg, int baseFlags, Color widgetForeground) {
+	TextLayout layout = lineInfo.layout;
+	int lineLength = lineInfo.text.length();
+	List<Object[]> original = new ArrayList<>();
+	for (Point relativeSelection : selection) {
+		int start = Math.max(0, relativeSelection.x);
+		int end = Math.min(lineLength, relativeSelection.y);
+		int runStart = start;
+		while (runStart < end) {
+			TextStyle style = layout.getStyle(runStart);
+			int runEnd = runStart + 1;
+			while (runEnd < end && layout.getStyle(runEnd) == style) {
+				runEnd++;
+			}
+			original.add(new Object[] { style, runStart, runEnd });
+			TextStyle selected = style == null ? new TextStyle() : new TextStyle(style);
+			selected.background = selectionBg;
+			boolean plain = style == null || style.foreground == null || style.foreground.getRGB().equals(widgetForeground.getRGB());
+			selected.foreground = plain ? selectionFg : tint(style.foreground, selectionFg, selectionBg);
+			layout.setStyle(selected, runStart, runEnd - 1);
+			runStart = runEnd;
+		}
+	}
+	layout.draw(gc, paintX, paintY);
+	for (Object[] run : original) {
+		layout.setStyle((TextStyle) run[0], (int) run[1], (int) run[2] - 1);
+	}
+	Point last = selection[selection.length - 1];
+	if (last.x <= lineLength && lineLength < last.y) {
+		Rectangle lineBounds = layout.getLineBounds(layout.getLineCount() - 1);
+		int width = (baseFlags & SWT.FULL_SELECTION) != 0 ? styledText.getClientArea().width : lineBounds.height / 3;
+		gc.setBackground(selectionBg);
+		gc.fillRectangle(paintX + lineBounds.x + lineBounds.width, paintY + lineBounds.y, width, lineBounds.height);
+	}
+}
+
+/** Blends the color toward the selection foreground until it reads against the selection background. */
+private Color tint(Color color, Color toward, Color background) {
+	RGB a = color.getRGB();
+	RGB b = toward.getRGB();
+	RGB bg = background.getRGB();
+	double target = Math.min(3, contrast(b, bg));
+	boolean lighterThanBackground = luminance(b) > luminance(bg);
+	for (int step = 0; step < 20; step++) {
+		RGB mixed = mix(b, a, step / 20.0);
+		// On a mid-tone background a color can pass the contrast test on the wrong side of it
+		if ((luminance(mixed) > luminance(bg)) == lighterThanBackground && contrast(mixed, bg) >= target) {
+			return new Color(mixed);
+		}
+	}
+	return toward;
+}
+
+/** Mixes the given share of the first color with the second. */
+private static RGB mix(RGB first, RGB second, double share) {
+	return new RGB((int) Math.round(first.red * share + second.red * (1 - share)), (int) Math.round(first.green * share + second.green * (1 - share)), (int) Math.round(first.blue * share + second.blue * (1 - share)));
+}
+
+private static double contrast(RGB c1, RGB c2) {
+	double l1 = luminance(c1);
+	double l2 = luminance(c2);
+	return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+private static double luminance(RGB c) {
+	return 0.2126 * linear(c.red) + 0.7152 * linear(c.green) + 0.0722 * linear(c.blue);
+}
+
+private static double linear(int channel) {
+	double v = channel / 255.0;
+	return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
 private void drawLineForeground(LineDrawInfo lineInfo, int paintX, int paintY, GC gc, Color widgetForeground, int[] selectionRanges) {
 	int lineLength = lineInfo.text.length();
 	gc.setForeground(widgetForeground);
@@ -508,15 +592,24 @@ private void drawLineForeground(LineDrawInfo lineInfo, int paintX, int paintY, G
 			Color selectionFg = styledText.getSelectionForeground();
 			Color selectionBg = styledText.getSelectionBackground();
 			final int baseFlags = (styledText.getStyle() & SWT.FULL_SELECTION) != 0 ? SWT.FULL_SELECTION : SWT.DELIMITER_SELECTION;
-			for (Point relativeSelection : selection) {
-				int start = Math.max(0, relativeSelection.x);
-				int end = Math.min(lineLength, relativeSelection.y);
-				int flags = baseFlags;
-				if (relativeSelection.x <= lineLength && lineLength < relativeSelection.y ) {
-					flags |= SWT.LAST_LINE_SELECTION;
+			if (keepsSyntaxColorsInSelection()) {
+				if (styledText.selectionBackground == null && styledText.selectionForeground == null && hasStyles()) {
+					// The strong system highlight leaves no room for syntax colors; use a light tint of it, as code editors do
+					selectionBg = new Color(mix(selectionBg.getRGB(), styledText.getBackground().getRGB(), 0.3));
+					selectionFg = widgetForeground;
 				}
-				// TODO calling draw multiple times here prints line multiple times, overriding some colors
-				lineInfo.layout.draw(gc, paintX, paintY, start, end - 1, selectionFg, selectionBg, flags);
+				drawSelectionKeepingSyntaxColors(lineInfo, paintX, paintY, gc, selection, selectionFg, selectionBg, baseFlags, widgetForeground);
+			} else {
+				for (Point relativeSelection : selection) {
+					int start = Math.max(0, relativeSelection.x);
+					int end = Math.min(lineLength, relativeSelection.y);
+					int flags = baseFlags;
+					if (relativeSelection.x <= lineLength && lineLength < relativeSelection.y ) {
+						flags |= SWT.LAST_LINE_SELECTION;
+					}
+					// TODO calling draw multiple times here prints line multiple times, overriding some colors
+					lineInfo.layout.draw(gc, paintX, paintY, start, end - 1, selectionFg, selectionBg, flags);
+				}
 			}
 		}
 	} else {
