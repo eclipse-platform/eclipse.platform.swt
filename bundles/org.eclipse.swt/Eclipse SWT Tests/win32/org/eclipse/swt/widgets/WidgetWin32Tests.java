@@ -454,6 +454,33 @@ class WidgetWin32Tests {
 		return composite;
 	}
 
+	@Test
+	public void testZoomChangeCompletesIfControlIsDisposedBeforeItIsAdapted() {
+		Shell shell = new Shell(Display.getDefault());
+		try {
+			CountingLayout layout = new CountingLayout();
+			shell.setLayout(layout);
+			// A composite without a layout is adapted synchronously, before its siblings
+			Canvas canvas = new Canvas(shell, SWT.NONE);
+			Button disposedButton = new Button(shell, SWT.PUSH);
+			Button subsequentButton = new Button(shell, SWT.PUSH);
+			canvas.addListener(SWT.ZoomChanged, event -> disposedButton.dispose());
+			int scaledZoom = shell.nativeZoom * 2;
+			int layoutCountBefore = layout.layoutCount;
+
+			DPITestUtil.changeDPIZoomOnMonitorChange(shell, scaledZoom);
+
+			assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+					"The zoom change must complete if a control is disposed before it is adapted");
+			assertEquals(scaledZoom, subsequentButton.getAutoscalingZoom(), "All remaining controls must be adapted to the new zoom");
+			// One layout is caused by resizing the shell for the new zoom, the other one
+			// concludes the zoom change
+			assertEquals(layoutCountBefore + 2, layout.layoutCount, "The shell must be laid out once the zoom change is complete");
+		} finally {
+			shell.dispose();
+		}
+	}
+
 	private static final class CountingLayout extends Layout {
 		int layoutCount;
 
