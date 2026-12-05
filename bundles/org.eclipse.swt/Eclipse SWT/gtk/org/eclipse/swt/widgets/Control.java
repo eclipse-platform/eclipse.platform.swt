@@ -428,11 +428,7 @@ private void hookKeyboardAndFocusSignals(long focusHandle) {
 		GTK.gtk_event_controller_set_propagation_phase(keyController, GTK.GTK_PHASE_CAPTURE);
 		OS.g_signal_connect(keyController, OS.key_pressed, display.keyPressReleaseProc, KEY_PRESSED);
 		OS.g_signal_connect(keyController, OS.key_released, display.keyPressReleaseProc, KEY_RELEASED);
-
-		long focusController = GTK4.gtk_event_controller_focus_new();
-		GTK4.gtk_widget_add_controller(focusHandle, focusController);
-		OS.g_signal_connect(focusController, OS.enter, display.focusProc, FOCUS_IN);
-		OS.g_signal_connect(focusController, OS.leave, display.focusProc, FOCUS_OUT);
+		/* The focus events come from the shell of the window, see Shell.updateFocusControl() */
 	} else {
 		int focusMask = GDK.GDK_KEY_PRESS_MASK | GDK.GDK_KEY_RELEASE_MASK | GDK.GDK_FOCUS_CHANGE_MASK;
 		GTK3.gtk_widget_add_events (focusHandle, focusMask);
@@ -4043,23 +4039,6 @@ void gtk4_focus_enter_event(long controller, long event) {
 
 	imFocusIn ();
 	sendFocusEvent(SWT.FocusIn);
-}
-
-@Override
-void gtk4_focus_window_event(long handle, long event) {
-	super.gtk4_focus_window_event(handle, event);
-
-	// Send the focus event when the receiver's focusable client-area SwtFixed
-	// (this.handle) holds the keyboard focus. Reference it directly rather than walking
-	// a fixed number of first-children from the window: that depth assumption is
-	// fragile, follows only first-children (so with a menu bar it reached the first menu
-	// bar item, not the content fixed), and a cached child handle would dangle once that
-	// widget was destroyed - the next window-active event then called
-	// gtk_widget_has_focus on freed memory (SIGSEGV).
-	if (this.handle != 0 && GTK.gtk_widget_has_focus(this.handle)) {
-		if (event == SWT.FocusIn) sendFocusEvent(SWT.FocusIn);
-		else sendFocusEvent(SWT.FocusOut);
-	}
 }
 
 @Override

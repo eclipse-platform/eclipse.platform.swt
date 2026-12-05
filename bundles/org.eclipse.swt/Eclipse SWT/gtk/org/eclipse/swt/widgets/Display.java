@@ -6372,6 +6372,8 @@ void layoutProc(long surface, int width, int height, long user_data) {
 long notifyProc (long object, long param_spec, long user_data) {
 	Widget widget = getWidget (object);
 	if (widget == null) {
+		/* The widget was disposed by a listener, and user_data is a signal id and not a handle */
+		if (user_data < Widget.LAST_SIGNAL) return 0;
 		widget = getWidget (user_data);
 		if (widget == null) {
 			return 0;
