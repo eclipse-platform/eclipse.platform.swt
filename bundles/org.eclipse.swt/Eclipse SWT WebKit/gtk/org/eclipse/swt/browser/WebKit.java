@@ -884,6 +884,10 @@ public void create (Composite parent, int style) {
 	// GTK3: https://webkitgtk.org/reference/webkitgtk/stable/class.WebView.html#signals
 	if (GTK.GTK4) {
 		OS.swt_fixed_add(browser.handle, webView);
+		// Give the webView a non-empty size until onResize() sets the real one. With hardware
+		// acceleration (WebKitGTK 2.54), a webView that loads a page before it got a size, e.g.
+		// Browser.setText() before the Shell is sized, never paints that page or any later one.
+		GTK.gtk_widget_set_size_request(webView, 1, 1);
 	} else {
 		GTK3.gtk_container_add (browser.handle, webView);
 	}
