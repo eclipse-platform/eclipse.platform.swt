@@ -15,10 +15,13 @@ package org.eclipse.swt.widgets;
 
 import static org.eclipse.swt.internal.DPIUtil.setMonitorSpecificScaling;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.*;
 
 import org.eclipse.swt.*;
+import org.eclipse.swt.browser.*;
 import org.eclipse.swt.graphics.*;
 import org.eclipse.swt.internal.*;
+import org.eclipse.swt.internal.win32.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.*;
 import org.junit.jupiter.params.*;
@@ -499,6 +502,77 @@ class ControlWin32Tests {
 		assertEquals(AutoscalingMode.DISABLED_INHERITED, shell.autoscalingMode);
 		Composite child = new Composite(shell, SWT.NONE);
 		assertEquals(AutoscalingMode.DISABLED_INHERITED, child.autoscalingMode);
+	}
+
+	@Test
+	public void testHideControlEmbeddingWin32ControlWhileRedrawSuppressionIsRequested() {
+		Shell shell = new Shell(Display.getDefault());
+		try {
+			Composite composite = createCompositeEmbeddingEdgeBrowser(shell);
+			shell.open();
+
+			composite.setRedraw(false);
+			assertTrue(composite.getDrawing(), "Drawing is reported as turned off although it is not suppressed");
+			assertNotEquals(0, OS.GetWindowLong(composite.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
+					"Drawing has been suppressed natively although suppression is to be skipped");
+			composite.setVisible(false);
+
+			int style = OS.GetWindowLong(composite.handle, OS.GWL_STYLE);
+			assertEquals(0, style & OS.WS_VISIBLE, "Control is still visible although it has been hidden");
+			assertFalse(composite.getVisible(), "Control is reported as visible although it has been hidden");
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	@Test
+	public void testNestedRedrawRequestsOnControlEmbeddingWin32Control() {
+		Shell shell = new Shell(Display.getDefault());
+		try {
+			Composite composite = createCompositeEmbeddingEdgeBrowser(shell);
+			shell.open();
+
+			composite.setRedraw(false);
+			composite.setRedraw(false);
+			composite.setRedraw(true);
+			assertTrue(composite.getDrawing(), "Drawing is reported as turned off although it is not suppressed");
+			composite.update();
+			assertFalse(OS.GetUpdateRect(composite.handle, new RECT(), false),
+					"Control has been repainted although the redraw request is not balanced yet");
+
+			composite.getChildren()[0].dispose();
+			composite.setRedraw(true);
+			assertEquals(0, composite.drawCount, "Skipped redraw suppression has been counted as suppressed drawing");
+			assertTrue(OS.GetUpdateRect(composite.handle, new RECT(), false),
+					"Control has not been repainted although the redraw request has been balanced");
+
+			composite.setRedraw(false);
+			assertFalse(composite.getDrawing(), "Drawing is not suppressed although no embedded control is left");
+			composite.setRedraw(true);
+			assertTrue(composite.getDrawing(), "Drawing is still suppressed after it has been turned on again");
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	private static Composite createCompositeEmbeddingEdgeBrowser(Shell shell) {
+		shell.setSize(300, 200);
+		Composite composite = new Composite(shell, SWT.NONE);
+		composite.setBounds(0, 0, 200, 100);
+		// The dialog shown for a missing runtime would outlive the aborted test as a pending asyncExec
+		String dialogDisabled = System.setProperty("org.eclipse.swt.browser.DisableWebViewUnavailableDialog", "true");
+		try {
+			new Browser(composite, SWT.EDGE);
+		} catch (SWTError e) {
+			abort("Edge browser is not available: " + e.getMessage());
+		} finally {
+			if (dialogDisabled == null) {
+				System.clearProperty("org.eclipse.swt.browser.DisableWebViewUnavailableDialog");
+			} else {
+				System.setProperty("org.eclipse.swt.browser.DisableWebViewUnavailableDialog", dialogDisabled);
+			}
+		}
+		return composite;
 	}
 
 }
