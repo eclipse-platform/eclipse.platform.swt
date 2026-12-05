@@ -79,6 +79,8 @@ public abstract class Control extends Widget implements Drawable {
 	Region region;
 	Font font;
 	int drawCount, foreground, background, backgroundAlpha = 255;
+	/** Nested {@link #setRedraw(boolean)} requests whose suppression was skipped, see {@link #embedsWin32Control()}. */
+	private int ignoredRedrawCount;
 	AutoscalingMode autoscalingMode = AutoscalingMode.ENABLED;
 
 	/**
@@ -3823,10 +3825,29 @@ public void setRedraw (boolean redraw) {
 	 * which is why turning redraw off is not allowed in case this control has an
 	 * embedded application as a child.
 	 *
+	 * Not suppressing at all is the only remedy: measured on Windows 11, such a
+	 * renderer reacts to the WS_VISIBLE bit that DefWindowProc clears for
+	 * WM_SETREDRAW, and restoring that bit while drawing is off makes the window
+	 * paint again.
+	 *
 	 * https://github.com/eclipse-platform/eclipse.platform.swt/issues/1122
 	 */
-	if (!redraw && embedsWin32Control()) {
-		drawCount++;
+	if (!redraw && (ignoredRedrawCount > 0 || (drawCount == 0 && embedsWin32Control ()))) {
+		assert drawCount == 0 : "skipped levels only exist while drawing is enabled";
+		ignoredRedrawCount++;
+		return;
+	}
+	if (redraw && ignoredRedrawCount > 0) {
+		assert drawCount == 0 : "skipped levels only exist while drawing is enabled";
+		/*
+		 * Drawing was never turned off, so only the repaint is performed that callers
+		 * batching changes as setRedraw(false), layout(), setRedraw(true), update()
+		 * rely on to see their result afterwards.
+		 */
+		if (--ignoredRedrawCount == 0) {
+			int flags = OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
+			OS.RedrawWindow (topHandle (), null, 0, flags);
+		}
 		return;
 	}
 
