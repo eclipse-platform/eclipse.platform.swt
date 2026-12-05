@@ -8260,6 +8260,8 @@ LRESULT wmNotifyToolTip (NMTTCUSTOMDRAW nmcd, long lParam) {
 @Override
 void handleDPIChange(Event event, float scalingFactor) {
 	super.handleDPIChange(event, scalingFactor);
+	// A listener of a child may have disposed this widget while it was adapted
+	if (isDisposed()) return;
 	Display display = getDisplay();
 	// Reset ImageList
 	if (headerImageList != null) {

@@ -226,6 +226,33 @@ class ZoomChangeExceptionHandlingWin32Tests {
 	}
 
 	@Test
+	void testDisposingShellDuringItsRescalingIsNoFailure() {
+		// A composite without a layout is adapted synchronously, while its parent
+		// propagates the zoom change to its children
+		Canvas canvas = new Canvas(shell, SWT.NONE);
+		canvas.addListener(SWT.ZoomChanged, e -> shell.dispose());
+
+		DPITestUtil.changeDPIZoomOnMonitorChange(shell, newZoom);
+
+		assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+				"The zoom change must complete if a listener disposes the shell");
+		assertReportedFailures(0);
+	}
+
+	@Test
+	void testDisposingTabFolderDuringItsRescalingIsNoFailure() {
+		TabFolder tabFolder = new TabFolder(shell, SWT.NONE);
+		Canvas canvas = new Canvas(tabFolder, SWT.NONE);
+		canvas.addListener(SWT.ZoomChanged, e -> tabFolder.dispose());
+
+		DPITestUtil.changeDPIZoomOnMonitorChange(shell, newZoom);
+
+		assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+				"The zoom change must complete if a listener disposes the tab folder");
+		assertReportedFailures(0);
+	}
+
+	@Test
 	void testFailureIsReportedToDisplayHandlerAndPropagatedIfItIsNotConsumed() {
 		display.setRuntimeExceptionHandler(DefaultExceptionHandler.RUNTIME_EXCEPTION_HANDLER);
 		Composite composite = new Composite(shell, SWT.NONE);

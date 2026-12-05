@@ -49,7 +49,7 @@ public final class DPITestUtil {
 
 	private static void waitForDPIChange(Shell shell, DPIChangeExecution execution) {
 		final Instant timeOut = Instant.now().plusMillis(TIMEOUT_MILLIS);
-		final Display display = shell == null ? Display.getDefault() : shell.getDisplay();
+		final Display display = shell == null || shell.isDisposed() ? Display.getDefault() : shell.getDisplay();
 
 		while (Instant.now().isBefore(timeOut) && !execution.isComplete()) {
 			if (!display.isDisposed()) {

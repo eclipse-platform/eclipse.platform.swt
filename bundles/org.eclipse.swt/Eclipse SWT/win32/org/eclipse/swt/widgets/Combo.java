@@ -3408,6 +3408,8 @@ LRESULT wmSysKeyDown (long hwnd, long wParam, long lParam) {
 @Override
 void handleDPIChange(Event event, float scalingFactor) {
 	super.handleDPIChange(event, scalingFactor);
+	// A listener of a child may have disposed this widget while it was adapted
+	if (isDisposed()) return;
 	if ((style & SWT.H_SCROLL) != 0) {
 		scrollWidth = 0;
 		setScrollWidth();
