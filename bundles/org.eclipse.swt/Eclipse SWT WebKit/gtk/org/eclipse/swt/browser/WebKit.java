@@ -198,6 +198,9 @@ class WebKit extends WebBrowser {
 	/* the following Callbacks are never freed */
 	static Callback Proc2, Proc3, Proc4, Proc5, JSDOMEventProc, RequestProc;
 
+	/** The number of WebKit callbacks that are running, see onDispose() */
+	static int callbackDepth;
+
 	/** Flag indicating whether TLS errors (like self-signed certificates) are to be ignored. */
 	static final boolean ignoreTls;
 
@@ -360,6 +363,15 @@ static boolean IsInstalled () {
 }
 
 static long JSDOMEventProc (long arg0, long event, long user_data) {
+	callbackDepth++;
+	try {
+		return dispatchJSDOMEventProc (arg0, event, user_data);
+	} finally {
+		callbackDepth--;
+	}
+}
+
+static long dispatchJSDOMEventProc (long arg0, long event, long user_data) {
 	if (user_data == WIDGET_EVENT) {
 		/*
 		* Only consider using GDK events to create SWT events to send if JS is disabled
@@ -470,6 +482,15 @@ static long JSDOMEventProc (long arg0, long event, long user_data) {
 }
 
 static long RequestProc (long request, long user_data) {
+	callbackDepth++;
+	try {
+		return dispatchRequestProc (request, user_data);
+	} finally {
+		callbackDepth--;
+	}
+}
+
+static long dispatchRequestProc (long request, long user_data) {
 	// Custom protocol handler (swt://) for BrowserFunction callbacks.
 	// Note that a response must be sent regardless of any errors, otherwise the caller will hang.
 	String response = "null";
@@ -518,6 +539,15 @@ static long RequestProc (long request, long user_data) {
 }
 
 static long Proc (long handle, long user_data) {
+	callbackDepth++;
+	try {
+		return dispatchProc (handle, user_data);
+	} finally {
+		callbackDepth--;
+	}
+}
+
+static long dispatchProc (long handle, long user_data) {
 	long webView  = handle;
 
 	if (user_data == FINISHED) {
@@ -533,6 +563,15 @@ static long Proc (long handle, long user_data) {
 }
 
 static long Proc (long handle, long arg0, long user_data) {
+	callbackDepth++;
+	try {
+		return dispatchProc (handle, arg0, user_data);
+	} finally {
+		callbackDepth--;
+	}
+}
+
+static long dispatchProc (long handle, long arg0, long user_data) {
 	// As a note, don't use instance checks like 'G_TYPE_CHECK_INSTANCE_TYPE '
 	// to determine difference between webview and webcontext as these
 	// don't seem to work reliably for all clients. For some clients they always return true.
@@ -574,6 +613,15 @@ static long Proc (long handle, long arg0, long user_data) {
 }
 
 static long Proc (long handle, long arg0, long arg1, long user_data) {
+	callbackDepth++;
+	try {
+		return dispatchProc (handle, arg0, arg1, user_data);
+	} finally {
+		callbackDepth--;
+	}
+}
+
+static long dispatchProc (long handle, long arg0, long arg1, long user_data) {
 	Browser browser = FindBrowser (handle);
 	if (browser == null) return 0;
 	WebKit webkit = (WebKit)browser.webBrowser;
@@ -581,6 +629,15 @@ static long Proc (long handle, long arg0, long arg1, long user_data) {
 }
 
 static long Proc (long handle, long arg0, long arg1, long arg2, long user_data) {
+	callbackDepth++;
+	try {
+		return dispatchProc (handle, arg0, arg1, arg2, user_data);
+	} finally {
+		callbackDepth--;
+	}
+}
+
+static long dispatchProc (long handle, long arg0, long arg1, long arg2, long user_data) {
 	long webView = handle;
 	Browser browser = FindBrowser (webView);
 	if (browser == null) return 0;
@@ -1634,14 +1691,20 @@ void onDispose (Event e) {
 		//
 		// If you change dispose logic, to check that you haven't introduced memory leaks, test via:
 		// org.eclipse.swt.tests.junit.memoryleak.Test_Memory_Leak.test_Browser()
-		OS.g_object_ref (webView);
-		if(GTK.GTK4) {
-			GTK.gtk_widget_unparent(webView);
-		} else {
-			GTK3.gtk_container_remove (GTK.gtk_widget_get_parent (webView), webView);
+		//
+		// Outside of a callback, the webView is destroyed together with its parent instead. A webView that
+		// is unparented but alive can still receive the first frame of its page, and WebKitGTK 2.54 then
+		// crashes on GTK 3 creating a GL context for a widget without a window.
+		if (callbackDepth > 0) {
+			OS.g_object_ref (webView);
+			if(GTK.GTK4) {
+				GTK.gtk_widget_unparent(webView);
+			} else {
+				GTK3.gtk_container_remove (GTK.gtk_widget_get_parent (webView), webView);
+			}
+			long webViewTempRef = webView;
+			Display.getDefault().asyncExec(() -> OS.g_object_unref(webViewTempRef));
 		}
-		long webViewTempRef = webView;
-		Display.getDefault().asyncExec(() -> OS.g_object_unref(webViewTempRef));
 		webView = 0;
 	}
 }
