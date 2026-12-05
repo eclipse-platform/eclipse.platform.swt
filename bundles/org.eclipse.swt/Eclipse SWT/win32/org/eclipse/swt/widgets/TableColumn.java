@@ -733,7 +733,7 @@ void setSortDirection (int direction) {
 	parent.forceResize ();
 	RECT rect = new RECT ();
 	OS.GetClientRect (hwnd, rect);
-	if ((int)OS.SendMessage (hwnd, OS.LVM_GETBKCOLOR, 0, 0) != OS.CLR_NONE) {
+	if (!parent.backgroundTransparent) {
 		int oldColumn = (int)OS.SendMessage (hwnd, OS.LVM_GETSELECTEDCOLUMN, 0, 0);
 		int newColumn = direction == SWT.NONE ? -1 : index;
 		OS.SendMessage (hwnd, OS.LVM_SETSELECTEDCOLUMN, newColumn, 0);
