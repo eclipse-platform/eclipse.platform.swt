@@ -26,7 +26,8 @@ import org.junit.jupiter.api.extension.*;
 /**
  * Pins Win32-specific behavior of a {@link Table}: how it paints an unfocused
  * selection in the dark theme, where it places its rows, how it handles zoom
- * changes and when it suppresses drawing natively.
+ * changes, when it suppresses drawing natively and when it selects its sort column
+ * natively.
  */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
 class TableWin32Tests {
@@ -205,10 +206,77 @@ class TableWin32Tests {
 		assertFalse(table.isVisible(), "Table is reported as visible although it is hidden");
 	}
 
+	@Test
+	public void test_customDrawSortColumnSetWithRedrawOffSelectsNoNativeColumn() {
+		openSortableTable(true);
+		table.setRedraw(false);
+		// redraw off swaps CLR_NONE for an opaque background
+		assertNotEquals(OS.CLR_NONE, (int) OS.SendMessage(table.handle, OS.LVM_GETBKCOLOR, 0, 0));
+		table.setSortColumn(table.getColumn(2));
+		table.setSortDirection(SWT.UP);
+		table.setRedraw(true);
+		assertEquals(-1, selectedColumn());
+	}
+
+	@Test
+	public void test_customDrawSortColumnSetWithRedrawOnSelectsNoNativeColumn() {
+		openSortableTable(true);
+		table.setSortColumn(table.getColumn(1));
+		table.setSortDirection(SWT.UP);
+		assertEquals(-1, selectedColumn());
+	}
+
+	@Test
+	public void test_opaqueSortColumnSetWithRedrawOffSelectsNativeColumn() {
+		openSortableTable(false);
+		table.setRedraw(false);
+		table.setSortColumn(table.getColumn(2));
+		table.setSortDirection(SWT.UP);
+		table.setRedraw(true);
+		assertEquals(2, selectedColumn());
+	}
+
+	@Test
+	public void test_backgroundImageRestoresTransparencyAfterRedraw() {
+		openSortableTable(false);
+		Image image = new Image(display, 10, 10);
+		try {
+			table.setBackgroundImage(image);
+			table.setRedraw(false);
+			table.setRedraw(true);
+			assertEquals(OS.CLR_NONE, (int) OS.SendMessage(table.handle, OS.LVM_GETBKCOLOR, 0, 0));
+		} finally {
+			table.setBackgroundImage(null);
+			image.dispose();
+		}
+	}
+
 	private void processEvents() {
 		while (display.readAndDispatch()) {
 			// process all pending events
 		}
+	}
+
+	private void openSortableTable(boolean customDraw) {
+		table = new Table(shell, SWT.FULL_SELECTION);
+		table.setBounds(0, 30, 3 * COLUMN_WIDTH, 150);
+		table.setHeaderVisible(true);
+		if (customDraw) {
+			table.addListener(SWT.EraseItem, _ -> {});
+		}
+		for (int i = 0; i < 3; i++) {
+			new TableColumn(table, SWT.NONE).setWidth(COLUMN_WIDTH);
+		}
+		for (int i = 0; i < 3; i++) {
+			new TableItem(table, SWT.NONE).setText("item " + i);
+		}
+		shell.setSize(4 * COLUMN_WIDTH, 250);
+		shell.open();
+		processEvents();
+	}
+
+	private int selectedColumn() {
+		return (int) OS.SendMessage(table.handle, OS.LVM_GETSELECTEDCOLUMN, 0, 0);
 	}
 
 	private void openTable(int style) {
