@@ -28,8 +28,8 @@ import org.eclipse.swt.internal.gtk.*;
  * Bindings for WebKitGTK, libsoup and JavaScriptCore, called through the
  * Foreign Function &amp; Memory API.
  * <p>
- * The downcall handles of all functions are created together, on the first
- * call of any of them. A function missing from the installed WebKitGTK version
+ * The downcall handle of a function is created on its first call, in a holder
+ * class of the function. A function missing from the installed WebKitGTK version
  * returns <code>0</code>/<code>false</code> and does nothing, as the former JNI
  * glue did.
  * </p>
@@ -260,134 +260,132 @@ public class WebKitFFM {
 		return new RuntimeException(t);
 	}
 
-	/** Downcall handles, created on the first call of any function. */
-	private static final class F {
-		static final MethodHandle JSObjectGetProperty = downcall("JSObjectGetProperty", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle JSObjectGetPropertyAtIndex = downcall("JSObjectGetPropertyAtIndex", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_LONG));
-		static final MethodHandle JSStringCreateWithUTF8CString = downcall("JSStringCreateWithUTF8CString", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle JSStringGetMaximumUTF8CStringSize = downcall("JSStringGetMaximumUTF8CStringSize", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle JSStringGetUTF8CString = downcall("JSStringGetUTF8CString", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle JSStringRelease = downcall("JSStringRelease", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_javascript_result_unref = downcall("webkit_javascript_result_unref", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle JSValueGetType = downcall("JSValueGetType", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle JSValueToNumber = downcall("JSValueToNumber", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle JSValueToStringCopy = downcall("JSValueToStringCopy", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle soup_cookie_get_name = downcall("soup_cookie_get_name", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle soup_cookie_get_value = downcall("soup_cookie_get_value", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle soup_cookie_parse = downcall("soup_cookie_parse", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle soup_message_headers_append = downcall("soup_message_headers_append", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle soup_uri_free = downcall("soup_uri_free", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle soup_uri_new = downcall("soup_uri_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle soup_get_major_version = downcall("soup_get_major_version", FunctionDescriptor.of(JAVA_INT));
-		static final MethodHandle webkit_authentication_request_authenticate = downcall("webkit_authentication_request_authenticate", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_authentication_request_cancel = downcall("webkit_authentication_request_cancel", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_authentication_request_is_retry = downcall("webkit_authentication_request_is_retry", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle webkit_cookie_manager_add_cookie = downcall("webkit_cookie_manager_add_cookie", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_cookie_manager_add_cookie_finish = downcall("webkit_cookie_manager_add_cookie_finish", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_cookie_manager_get_cookies = downcall("webkit_cookie_manager_get_cookies", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_cookie_manager_get_cookies_finish = downcall("webkit_cookie_manager_get_cookies_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_credential_free = downcall("webkit_credential_free", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_web_context_allow_tls_certificate_for_host = downcall("webkit_web_context_allow_tls_certificate_for_host", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_credential_new = downcall("webkit_credential_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_INT));
-		static final MethodHandle webkit_download_cancel = downcall("webkit_download_cancel", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_download_get_received_data_length = downcall("webkit_download_get_received_data_length", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_download_get_request = downcall("webkit_download_get_request", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_download_get_response = downcall("webkit_download_get_response", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_response_get_content_length = downcall("webkit_uri_response_get_content_length", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_download_get_web_view = downcall("webkit_download_get_web_view", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_download_set_allow_overwrite = downcall("webkit_download_set_allow_overwrite", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT));
-		static final MethodHandle webkit_download_set_destination = downcall("webkit_download_set_destination", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_hit_test_result_context_is_link = downcall("webkit_hit_test_result_context_is_link", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle webkit_hit_test_result_get_link_uri = downcall("webkit_hit_test_result_get_link_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_hit_test_result_get_link_title = downcall("webkit_hit_test_result_get_link_title", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_get_major_version = downcall("webkit_get_major_version", FunctionDescriptor.of(JAVA_INT));
-		static final MethodHandle webkit_get_micro_version = downcall("webkit_get_micro_version", FunctionDescriptor.of(JAVA_INT));
-		static final MethodHandle webkit_get_minor_version = downcall("webkit_get_minor_version", FunctionDescriptor.of(JAVA_INT));
-		static final MethodHandle webkit_navigation_policy_decision_get_request = downcall("webkit_navigation_policy_decision_get_request", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_navigation_policy_decision_get_navigation_action = downcall("webkit_navigation_policy_decision_get_navigation_action", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_navigation_action_get_request = downcall("webkit_navigation_action_get_request", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_policy_decision_download = downcall("webkit_policy_decision_download", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_policy_decision_ignore = downcall("webkit_policy_decision_ignore", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_web_context_get_default = downcall("webkit_web_context_get_default", FunctionDescriptor.of(JAVA_LONG));
-		static final MethodHandle webkit_network_session_allow_tls_certificate_for_host = downcall("webkit_network_session_allow_tls_certificate_for_host", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_network_session_get_default = downcall("webkit_network_session_get_default", FunctionDescriptor.of(JAVA_LONG));
-		static final MethodHandle webkit_network_session_get_cookie_manager = downcall("webkit_network_session_get_cookie_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_network_session_get_website_data_manager = downcall("webkit_network_session_get_website_data_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_network_session_set_tls_errors_policy = downcall("webkit_network_session_set_tls_errors_policy", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT));
-		static final MethodHandle webkit_web_context_get_cookie_manager = downcall("webkit_web_context_get_cookie_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_context_get_website_data_manager = downcall("webkit_web_context_get_website_data_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_context_get_security_manager = downcall("webkit_web_context_get_security_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_context_set_tls_errors_policy = downcall("webkit_web_context_set_tls_errors_policy", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT));
-		static final MethodHandle webkit_web_context_register_uri_scheme = downcall("webkit_web_context_register_uri_scheme", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_context_add_path_to_sandbox = downcall("webkit_web_context_add_path_to_sandbox", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_INT));
-		static final MethodHandle webkit_web_view_can_go_back = downcall("webkit_web_view_can_go_back", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_main_resource = downcall("webkit_web_view_get_main_resource", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_context = downcall("webkit_web_view_get_context", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_can_go_forward = downcall("webkit_web_view_can_go_forward", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle webkit_web_view_can_show_mime_type = downcall("webkit_web_view_can_show_mime_type", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_estimated_load_progress = downcall("webkit_web_view_get_estimated_load_progress", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_page_id = downcall("webkit_web_view_get_page_id", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_settings = downcall("webkit_web_view_get_settings", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_user_content_manager = downcall("webkit_web_view_get_user_content_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_title = downcall("webkit_web_view_get_title", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_uri = downcall("webkit_web_view_get_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_window_properties = downcall("webkit_web_view_get_window_properties", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_window_properties_get_geometry = downcall("webkit_window_properties_get_geometry", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_go_back = downcall("webkit_web_view_go_back", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_web_view_go_forward = downcall("webkit_web_view_go_forward", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_web_view_load_html = downcall("webkit_web_view_load_html", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_load_bytes = downcall("webkit_web_view_load_bytes", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_load_request = downcall("webkit_web_view_load_request", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_load_uri = downcall("webkit_web_view_load_uri", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_new = downcall("webkit_web_view_new", FunctionDescriptor.of(JAVA_LONG));
-		static final MethodHandle webkit_web_view_new_with_related_view = downcall("webkit_web_view_new_with_related_view", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_javascript_result_get_global_context = downcall("webkit_javascript_result_get_global_context", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_javascript_result_get_value = downcall("webkit_javascript_result_get_value", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_reload = downcall("webkit_web_view_reload", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_web_view_run_javascript = downcall("webkit_web_view_run_javascript", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_resource_get_data = downcall("webkit_web_resource_get_data", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_resource_get_data_finish = downcall("webkit_web_resource_get_data_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_run_javascript_finish = downcall("webkit_web_view_run_javascript_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_evaluate_javascript = downcall("webkit_web_view_evaluate_javascript", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_web_view_evaluate_javascript_finish = downcall("webkit_web_view_evaluate_javascript_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle jsc_value_is_boolean = downcall("jsc_value_is_boolean", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_to_boolean = downcall("jsc_value_to_boolean", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_is_string = downcall("jsc_value_is_string", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_to_string = downcall("jsc_value_to_string", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle jsc_value_is_null = downcall("jsc_value_is_null", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_is_undefined = downcall("jsc_value_is_undefined", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_is_object = downcall("jsc_value_is_object", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_is_number = downcall("jsc_value_is_number", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_to_double = downcall("jsc_value_to_double", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_LONG));
-		static final MethodHandle jsc_value_to_int32 = downcall("jsc_value_to_int32", FunctionDescriptor.of(JAVA_INT, JAVA_LONG));
-		static final MethodHandle jsc_value_object_get_property = downcall("jsc_value_object_get_property", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle jsc_value_object_get_property_at_index = downcall("jsc_value_object_get_property_at_index", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_INT));
-		static final MethodHandle webkit_web_view_stop_loading = downcall("webkit_web_view_stop_loading", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_website_data_manager_clear = downcall("webkit_website_data_manager_clear", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_response_policy_decision_get_response = downcall("webkit_response_policy_decision_get_response", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_request_new = downcall("webkit_uri_request_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_request_get_http_headers = downcall("webkit_uri_request_get_http_headers", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_request_get_uri = downcall("webkit_uri_request_get_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_response_get_mime_type = downcall("webkit_uri_response_get_mime_type", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_scheme_request_finish = downcall("webkit_uri_scheme_request_finish", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_scheme_request_get_uri = downcall("webkit_uri_scheme_request_get_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_uri_scheme_request_get_web_view = downcall("webkit_uri_scheme_request_get_web_view", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_user_content_manager_add_script = downcall("webkit_user_content_manager_add_script", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_user_content_manager_remove_all_scripts = downcall("webkit_user_content_manager_remove_all_scripts", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_security_manager_register_uri_scheme_as_secure = downcall("webkit_security_manager_register_uri_scheme_as_secure", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_user_script_new = downcall("webkit_user_script_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_INT, JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_user_script_unref = downcall("webkit_user_script_unref", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_web_view_get_find_controller = downcall("webkit_web_view_get_find_controller", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG));
-		static final MethodHandle webkit_find_controller_search = downcall("webkit_find_controller_search", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_INT));
-		static final MethodHandle webkit_find_controller_search_next = downcall("webkit_find_controller_search_next", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_find_controller_search_previous = downcall("webkit_find_controller_search_previous", FunctionDescriptor.ofVoid(JAVA_LONG));
-		static final MethodHandle webkit_find_controller_search_finish = downcall("webkit_find_controller_search_finish", FunctionDescriptor.ofVoid(JAVA_LONG));
-	}
+	/* Holder classes of the downcall handles, so that a handle is created on the first call of its function. */
+	private static final class JSObjectGetProperty { static final MethodHandle H = downcall("JSObjectGetProperty", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class JSObjectGetPropertyAtIndex { static final MethodHandle H = downcall("JSObjectGetPropertyAtIndex", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_LONG)); }
+	private static final class JSStringCreateWithUTF8CString { static final MethodHandle H = downcall("JSStringCreateWithUTF8CString", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class JSStringGetMaximumUTF8CStringSize { static final MethodHandle H = downcall("JSStringGetMaximumUTF8CStringSize", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class JSStringGetUTF8CString { static final MethodHandle H = downcall("JSStringGetUTF8CString", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class JSStringRelease { static final MethodHandle H = downcall("JSStringRelease", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_javascript_result_unref { static final MethodHandle H = downcall("webkit_javascript_result_unref", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class JSValueGetType { static final MethodHandle H = downcall("JSValueGetType", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG)); }
+	private static final class JSValueToNumber { static final MethodHandle H = downcall("JSValueToNumber", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class JSValueToStringCopy { static final MethodHandle H = downcall("JSValueToStringCopy", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class soup_cookie_get_name { static final MethodHandle H = downcall("soup_cookie_get_name", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class soup_cookie_get_value { static final MethodHandle H = downcall("soup_cookie_get_value", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class soup_cookie_parse { static final MethodHandle H = downcall("soup_cookie_parse", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class soup_message_headers_append { static final MethodHandle H = downcall("soup_message_headers_append", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class soup_uri_free { static final MethodHandle H = downcall("soup_uri_free", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class soup_uri_new { static final MethodHandle H = downcall("soup_uri_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class soup_get_major_version { static final MethodHandle H = downcall("soup_get_major_version", FunctionDescriptor.of(JAVA_INT)); }
+	private static final class webkit_authentication_request_authenticate { static final MethodHandle H = downcall("webkit_authentication_request_authenticate", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_authentication_request_cancel { static final MethodHandle H = downcall("webkit_authentication_request_cancel", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_authentication_request_is_retry { static final MethodHandle H = downcall("webkit_authentication_request_is_retry", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class webkit_cookie_manager_add_cookie { static final MethodHandle H = downcall("webkit_cookie_manager_add_cookie", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_cookie_manager_add_cookie_finish { static final MethodHandle H = downcall("webkit_cookie_manager_add_cookie_finish", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_cookie_manager_get_cookies { static final MethodHandle H = downcall("webkit_cookie_manager_get_cookies", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_cookie_manager_get_cookies_finish { static final MethodHandle H = downcall("webkit_cookie_manager_get_cookies_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_credential_free { static final MethodHandle H = downcall("webkit_credential_free", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_web_context_allow_tls_certificate_for_host { static final MethodHandle H = downcall("webkit_web_context_allow_tls_certificate_for_host", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_credential_new { static final MethodHandle H = downcall("webkit_credential_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_INT)); }
+	private static final class webkit_download_cancel { static final MethodHandle H = downcall("webkit_download_cancel", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_download_get_received_data_length { static final MethodHandle H = downcall("webkit_download_get_received_data_length", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_download_get_request { static final MethodHandle H = downcall("webkit_download_get_request", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_download_get_response { static final MethodHandle H = downcall("webkit_download_get_response", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_response_get_content_length { static final MethodHandle H = downcall("webkit_uri_response_get_content_length", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_download_get_web_view { static final MethodHandle H = downcall("webkit_download_get_web_view", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_download_set_allow_overwrite { static final MethodHandle H = downcall("webkit_download_set_allow_overwrite", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT)); }
+	private static final class webkit_download_set_destination { static final MethodHandle H = downcall("webkit_download_set_destination", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_hit_test_result_context_is_link { static final MethodHandle H = downcall("webkit_hit_test_result_context_is_link", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class webkit_hit_test_result_get_link_uri { static final MethodHandle H = downcall("webkit_hit_test_result_get_link_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_hit_test_result_get_link_title { static final MethodHandle H = downcall("webkit_hit_test_result_get_link_title", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_get_major_version { static final MethodHandle H = downcall("webkit_get_major_version", FunctionDescriptor.of(JAVA_INT)); }
+	private static final class webkit_get_micro_version { static final MethodHandle H = downcall("webkit_get_micro_version", FunctionDescriptor.of(JAVA_INT)); }
+	private static final class webkit_get_minor_version { static final MethodHandle H = downcall("webkit_get_minor_version", FunctionDescriptor.of(JAVA_INT)); }
+	private static final class webkit_navigation_policy_decision_get_request { static final MethodHandle H = downcall("webkit_navigation_policy_decision_get_request", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_navigation_policy_decision_get_navigation_action { static final MethodHandle H = downcall("webkit_navigation_policy_decision_get_navigation_action", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_navigation_action_get_request { static final MethodHandle H = downcall("webkit_navigation_action_get_request", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_policy_decision_download { static final MethodHandle H = downcall("webkit_policy_decision_download", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_policy_decision_ignore { static final MethodHandle H = downcall("webkit_policy_decision_ignore", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_web_context_get_default { static final MethodHandle H = downcall("webkit_web_context_get_default", FunctionDescriptor.of(JAVA_LONG)); }
+	private static final class webkit_network_session_allow_tls_certificate_for_host { static final MethodHandle H = downcall("webkit_network_session_allow_tls_certificate_for_host", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_network_session_get_default { static final MethodHandle H = downcall("webkit_network_session_get_default", FunctionDescriptor.of(JAVA_LONG)); }
+	private static final class webkit_network_session_get_cookie_manager { static final MethodHandle H = downcall("webkit_network_session_get_cookie_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_network_session_get_website_data_manager { static final MethodHandle H = downcall("webkit_network_session_get_website_data_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_network_session_set_tls_errors_policy { static final MethodHandle H = downcall("webkit_network_session_set_tls_errors_policy", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT)); }
+	private static final class webkit_web_context_get_cookie_manager { static final MethodHandle H = downcall("webkit_web_context_get_cookie_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_context_get_website_data_manager { static final MethodHandle H = downcall("webkit_web_context_get_website_data_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_context_get_security_manager { static final MethodHandle H = downcall("webkit_web_context_get_security_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_context_set_tls_errors_policy { static final MethodHandle H = downcall("webkit_web_context_set_tls_errors_policy", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_INT)); }
+	private static final class webkit_web_context_register_uri_scheme { static final MethodHandle H = downcall("webkit_web_context_register_uri_scheme", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_context_add_path_to_sandbox { static final MethodHandle H = downcall("webkit_web_context_add_path_to_sandbox", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_INT)); }
+	private static final class webkit_web_view_can_go_back { static final MethodHandle H = downcall("webkit_web_view_can_go_back", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class webkit_web_view_get_main_resource { static final MethodHandle H = downcall("webkit_web_view_get_main_resource", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_context { static final MethodHandle H = downcall("webkit_web_view_get_context", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_can_go_forward { static final MethodHandle H = downcall("webkit_web_view_can_go_forward", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class webkit_web_view_can_show_mime_type { static final MethodHandle H = downcall("webkit_web_view_can_show_mime_type", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_estimated_load_progress { static final MethodHandle H = downcall("webkit_web_view_get_estimated_load_progress", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_LONG)); }
+	private static final class webkit_web_view_get_page_id { static final MethodHandle H = downcall("webkit_web_view_get_page_id", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_settings { static final MethodHandle H = downcall("webkit_web_view_get_settings", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_user_content_manager { static final MethodHandle H = downcall("webkit_web_view_get_user_content_manager", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_title { static final MethodHandle H = downcall("webkit_web_view_get_title", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_uri { static final MethodHandle H = downcall("webkit_web_view_get_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_get_window_properties { static final MethodHandle H = downcall("webkit_web_view_get_window_properties", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_window_properties_get_geometry { static final MethodHandle H = downcall("webkit_window_properties_get_geometry", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_go_back { static final MethodHandle H = downcall("webkit_web_view_go_back", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_web_view_go_forward { static final MethodHandle H = downcall("webkit_web_view_go_forward", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_web_view_load_html { static final MethodHandle H = downcall("webkit_web_view_load_html", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_load_bytes { static final MethodHandle H = downcall("webkit_web_view_load_bytes", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_load_request { static final MethodHandle H = downcall("webkit_web_view_load_request", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_load_uri { static final MethodHandle H = downcall("webkit_web_view_load_uri", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_new { static final MethodHandle H = downcall("webkit_web_view_new", FunctionDescriptor.of(JAVA_LONG)); }
+	private static final class webkit_web_view_new_with_related_view { static final MethodHandle H = downcall("webkit_web_view_new_with_related_view", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_javascript_result_get_global_context { static final MethodHandle H = downcall("webkit_javascript_result_get_global_context", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_javascript_result_get_value { static final MethodHandle H = downcall("webkit_javascript_result_get_value", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_reload { static final MethodHandle H = downcall("webkit_web_view_reload", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_web_view_run_javascript { static final MethodHandle H = downcall("webkit_web_view_run_javascript", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_resource_get_data { static final MethodHandle H = downcall("webkit_web_resource_get_data", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_resource_get_data_finish { static final MethodHandle H = downcall("webkit_web_resource_get_data_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_run_javascript_finish { static final MethodHandle H = downcall("webkit_web_view_run_javascript_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_evaluate_javascript { static final MethodHandle H = downcall("webkit_web_view_evaluate_javascript", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_web_view_evaluate_javascript_finish { static final MethodHandle H = downcall("webkit_web_view_evaluate_javascript_finish", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class jsc_value_is_boolean { static final MethodHandle H = downcall("jsc_value_is_boolean", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_to_boolean { static final MethodHandle H = downcall("jsc_value_to_boolean", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_is_string { static final MethodHandle H = downcall("jsc_value_is_string", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_to_string { static final MethodHandle H = downcall("jsc_value_to_string", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class jsc_value_is_null { static final MethodHandle H = downcall("jsc_value_is_null", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_is_undefined { static final MethodHandle H = downcall("jsc_value_is_undefined", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_is_object { static final MethodHandle H = downcall("jsc_value_is_object", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_is_number { static final MethodHandle H = downcall("jsc_value_is_number", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_to_double { static final MethodHandle H = downcall("jsc_value_to_double", FunctionDescriptor.of(JAVA_DOUBLE, JAVA_LONG)); }
+	private static final class jsc_value_to_int32 { static final MethodHandle H = downcall("jsc_value_to_int32", FunctionDescriptor.of(JAVA_INT, JAVA_LONG)); }
+	private static final class jsc_value_object_get_property { static final MethodHandle H = downcall("jsc_value_object_get_property", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class jsc_value_object_get_property_at_index { static final MethodHandle H = downcall("jsc_value_object_get_property_at_index", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_INT)); }
+	private static final class webkit_web_view_stop_loading { static final MethodHandle H = downcall("webkit_web_view_stop_loading", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_website_data_manager_clear { static final MethodHandle H = downcall("webkit_website_data_manager_clear", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_response_policy_decision_get_response { static final MethodHandle H = downcall("webkit_response_policy_decision_get_response", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_request_new { static final MethodHandle H = downcall("webkit_uri_request_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_request_get_http_headers { static final MethodHandle H = downcall("webkit_uri_request_get_http_headers", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_request_get_uri { static final MethodHandle H = downcall("webkit_uri_request_get_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_response_get_mime_type { static final MethodHandle H = downcall("webkit_uri_response_get_mime_type", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_scheme_request_finish { static final MethodHandle H = downcall("webkit_uri_scheme_request_finish", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_scheme_request_get_uri { static final MethodHandle H = downcall("webkit_uri_scheme_request_get_uri", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_uri_scheme_request_get_web_view { static final MethodHandle H = downcall("webkit_uri_scheme_request_get_web_view", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_user_content_manager_add_script { static final MethodHandle H = downcall("webkit_user_content_manager_add_script", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_user_content_manager_remove_all_scripts { static final MethodHandle H = downcall("webkit_user_content_manager_remove_all_scripts", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_security_manager_register_uri_scheme_as_secure { static final MethodHandle H = downcall("webkit_security_manager_register_uri_scheme_as_secure", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_user_script_new { static final MethodHandle H = downcall("webkit_user_script_new", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_INT, JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_user_script_unref { static final MethodHandle H = downcall("webkit_user_script_unref", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_web_view_get_find_controller { static final MethodHandle H = downcall("webkit_web_view_get_find_controller", FunctionDescriptor.of(JAVA_LONG, JAVA_LONG)); }
+	private static final class webkit_find_controller_search { static final MethodHandle H = downcall("webkit_find_controller_search", FunctionDescriptor.ofVoid(JAVA_LONG, JAVA_LONG, JAVA_INT, JAVA_INT)); }
+	private static final class webkit_find_controller_search_next { static final MethodHandle H = downcall("webkit_find_controller_search_next", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_find_controller_search_previous { static final MethodHandle H = downcall("webkit_find_controller_search_previous", FunctionDescriptor.ofVoid(JAVA_LONG)); }
+	private static final class webkit_find_controller_search_finish { static final MethodHandle H = downcall("webkit_find_controller_search_finish", FunctionDescriptor.ofVoid(JAVA_LONG)); }
 
 	public static long JSObjectGetProperty(long ctx, long object, long propertyName, long[] exception) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment exceptionSeg = longs(arena, exception);
-			long rc = (long) F.JSObjectGetProperty.invokeExact(ctx, object, propertyName, exceptionSeg.address());
+			long rc = (long) JSObjectGetProperty.H.invokeExact(ctx, object, propertyName, exceptionSeg.address());
 			copyBack(exceptionSeg, exception);
 			return rc;
 		} catch (Throwable t) {
@@ -398,7 +396,7 @@ public class WebKitFFM {
 	public static long JSObjectGetPropertyAtIndex(long ctx, long object, int propertyIndex, long[] exception) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment exceptionSeg = longs(arena, exception);
-			long rc = (long) F.JSObjectGetPropertyAtIndex.invokeExact(ctx, object, propertyIndex, exceptionSeg.address());
+			long rc = (long) JSObjectGetPropertyAtIndex.H.invokeExact(ctx, object, propertyIndex, exceptionSeg.address());
 			copyBack(exceptionSeg, exception);
 			return rc;
 		} catch (Throwable t) {
@@ -409,7 +407,7 @@ public class WebKitFFM {
 	public static long JSStringCreateWithUTF8CString(byte[] string) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment stringSeg = bytes(arena, string);
-			return (long) F.JSStringCreateWithUTF8CString.invokeExact(stringSeg.address());
+			return (long) JSStringCreateWithUTF8CString.H.invokeExact(stringSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -417,7 +415,7 @@ public class WebKitFFM {
 
 	public static long JSStringGetMaximumUTF8CStringSize(long string) {
 		try {
-			return (long) F.JSStringGetMaximumUTF8CStringSize.invokeExact(string);
+			return (long) JSStringGetMaximumUTF8CStringSize.H.invokeExact(string);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -426,7 +424,7 @@ public class WebKitFFM {
 	public static long JSStringGetUTF8CString(long string, byte[] buffer, long bufferSize) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment bufferSeg = bytes(arena, buffer);
-			long rc = (long) F.JSStringGetUTF8CString.invokeExact(string, bufferSeg.address(), bufferSize);
+			long rc = (long) JSStringGetUTF8CString.H.invokeExact(string, bufferSeg.address(), bufferSize);
 			copyBack(bufferSeg, buffer);
 			return rc;
 		} catch (Throwable t) {
@@ -436,7 +434,7 @@ public class WebKitFFM {
 
 	public static void JSStringRelease(long string) {
 		try {
-			F.JSStringRelease.invokeExact(string);
+			JSStringRelease.H.invokeExact(string);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -444,7 +442,7 @@ public class WebKitFFM {
 
 	public static void webkit_javascript_result_unref(long js_result) {
 		try {
-			F.webkit_javascript_result_unref.invokeExact(js_result);
+			webkit_javascript_result_unref.H.invokeExact(js_result);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -452,7 +450,7 @@ public class WebKitFFM {
 
 	public static int JSValueGetType(long ctx, long value) {
 		try {
-			return (int) F.JSValueGetType.invokeExact(ctx, value);
+			return (int) JSValueGetType.H.invokeExact(ctx, value);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -461,7 +459,7 @@ public class WebKitFFM {
 	public static double JSValueToNumber(long ctx, long value, long[] exception) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment exceptionSeg = longs(arena, exception);
-			double rc = (double) F.JSValueToNumber.invokeExact(ctx, value, exceptionSeg.address());
+			double rc = (double) JSValueToNumber.H.invokeExact(ctx, value, exceptionSeg.address());
 			copyBack(exceptionSeg, exception);
 			return rc;
 		} catch (Throwable t) {
@@ -472,7 +470,7 @@ public class WebKitFFM {
 	public static long JSValueToStringCopy(long ctx, long value, long[] exception) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment exceptionSeg = longs(arena, exception);
-			long rc = (long) F.JSValueToStringCopy.invokeExact(ctx, value, exceptionSeg.address());
+			long rc = (long) JSValueToStringCopy.H.invokeExact(ctx, value, exceptionSeg.address());
 			copyBack(exceptionSeg, exception);
 			return rc;
 		} catch (Throwable t) {
@@ -482,7 +480,7 @@ public class WebKitFFM {
 
 	public static long soup_cookie_get_name(long cookie) {
 		try {
-			return (long) F.soup_cookie_get_name.invokeExact(cookie);
+			return (long) soup_cookie_get_name.H.invokeExact(cookie);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -490,7 +488,7 @@ public class WebKitFFM {
 
 	public static long soup_cookie_get_value(long cookie) {
 		try {
-			return (long) F.soup_cookie_get_value.invokeExact(cookie);
+			return (long) soup_cookie_get_value.H.invokeExact(cookie);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -499,7 +497,7 @@ public class WebKitFFM {
 	public static long soup_cookie_parse(byte[] header, long origin) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment headerSeg = bytes(arena, header);
-			return (long) F.soup_cookie_parse.invokeExact(headerSeg.address(), origin);
+			return (long) soup_cookie_parse.H.invokeExact(headerSeg.address(), origin);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -509,7 +507,7 @@ public class WebKitFFM {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment nameSeg = bytes(arena, name);
 			MemorySegment valueSeg = bytes(arena, value);
-			F.soup_message_headers_append.invokeExact(headers, nameSeg.address(), valueSeg.address());
+			soup_message_headers_append.H.invokeExact(headers, nameSeg.address(), valueSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -517,7 +515,7 @@ public class WebKitFFM {
 
 	public static void soup_uri_free(long uri) {
 		try {
-			F.soup_uri_free.invokeExact(uri);
+			soup_uri_free.H.invokeExact(uri);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -526,7 +524,7 @@ public class WebKitFFM {
 	public static long soup_uri_new(byte[] uri_string) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment uri_stringSeg = bytes(arena, uri_string);
-			return (long) F.soup_uri_new.invokeExact(uri_stringSeg.address());
+			return (long) soup_uri_new.H.invokeExact(uri_stringSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -534,7 +532,7 @@ public class WebKitFFM {
 
 	public static int soup_get_major_version() {
 		try {
-			return (int) F.soup_get_major_version.invokeExact();
+			return (int) soup_get_major_version.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -542,7 +540,7 @@ public class WebKitFFM {
 
 	public static void webkit_authentication_request_authenticate(long request, long credential) {
 		try {
-			F.webkit_authentication_request_authenticate.invokeExact(request, credential);
+			webkit_authentication_request_authenticate.H.invokeExact(request, credential);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -550,7 +548,7 @@ public class WebKitFFM {
 
 	public static void webkit_authentication_request_cancel(long request) {
 		try {
-			F.webkit_authentication_request_cancel.invokeExact(request);
+			webkit_authentication_request_cancel.H.invokeExact(request);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -558,7 +556,7 @@ public class WebKitFFM {
 
 	public static boolean webkit_authentication_request_is_retry(long request) {
 		try {
-			return (int) F.webkit_authentication_request_is_retry.invokeExact(request) != 0;
+			return (int) webkit_authentication_request_is_retry.H.invokeExact(request) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -566,7 +564,7 @@ public class WebKitFFM {
 
 	public static void webkit_cookie_manager_add_cookie(long cookie_manager, long cookie, long cancellable, long cb, long user_data) {
 		try {
-			F.webkit_cookie_manager_add_cookie.invokeExact(cookie_manager, cookie, cancellable, cb, user_data);
+			webkit_cookie_manager_add_cookie.H.invokeExact(cookie_manager, cookie, cancellable, cb, user_data);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -575,7 +573,7 @@ public class WebKitFFM {
 	public static boolean webkit_cookie_manager_add_cookie_finish(long cookie_manager, long result, long[] error) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment errorSeg = longs(arena, error);
-			boolean rc = (int) F.webkit_cookie_manager_add_cookie_finish.invokeExact(cookie_manager, result, errorSeg.address()) != 0;
+			boolean rc = (int) webkit_cookie_manager_add_cookie_finish.H.invokeExact(cookie_manager, result, errorSeg.address()) != 0;
 			copyBack(errorSeg, error);
 			return rc;
 		} catch (Throwable t) {
@@ -586,7 +584,7 @@ public class WebKitFFM {
 	public static void webkit_cookie_manager_get_cookies(long cookie_manager, byte[] uri, long cancellable, long cb, long user_data) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment uriSeg = bytes(arena, uri);
-			F.webkit_cookie_manager_get_cookies.invokeExact(cookie_manager, uriSeg.address(), cancellable, cb, user_data);
+			webkit_cookie_manager_get_cookies.H.invokeExact(cookie_manager, uriSeg.address(), cancellable, cb, user_data);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -595,7 +593,7 @@ public class WebKitFFM {
 	public static long webkit_cookie_manager_get_cookies_finish(long cookie_manager, long result, long[] error) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment errorSeg = longs(arena, error);
-			long rc = (long) F.webkit_cookie_manager_get_cookies_finish.invokeExact(cookie_manager, result, errorSeg.address());
+			long rc = (long) webkit_cookie_manager_get_cookies_finish.H.invokeExact(cookie_manager, result, errorSeg.address());
 			copyBack(errorSeg, error);
 			return rc;
 		} catch (Throwable t) {
@@ -605,7 +603,7 @@ public class WebKitFFM {
 
 	public static void webkit_credential_free(long credential) {
 		try {
-			F.webkit_credential_free.invokeExact(credential);
+			webkit_credential_free.H.invokeExact(credential);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -614,7 +612,7 @@ public class WebKitFFM {
 	public static void webkit_web_context_allow_tls_certificate_for_host(long webKitWebContext, long GTlsCertificate, byte[] constGCharHost) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment constGCharHostSeg = bytes(arena, constGCharHost);
-			F.webkit_web_context_allow_tls_certificate_for_host.invokeExact(webKitWebContext, GTlsCertificate, constGCharHostSeg.address());
+			webkit_web_context_allow_tls_certificate_for_host.H.invokeExact(webKitWebContext, GTlsCertificate, constGCharHostSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -624,7 +622,7 @@ public class WebKitFFM {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment usernameSeg = bytes(arena, username);
 			MemorySegment passwordSeg = bytes(arena, password);
-			return (long) F.webkit_credential_new.invokeExact(usernameSeg.address(), passwordSeg.address(), persistence);
+			return (long) webkit_credential_new.H.invokeExact(usernameSeg.address(), passwordSeg.address(), persistence);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -632,7 +630,7 @@ public class WebKitFFM {
 
 	public static void webkit_download_cancel(long download) {
 		try {
-			F.webkit_download_cancel.invokeExact(download);
+			webkit_download_cancel.H.invokeExact(download);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -640,7 +638,7 @@ public class WebKitFFM {
 
 	public static long webkit_download_get_received_data_length(long download) {
 		try {
-			return (long) F.webkit_download_get_received_data_length.invokeExact(download);
+			return (long) webkit_download_get_received_data_length.H.invokeExact(download);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -648,7 +646,7 @@ public class WebKitFFM {
 
 	public static long webkit_download_get_request(long download) {
 		try {
-			return (long) F.webkit_download_get_request.invokeExact(download);
+			return (long) webkit_download_get_request.H.invokeExact(download);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -656,7 +654,7 @@ public class WebKitFFM {
 
 	public static long webkit_download_get_response(long download) {
 		try {
-			return (long) F.webkit_download_get_response.invokeExact(download);
+			return (long) webkit_download_get_response.H.invokeExact(download);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -664,7 +662,7 @@ public class WebKitFFM {
 
 	public static long webkit_uri_response_get_content_length(long response) {
 		try {
-			return (long) F.webkit_uri_response_get_content_length.invokeExact(response);
+			return (long) webkit_uri_response_get_content_length.H.invokeExact(response);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -672,7 +670,7 @@ public class WebKitFFM {
 
 	public static long webkit_download_get_web_view(long download) {
 		try {
-			return (long) F.webkit_download_get_web_view.invokeExact(download);
+			return (long) webkit_download_get_web_view.H.invokeExact(download);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -680,7 +678,7 @@ public class WebKitFFM {
 
 	public static void webkit_download_set_allow_overwrite(long download, boolean allowed) {
 		try {
-			F.webkit_download_set_allow_overwrite.invokeExact(download, allowed ? 1 : 0);
+			webkit_download_set_allow_overwrite.H.invokeExact(download, allowed ? 1 : 0);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -689,7 +687,7 @@ public class WebKitFFM {
 	public static void webkit_download_set_destination(long download, byte[] destination_uri) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment destination_uriSeg = bytes(arena, destination_uri);
-			F.webkit_download_set_destination.invokeExact(download, destination_uriSeg.address());
+			webkit_download_set_destination.H.invokeExact(download, destination_uriSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -697,7 +695,7 @@ public class WebKitFFM {
 
 	public static boolean webkit_hit_test_result_context_is_link(long hit_test_result) {
 		try {
-			return (int) F.webkit_hit_test_result_context_is_link.invokeExact(hit_test_result) != 0;
+			return (int) webkit_hit_test_result_context_is_link.H.invokeExact(hit_test_result) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -705,7 +703,7 @@ public class WebKitFFM {
 
 	public static long webkit_hit_test_result_get_link_uri(long hit_test_result) {
 		try {
-			return (long) F.webkit_hit_test_result_get_link_uri.invokeExact(hit_test_result);
+			return (long) webkit_hit_test_result_get_link_uri.H.invokeExact(hit_test_result);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -713,7 +711,7 @@ public class WebKitFFM {
 
 	public static long webkit_hit_test_result_get_link_title(long hit_test_result) {
 		try {
-			return (long) F.webkit_hit_test_result_get_link_title.invokeExact(hit_test_result);
+			return (long) webkit_hit_test_result_get_link_title.H.invokeExact(hit_test_result);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -721,7 +719,7 @@ public class WebKitFFM {
 
 	public static int webkit_get_major_version() {
 		try {
-			return (int) F.webkit_get_major_version.invokeExact();
+			return (int) webkit_get_major_version.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -729,7 +727,7 @@ public class WebKitFFM {
 
 	public static int webkit_get_micro_version() {
 		try {
-			return (int) F.webkit_get_micro_version.invokeExact();
+			return (int) webkit_get_micro_version.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -737,7 +735,7 @@ public class WebKitFFM {
 
 	public static int webkit_get_minor_version() {
 		try {
-			return (int) F.webkit_get_minor_version.invokeExact();
+			return (int) webkit_get_minor_version.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -745,7 +743,7 @@ public class WebKitFFM {
 
 	public static long webkit_navigation_policy_decision_get_request(long decision) {
 		try {
-			return (long) F.webkit_navigation_policy_decision_get_request.invokeExact(decision);
+			return (long) webkit_navigation_policy_decision_get_request.H.invokeExact(decision);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -753,7 +751,7 @@ public class WebKitFFM {
 
 	public static long webkit_navigation_policy_decision_get_navigation_action(long decision) {
 		try {
-			return (long) F.webkit_navigation_policy_decision_get_navigation_action.invokeExact(decision);
+			return (long) webkit_navigation_policy_decision_get_navigation_action.H.invokeExact(decision);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -761,7 +759,7 @@ public class WebKitFFM {
 
 	public static long webkit_navigation_action_get_request(long navigation) {
 		try {
-			return (long) F.webkit_navigation_action_get_request.invokeExact(navigation);
+			return (long) webkit_navigation_action_get_request.H.invokeExact(navigation);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -769,7 +767,7 @@ public class WebKitFFM {
 
 	public static void webkit_policy_decision_download(long decision) {
 		try {
-			F.webkit_policy_decision_download.invokeExact(decision);
+			webkit_policy_decision_download.H.invokeExact(decision);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -777,7 +775,7 @@ public class WebKitFFM {
 
 	public static void webkit_policy_decision_ignore(long decision) {
 		try {
-			F.webkit_policy_decision_ignore.invokeExact(decision);
+			webkit_policy_decision_ignore.H.invokeExact(decision);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -785,7 +783,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_context_get_default() {
 		try {
-			return (long) F.webkit_web_context_get_default.invokeExact();
+			return (long) webkit_web_context_get_default.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -794,7 +792,7 @@ public class WebKitFFM {
 	public static void webkit_network_session_allow_tls_certificate_for_host(long session, long certificate, byte[] constGCharHost) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment constGCharHostSeg = bytes(arena, constGCharHost);
-			F.webkit_network_session_allow_tls_certificate_for_host.invokeExact(session, certificate, constGCharHostSeg.address());
+			webkit_network_session_allow_tls_certificate_for_host.H.invokeExact(session, certificate, constGCharHostSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -802,7 +800,7 @@ public class WebKitFFM {
 
 	public static long webkit_network_session_get_default() {
 		try {
-			return (long) F.webkit_network_session_get_default.invokeExact();
+			return (long) webkit_network_session_get_default.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -810,7 +808,7 @@ public class WebKitFFM {
 
 	public static long webkit_network_session_get_cookie_manager(long session) {
 		try {
-			return (long) F.webkit_network_session_get_cookie_manager.invokeExact(session);
+			return (long) webkit_network_session_get_cookie_manager.H.invokeExact(session);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -818,7 +816,7 @@ public class WebKitFFM {
 
 	public static long webkit_network_session_get_website_data_manager(long session) {
 		try {
-			return (long) F.webkit_network_session_get_website_data_manager.invokeExact(session);
+			return (long) webkit_network_session_get_website_data_manager.H.invokeExact(session);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -826,7 +824,7 @@ public class WebKitFFM {
 
 	public static void webkit_network_session_set_tls_errors_policy(long session, int policy) {
 		try {
-			F.webkit_network_session_set_tls_errors_policy.invokeExact(session, policy);
+			webkit_network_session_set_tls_errors_policy.H.invokeExact(session, policy);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -834,7 +832,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_context_get_cookie_manager(long context) {
 		try {
-			return (long) F.webkit_web_context_get_cookie_manager.invokeExact(context);
+			return (long) webkit_web_context_get_cookie_manager.H.invokeExact(context);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -842,7 +840,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_context_get_website_data_manager(long context) {
 		try {
-			return (long) F.webkit_web_context_get_website_data_manager.invokeExact(context);
+			return (long) webkit_web_context_get_website_data_manager.H.invokeExact(context);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -850,7 +848,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_context_get_security_manager(long context) {
 		try {
-			return (long) F.webkit_web_context_get_security_manager.invokeExact(context);
+			return (long) webkit_web_context_get_security_manager.H.invokeExact(context);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -858,7 +856,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_context_set_tls_errors_policy(long context, int policy) {
 		try {
-			F.webkit_web_context_set_tls_errors_policy.invokeExact(context, policy);
+			webkit_web_context_set_tls_errors_policy.H.invokeExact(context, policy);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -867,7 +865,7 @@ public class WebKitFFM {
 	public static void webkit_web_context_register_uri_scheme(long context, byte[] scheme, long callback, long user_data, long user_data_destroy_func) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment schemeSeg = bytes(arena, scheme);
-			F.webkit_web_context_register_uri_scheme.invokeExact(context, schemeSeg.address(), callback, user_data, user_data_destroy_func);
+			webkit_web_context_register_uri_scheme.H.invokeExact(context, schemeSeg.address(), callback, user_data, user_data_destroy_func);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -876,7 +874,7 @@ public class WebKitFFM {
 	public static void webkit_web_context_add_path_to_sandbox(long context, byte[] path, boolean read_only) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment pathSeg = bytes(arena, path);
-			F.webkit_web_context_add_path_to_sandbox.invokeExact(context, pathSeg.address(), read_only ? 1 : 0);
+			webkit_web_context_add_path_to_sandbox.H.invokeExact(context, pathSeg.address(), read_only ? 1 : 0);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -884,7 +882,7 @@ public class WebKitFFM {
 
 	public static int webkit_web_view_can_go_back(long web_view) {
 		try {
-			return (int) F.webkit_web_view_can_go_back.invokeExact(web_view);
+			return (int) webkit_web_view_can_go_back.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -892,7 +890,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_main_resource(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_main_resource.invokeExact(web_view);
+			return (long) webkit_web_view_get_main_resource.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -900,7 +898,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_context(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_context.invokeExact(web_view);
+			return (long) webkit_web_view_get_context.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -908,7 +906,7 @@ public class WebKitFFM {
 
 	public static int webkit_web_view_can_go_forward(long web_view) {
 		try {
-			return (int) F.webkit_web_view_can_go_forward.invokeExact(web_view);
+			return (int) webkit_web_view_can_go_forward.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -916,7 +914,7 @@ public class WebKitFFM {
 
 	public static int webkit_web_view_can_show_mime_type(long web_view, long mime_type) {
 		try {
-			return (int) F.webkit_web_view_can_show_mime_type.invokeExact(web_view, mime_type);
+			return (int) webkit_web_view_can_show_mime_type.H.invokeExact(web_view, mime_type);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -924,7 +922,7 @@ public class WebKitFFM {
 
 	public static double webkit_web_view_get_estimated_load_progress(long web_view) {
 		try {
-			return (double) F.webkit_web_view_get_estimated_load_progress.invokeExact(web_view);
+			return (double) webkit_web_view_get_estimated_load_progress.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -932,7 +930,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_page_id(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_page_id.invokeExact(web_view);
+			return (long) webkit_web_view_get_page_id.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -940,7 +938,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_settings(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_settings.invokeExact(web_view);
+			return (long) webkit_web_view_get_settings.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -948,7 +946,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_user_content_manager(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_user_content_manager.invokeExact(web_view);
+			return (long) webkit_web_view_get_user_content_manager.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -956,7 +954,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_title(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_title.invokeExact(web_view);
+			return (long) webkit_web_view_get_title.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -964,7 +962,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_uri(long web_view) {
 		try {
-			return (long) F.webkit_web_view_get_uri.invokeExact(web_view);
+			return (long) webkit_web_view_get_uri.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -972,7 +970,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_window_properties(long webView) {
 		try {
-			return (long) F.webkit_web_view_get_window_properties.invokeExact(webView);
+			return (long) webkit_web_view_get_window_properties.H.invokeExact(webView);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -981,7 +979,7 @@ public class WebKitFFM {
 	public static void webkit_window_properties_get_geometry(long webKitWindowProperties, GdkRectangle rectangle) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment rectangleSeg = arena.allocate(GDK_RECTANGLE);
-			F.webkit_window_properties_get_geometry.invokeExact(webKitWindowProperties, rectangleSeg.address());
+			webkit_window_properties_get_geometry.H.invokeExact(webKitWindowProperties, rectangleSeg.address());
 			read(rectangleSeg, rectangle);
 		} catch (Throwable t) {
 			throw rethrow(t);
@@ -990,7 +988,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_view_go_back(long web_view) {
 		try {
-			F.webkit_web_view_go_back.invokeExact(web_view);
+			webkit_web_view_go_back.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -998,7 +996,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_view_go_forward(long web_view) {
 		try {
-			F.webkit_web_view_go_forward.invokeExact(web_view);
+			webkit_web_view_go_forward.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1008,7 +1006,7 @@ public class WebKitFFM {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment contentSeg = bytes(arena, content);
 			MemorySegment base_uriSeg = bytes(arena, base_uri);
-			F.webkit_web_view_load_html.invokeExact(web_view, contentSeg.address(), base_uriSeg.address());
+			webkit_web_view_load_html.H.invokeExact(web_view, contentSeg.address(), base_uriSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1019,7 +1017,7 @@ public class WebKitFFM {
 			MemorySegment mime_typeSeg = bytes(arena, mime_type);
 			MemorySegment encodingSeg = bytes(arena, encoding);
 			MemorySegment base_uriSeg = bytes(arena, base_uri);
-			F.webkit_web_view_load_bytes.invokeExact(web_view, bytes, mime_typeSeg.address(), encodingSeg.address(), base_uriSeg.address());
+			webkit_web_view_load_bytes.H.invokeExact(web_view, bytes, mime_typeSeg.address(), encodingSeg.address(), base_uriSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1027,7 +1025,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_view_load_request(long web_view, long request) {
 		try {
-			F.webkit_web_view_load_request.invokeExact(web_view, request);
+			webkit_web_view_load_request.H.invokeExact(web_view, request);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1036,7 +1034,7 @@ public class WebKitFFM {
 	public static void webkit_web_view_load_uri(long web_view, byte[] uri) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment uriSeg = bytes(arena, uri);
-			F.webkit_web_view_load_uri.invokeExact(web_view, uriSeg.address());
+			webkit_web_view_load_uri.H.invokeExact(web_view, uriSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1044,7 +1042,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_new() {
 		try {
-			return (long) F.webkit_web_view_new.invokeExact();
+			return (long) webkit_web_view_new.H.invokeExact();
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1052,7 +1050,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_new_with_related_view(long web_view) {
 		try {
-			return (long) F.webkit_web_view_new_with_related_view.invokeExact(web_view);
+			return (long) webkit_web_view_new_with_related_view.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1060,7 +1058,7 @@ public class WebKitFFM {
 
 	public static long webkit_javascript_result_get_global_context(long js_result) {
 		try {
-			return (long) F.webkit_javascript_result_get_global_context.invokeExact(js_result);
+			return (long) webkit_javascript_result_get_global_context.H.invokeExact(js_result);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1068,7 +1066,7 @@ public class WebKitFFM {
 
 	public static long webkit_javascript_result_get_value(long js_result) {
 		try {
-			return (long) F.webkit_javascript_result_get_value.invokeExact(js_result);
+			return (long) webkit_javascript_result_get_value.H.invokeExact(js_result);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1076,7 +1074,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_view_reload(long web_view) {
 		try {
-			F.webkit_web_view_reload.invokeExact(web_view);
+			webkit_web_view_reload.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1085,7 +1083,7 @@ public class WebKitFFM {
 	public static void webkit_web_view_run_javascript(long web_view, byte[] script, long cancellable, long callback, long user_data) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment scriptSeg = bytes(arena, script);
-			F.webkit_web_view_run_javascript.invokeExact(web_view, scriptSeg.address(), cancellable, callback, user_data);
+			webkit_web_view_run_javascript.H.invokeExact(web_view, scriptSeg.address(), cancellable, callback, user_data);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1093,7 +1091,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_resource_get_data(long webKitWebResource, long gCancellable, long GAsyncReadyCallback, long user_data) {
 		try {
-			F.webkit_web_resource_get_data.invokeExact(webKitWebResource, gCancellable, GAsyncReadyCallback, user_data);
+			webkit_web_resource_get_data.H.invokeExact(webKitWebResource, gCancellable, GAsyncReadyCallback, user_data);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1103,7 +1101,7 @@ public class WebKitFFM {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment gsizeSeg = longs(arena, gsize);
 			MemorySegment GErrorSeg = longs(arena, GError);
-			long rc = (long) F.webkit_web_resource_get_data_finish.invokeExact(WebKitWebResource, GAsyncResult, gsizeSeg.address(), GErrorSeg.address());
+			long rc = (long) webkit_web_resource_get_data_finish.H.invokeExact(WebKitWebResource, GAsyncResult, gsizeSeg.address(), GErrorSeg.address());
 			copyBack(gsizeSeg, gsize);
 			copyBack(GErrorSeg, GError);
 			return rc;
@@ -1115,7 +1113,7 @@ public class WebKitFFM {
 	public static long webkit_web_view_run_javascript_finish(long web_view, long GAsyncResult, long[] gerror) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment gerrorSeg = longs(arena, gerror);
-			long rc = (long) F.webkit_web_view_run_javascript_finish.invokeExact(web_view, GAsyncResult, gerrorSeg.address());
+			long rc = (long) webkit_web_view_run_javascript_finish.H.invokeExact(web_view, GAsyncResult, gerrorSeg.address());
 			copyBack(gerrorSeg, gerror);
 			return rc;
 		} catch (Throwable t) {
@@ -1126,7 +1124,7 @@ public class WebKitFFM {
 	public static void webkit_web_view_evaluate_javascript(long web_view, byte[] script, long length, long world_name, long source_uri, long cancellable, long callback, long user_data) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment scriptSeg = bytes(arena, script);
-			F.webkit_web_view_evaluate_javascript.invokeExact(web_view, scriptSeg.address(), length, world_name, source_uri, cancellable, callback, user_data);
+			webkit_web_view_evaluate_javascript.H.invokeExact(web_view, scriptSeg.address(), length, world_name, source_uri, cancellable, callback, user_data);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1135,7 +1133,7 @@ public class WebKitFFM {
 	public static long webkit_web_view_evaluate_javascript_finish(long web_view, long result, long[] error) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment errorSeg = longs(arena, error);
-			long rc = (long) F.webkit_web_view_evaluate_javascript_finish.invokeExact(web_view, result, errorSeg.address());
+			long rc = (long) webkit_web_view_evaluate_javascript_finish.H.invokeExact(web_view, result, errorSeg.address());
 			copyBack(errorSeg, error);
 			return rc;
 		} catch (Throwable t) {
@@ -1145,7 +1143,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_is_boolean(long value) {
 		try {
-			return (int) F.jsc_value_is_boolean.invokeExact(value) != 0;
+			return (int) jsc_value_is_boolean.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1153,7 +1151,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_to_boolean(long value) {
 		try {
-			return (int) F.jsc_value_to_boolean.invokeExact(value) != 0;
+			return (int) jsc_value_to_boolean.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1161,7 +1159,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_is_string(long value) {
 		try {
-			return (int) F.jsc_value_is_string.invokeExact(value) != 0;
+			return (int) jsc_value_is_string.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1169,7 +1167,7 @@ public class WebKitFFM {
 
 	public static long jsc_value_to_string(long value) {
 		try {
-			return (long) F.jsc_value_to_string.invokeExact(value);
+			return (long) jsc_value_to_string.H.invokeExact(value);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1177,7 +1175,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_is_null(long value) {
 		try {
-			return (int) F.jsc_value_is_null.invokeExact(value) != 0;
+			return (int) jsc_value_is_null.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1185,7 +1183,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_is_undefined(long value) {
 		try {
-			return (int) F.jsc_value_is_undefined.invokeExact(value) != 0;
+			return (int) jsc_value_is_undefined.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1193,7 +1191,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_is_object(long value) {
 		try {
-			return (int) F.jsc_value_is_object.invokeExact(value) != 0;
+			return (int) jsc_value_is_object.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1201,7 +1199,7 @@ public class WebKitFFM {
 
 	public static boolean jsc_value_is_number(long value) {
 		try {
-			return (int) F.jsc_value_is_number.invokeExact(value) != 0;
+			return (int) jsc_value_is_number.H.invokeExact(value) != 0;
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1209,7 +1207,7 @@ public class WebKitFFM {
 
 	public static double jsc_value_to_double(long value) {
 		try {
-			return (double) F.jsc_value_to_double.invokeExact(value);
+			return (double) jsc_value_to_double.H.invokeExact(value);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1217,7 +1215,7 @@ public class WebKitFFM {
 
 	public static int jsc_value_to_int32(long value) {
 		try {
-			return (int) F.jsc_value_to_int32.invokeExact(value);
+			return (int) jsc_value_to_int32.H.invokeExact(value);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1226,7 +1224,7 @@ public class WebKitFFM {
 	public static long jsc_value_object_get_property(long value, byte[] name) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment nameSeg = bytes(arena, name);
-			return (long) F.jsc_value_object_get_property.invokeExact(value, nameSeg.address());
+			return (long) jsc_value_object_get_property.H.invokeExact(value, nameSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1234,7 +1232,7 @@ public class WebKitFFM {
 
 	public static long jsc_value_object_get_property_at_index(long value, int index) {
 		try {
-			return (long) F.jsc_value_object_get_property_at_index.invokeExact(value, index);
+			return (long) jsc_value_object_get_property_at_index.H.invokeExact(value, index);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1242,7 +1240,7 @@ public class WebKitFFM {
 
 	public static void webkit_web_view_stop_loading(long web_view) {
 		try {
-			F.webkit_web_view_stop_loading.invokeExact(web_view);
+			webkit_web_view_stop_loading.H.invokeExact(web_view);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1250,7 +1248,7 @@ public class WebKitFFM {
 
 	public static void webkit_website_data_manager_clear(long manager, long types, long timespan, long cancellable, long callback, long user_data) {
 		try {
-			F.webkit_website_data_manager_clear.invokeExact(manager, types, timespan, cancellable, callback, user_data);
+			webkit_website_data_manager_clear.H.invokeExact(manager, types, timespan, cancellable, callback, user_data);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1258,7 +1256,7 @@ public class WebKitFFM {
 
 	public static long webkit_response_policy_decision_get_response(long decision) {
 		try {
-			return (long) F.webkit_response_policy_decision_get_response.invokeExact(decision);
+			return (long) webkit_response_policy_decision_get_response.H.invokeExact(decision);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1267,7 +1265,7 @@ public class WebKitFFM {
 	public static long webkit_uri_request_new(byte[] uri) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment uriSeg = bytes(arena, uri);
-			return (long) F.webkit_uri_request_new.invokeExact(uriSeg.address());
+			return (long) webkit_uri_request_new.H.invokeExact(uriSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1275,7 +1273,7 @@ public class WebKitFFM {
 
 	public static long webkit_uri_request_get_http_headers(long request) {
 		try {
-			return (long) F.webkit_uri_request_get_http_headers.invokeExact(request);
+			return (long) webkit_uri_request_get_http_headers.H.invokeExact(request);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1283,7 +1281,7 @@ public class WebKitFFM {
 
 	public static long webkit_uri_request_get_uri(long request) {
 		try {
-			return (long) F.webkit_uri_request_get_uri.invokeExact(request);
+			return (long) webkit_uri_request_get_uri.H.invokeExact(request);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1291,7 +1289,7 @@ public class WebKitFFM {
 
 	public static long webkit_uri_response_get_mime_type(long responce) {
 		try {
-			return (long) F.webkit_uri_response_get_mime_type.invokeExact(responce);
+			return (long) webkit_uri_response_get_mime_type.H.invokeExact(responce);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1300,7 +1298,7 @@ public class WebKitFFM {
 	public static void webkit_uri_scheme_request_finish(long request, long stream, long stream_length, byte[] content_type) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment content_typeSeg = bytes(arena, content_type);
-			F.webkit_uri_scheme_request_finish.invokeExact(request, stream, stream_length, content_typeSeg.address());
+			webkit_uri_scheme_request_finish.H.invokeExact(request, stream, stream_length, content_typeSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1308,7 +1306,7 @@ public class WebKitFFM {
 
 	public static long webkit_uri_scheme_request_get_uri(long request) {
 		try {
-			return (long) F.webkit_uri_scheme_request_get_uri.invokeExact(request);
+			return (long) webkit_uri_scheme_request_get_uri.H.invokeExact(request);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1316,7 +1314,7 @@ public class WebKitFFM {
 
 	public static long webkit_uri_scheme_request_get_web_view(long request) {
 		try {
-			return (long) F.webkit_uri_scheme_request_get_web_view.invokeExact(request);
+			return (long) webkit_uri_scheme_request_get_web_view.H.invokeExact(request);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1324,7 +1322,7 @@ public class WebKitFFM {
 
 	public static void webkit_user_content_manager_add_script(long manager, long script) {
 		try {
-			F.webkit_user_content_manager_add_script.invokeExact(manager, script);
+			webkit_user_content_manager_add_script.H.invokeExact(manager, script);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1332,7 +1330,7 @@ public class WebKitFFM {
 
 	public static void webkit_user_content_manager_remove_all_scripts(long manager) {
 		try {
-			F.webkit_user_content_manager_remove_all_scripts.invokeExact(manager);
+			webkit_user_content_manager_remove_all_scripts.H.invokeExact(manager);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1341,7 +1339,7 @@ public class WebKitFFM {
 	public static void webkit_security_manager_register_uri_scheme_as_secure(long security_manager, byte[] scheme) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment schemeSeg = bytes(arena, scheme);
-			F.webkit_security_manager_register_uri_scheme_as_secure.invokeExact(security_manager, schemeSeg.address());
+			webkit_security_manager_register_uri_scheme_as_secure.H.invokeExact(security_manager, schemeSeg.address());
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1350,7 +1348,7 @@ public class WebKitFFM {
 	public static long webkit_user_script_new(byte[] source, int injected_frames, int injection_time, long allow_list, long block_list) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment sourceSeg = bytes(arena, source);
-			return (long) F.webkit_user_script_new.invokeExact(sourceSeg.address(), injected_frames, injection_time, allow_list, block_list);
+			return (long) webkit_user_script_new.H.invokeExact(sourceSeg.address(), injected_frames, injection_time, allow_list, block_list);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1358,7 +1356,7 @@ public class WebKitFFM {
 
 	public static void webkit_user_script_unref(long user_script) {
 		try {
-			F.webkit_user_script_unref.invokeExact(user_script);
+			webkit_user_script_unref.H.invokeExact(user_script);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1366,7 +1364,7 @@ public class WebKitFFM {
 
 	public static long webkit_web_view_get_find_controller(long webView) {
 		try {
-			return (long) F.webkit_web_view_get_find_controller.invokeExact(webView);
+			return (long) webkit_web_view_get_find_controller.H.invokeExact(webView);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1375,7 +1373,7 @@ public class WebKitFFM {
 	public static void webkit_find_controller_search(long findController, byte[] textToSearch, int options, int max_match_count) {
 		try (Arena arena = Arena.ofConfined()) {
 			MemorySegment textToSearchSeg = bytes(arena, textToSearch);
-			F.webkit_find_controller_search.invokeExact(findController, textToSearchSeg.address(), options, max_match_count);
+			webkit_find_controller_search.H.invokeExact(findController, textToSearchSeg.address(), options, max_match_count);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1383,7 +1381,7 @@ public class WebKitFFM {
 
 	public static void webkit_find_controller_search_next(long findController) {
 		try {
-			F.webkit_find_controller_search_next.invokeExact(findController);
+			webkit_find_controller_search_next.H.invokeExact(findController);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1391,7 +1389,7 @@ public class WebKitFFM {
 
 	public static void webkit_find_controller_search_previous(long findController) {
 		try {
-			F.webkit_find_controller_search_previous.invokeExact(findController);
+			webkit_find_controller_search_previous.H.invokeExact(findController);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
@@ -1399,7 +1397,7 @@ public class WebKitFFM {
 
 	public static void webkit_find_controller_search_finish(long findController) {
 		try {
-			F.webkit_find_controller_search_finish.invokeExact(findController);
+			webkit_find_controller_search_finish.H.invokeExact(findController);
 		} catch (Throwable t) {
 			throw rethrow(t);
 		}
