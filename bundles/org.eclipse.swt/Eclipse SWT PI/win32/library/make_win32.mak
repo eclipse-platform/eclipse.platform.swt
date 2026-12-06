@@ -41,11 +41,6 @@ AWT_LIB    = $(AWT_PREFIX)-$(WS_PREFIX)-$(SWT_VERSION).dll
 AWT_LIBS   = "$(SWT_JAVA_HOME)\lib\jawt.lib"
 AWT_OBJS   = swt_awt.obj
 
-WGL_PREFIX = swt-wgl
-WGL_LIB    = $(WGL_PREFIX)-$(WS_PREFIX)-$(SWT_VERSION).dll
-WGL_LIBS   = opengl32.lib
-WGL_OBJS   = wgl.obj wgl_structs.obj wgl_stats.obj
-
 #CFLAGS = $(cdebug) $(cflags) $(cvarsmt) $(CFLAGS) \
 CFLAGS = -O1 /WX /W4 -DNDEBUG -DUNICODE -D_UNICODE /c $(cflags) $(cvarsmt) $(CFLAGS) \
 	-DUSE_ASSEMBLER \
@@ -57,7 +52,7 @@ dlllflags = -dll /WX
 guilibsmt = kernel32.lib  ws2_32.lib mswsock.lib advapi32.lib bufferoverflowu.lib user32.lib gdi32.lib comdlg32.lib winspool.lib
 olelibsmt = ole32.lib uuid.lib oleaut32.lib $(guilibsmt)
 
-all: make_swt make_awt make_gdip make_wgl
+all: make_swt make_awt make_gdip
 
 .c.obj:
 	cl $(CFLAGS) $*.c
@@ -92,15 +87,6 @@ make_awt: $(AWT_OBJS) swt_awt.res
 	link @templrf
 	del templrf
 
-make_wgl: $(WGL_OBJS) swt_wgl.res
-	echo $(ldebug) $(dlllflags) $(guilibsmt) >templrf
-	echo $(WGL_LIBS) >>templrf
-	echo $(WGL_OBJS) >>templrf
-	echo swt_wgl.res >>templrf
-	echo -out:$(WGL_LIB) >>templrf
-	link @templrf
-	del templrf
-
 swt.res:
 	rc $(RCFLAGS) -DSWT_ORG_FILENAME=\"$(SWT_LIB)\" -r -fo swt.res swt.rc
 
@@ -109,9 +95,6 @@ swt_gdip.res:
 
 swt_awt.res:
 	rc $(RCFLAGS) -DSWT_ORG_FILENAME=\"$(AWT_LIB)\" -r -fo swt_awt.res swt_awt.rc
-
-swt_wgl.res:
-	rc $(RCFLAGS) -DSWT_ORG_FILENAME=\"$(WGL_LIB)\" -r -fo swt_wgl.res swt_wgl.rc
 
 install: all
 	copy *.dll "$(OUTPUT_DIR)"

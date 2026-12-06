@@ -53,9 +53,30 @@ call jextract --output . ^
          --include-dir "%INCLUDE%" ^
          "Windows.h"
 
+@REM Windows OpenGL
+call jextract --output . ^
+         --include-struct tagPIXELFORMATDESCRIPTOR ^
+         --include-typedef PIXELFORMATDESCRIPTOR ^
+         --include-function ChoosePixelFormat ^
+         --include-function DescribePixelFormat ^
+         --include-function SetPixelFormat ^
+         --include-function SwapBuffers ^
+         --include-function wglCreateContext ^
+         --include-function wglDeleteContext ^
+         --include-function wglGetCurrentContext ^
+         --include-function wglMakeCurrent ^
+         --include-function wglShareLists ^
+         --library Gdi32 ^
+         --library Opengl32 ^
+         --target-package com.microsoft.windows ^
+         --header-class-name WinGDI ^
+         --include-dir "%INCLUDE%" ^
+         "Windows.h"
+
 @REM Inline the to-be-used definition of type-defs
 pushd ..\..\..\..\binaries\org.eclipse.swt.win32.win32.%ARCH%
 call mvn cleanup:inline-typedefs -Dclean.types=^
 com.microsoft.windows.RTL_OSVERSIONINFOW,^
+com.microsoft.windows.PIXELFORMATDESCRIPTOR,^
  
 popd
