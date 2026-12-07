@@ -49,6 +49,8 @@ public final class GCData {
 	public int alpha = 0xFF;
 	public int nativeZoom;
 	int imageZoom;
+	/** Whether drawing operations are recorded so that the GC can be replayed on a new
+	 * handle; deliberately false while a replay is applying the recorded operations. */
 	boolean reapplicable;
 
 	public Image image;

@@ -2494,9 +2494,11 @@ private class PlainImageProviderWrapper extends AbstractImageProviderWrapper {
 			return createBaseHandle(targetZoom);
 		}
 		if (memGC != null) {
+			// The handle is created first, so that a failure to create it leaves the
+			// image with its GC still attached instead of silently forgetting it.
+			DestroyableImageHandle imageHandle = createHandle(targetZoom);
 			GC currentGC = memGC;
 			memGC = null;
-			DestroyableImageHandle imageHandle = createHandle(targetZoom);
 			currentGC.reapplyTo(new DrawableWrapper(Image.this, zoomContext), imageHandle);
 			return imageHandle;
 		}

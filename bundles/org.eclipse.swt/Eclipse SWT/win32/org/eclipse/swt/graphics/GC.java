@@ -808,6 +808,9 @@ static void destroyGdipBrush(long brush) {
  */
 @Override
 void destroy() {
+	// A failed reapplication leaves the GC detached, i.e. without handle and data,
+	// but the application still disposes it in its ordinary finally block.
+	if (data == null) return;
 	boolean gdip = data.gdipGraphics != 0;
 	disposeGdip();
 	if (gdip && (data.style & SWT.MIRRORED) != 0) {
@@ -6101,7 +6104,14 @@ void reapplyTo(Drawable drawable, ImageHandle imageHandle) {
 	destroy();
 	GCData newData = new GCData();
 	originalData.copyTo(newData);
-	createGcHandle(drawable, newData, imageHandle);
+	try {
+		createGcHandle(drawable, newData, imageHandle);
+	} finally {
+		// Neither originalData nor the replay's drawable carries the flag, so it is set
+		// here: after the operations are applied, which must not extend the list the
+		// replay walks, and also when one of them fails, so a later zoom can replay again.
+		newData.reapplicable = true;
+	}
 }
 
 /**

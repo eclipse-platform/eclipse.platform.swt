@@ -58,6 +58,24 @@ class GCWin32Tests {
 	}
 
 	@Test
+	public void gcDetachedFromItsHandleMustToleratePublicDispose() {
+		Image image = new Image(Display.getDefault(), 10, 10);
+		GC gc = new GC(image);
+		Region clipping = new Region(Display.getDefault());
+		try {
+			clipping.add(0, 0, 5, 5);
+			// records an operation that owns a copy the dispose has to release
+			gc.setClipping(clipping);
+			// leaves the GC without handle and data, as a failed zoom replay does
+			gc.destroy();
+			assertDoesNotThrow(gc::dispose, "Disposing a GC detached by a failed reapplication must not fail");
+		} finally {
+			clipping.dispose();
+			image.dispose();
+		}
+	}
+
+	@Test
 	public void drawnElementsShouldScaleUpToTheRightZoomLevel() {
 		Shell shell = new Shell(Display.getDefault());
 		int zoom = shell.nativeZoom;
