@@ -1297,6 +1297,7 @@ LRESULT wmNotifyChild (NMHDR hdr, long wParam, long lParam) {
 						int border = isRadioOrCheck() ? 0 : 3;
 						int left = nmcd.left + border;
 						int right = nmcd.right - border;
+						int textLeftAfterImage = -1;
 						if (image != null) {
 							GCData data = new GCData();
 							data.device = display;
@@ -1312,6 +1313,8 @@ LRESULT wmNotifyChild (NMHDR hdr, long wParam, long lParam) {
 							int zoom = getAutoscalingZoom();
 							gc.drawImage (image, DPIUtil.pixelToPoint(x, zoom), DPIUtil.pixelToPoint(y, zoom));
 							gc.dispose ();
+							// computeLeftMargin() already aligns image and text as one group, like the native button
+							if (!isRadioOrCheck()) textLeftAfterImage = x + imageWidth + MARGIN;
 						}
 
 						left += isRadioOrCheck() ? radioOrCheckTextPadding : 0;
@@ -1332,10 +1335,9 @@ LRESULT wmNotifyChild (NMHDR hdr, long wParam, long lParam) {
 						OS.DrawText(nmcd.hdc, buffer, buffer.length, textRect, flags | OS.DT_CALCRECT);
 						OS.OffsetRect(textRect, 0, Math.max(0, (nmcd.bottom  - textRect.bottom - border) / 2));
 						if (image != null) {
-							// The default button with an image doesn't respect the text alignment. So we do the same for styled buttons.
 							flags |= OS.DT_LEFT;
-							if (!isRadioOrCheck()) {
-								OS.OffsetRect(textRect, Math.max(MARGIN, (right - textRect.right) / 2 + 1), 0);
+							if (textLeftAfterImage >= 0) {
+								OS.OffsetRect(textRect, textLeftAfterImage - textRect.left, 0);
 							}
 						} else if ((style & SWT.LEFT) != 0) {
 							flags |= OS.DT_LEFT;
