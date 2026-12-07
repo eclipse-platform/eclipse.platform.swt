@@ -13,6 +13,8 @@
  *******************************************************************************/
 package org.eclipse.swt.tests.junit;
 
+import static org.eclipse.swt.tests.junit.SwtTestUtil.JENKINS_DETECT_ENV_VAR;
+import static org.eclipse.swt.tests.junit.SwtTestUtil.JENKINS_DETECT_REGEX;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,6 +58,7 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 
 /**
  * Automated Test Suite for class org.eclipse.swt.widgets.Shell
@@ -1085,6 +1088,93 @@ public void test_Issue450_NoShellActivateOnSetFocus() {
 			System.getProperties().remove(key);
 		}
 	}
+}
+
+/**
+ * A control that got the focus programmatically while its shell was active must
+ * not get the focus back when the shell is activated the next time, if the
+ * user has moved the focus to another control in the meantime.
+ */
+@Test
+@DisabledIfEnvironmentVariable(named = JENKINS_DETECT_ENV_VAR, matches = JENKINS_DETECT_REGEX, disabledReason = "Display.post tests don't run reliably on Jenkins - see https://github.com/eclipse-platform/eclipse.platform.swt/issues/2571")
+@Tag("gtk4-todo")
+@Tag("gtk3-wayland-todo")
+public void test_Issue3963_FocusSetByUserIsKeptOnShellActivate() throws InterruptedException {
+	Display display = shell.getDisplay();
+
+	// First shell
+	final Shell shell1 = new Shell(shell);
+	shell1.setText("shell1");
+	shell1.setLayout(new GridLayout()); // without layout the text controls will have zero size
+	final Text text11 = new Text(shell1, SWT.BORDER | SWT.SINGLE);
+	final Text text12 = new Text(shell1, SWT.BORDER | SWT.SINGLE);
+
+	// Second shell
+	final Shell shell2 = new Shell(shell);
+	shell2.setText("shell2");
+	shell2.setLayout(new GridLayout());
+	new Text(shell2, SWT.BORDER | SWT.SINGLE);
+
+	try {
+		SwtTestUtil.waitShellActivate(shell1::open, shell1);
+		assertSame(display.getActiveShell(), shell1);
+
+		// the application sets the focus while the shell is active
+		assertTrue(text12.setFocus());
+		assertTrue(text12.isFocusControl());
+
+		// the user moves the focus with a mouse click
+		Point size = text11.getSize();
+		Point location = text11.toDisplay(size.x / 2, size.y / 2);
+		Event event = new Event();
+		event.type = SWT.MouseMove;
+		event.x = location.x;
+		event.y = location.y;
+		assumeTrue(display.post(event), "Display.post is not available");
+		// the button events are posted at the cursor location, so let the cursor arrive first
+		SwtTestUtil.processEvents(3000, () -> location.equals(display.getCursorLocation()));
+		event = new Event();
+		event.type = SWT.MouseDown;
+		event.button = 1;
+		assumeTrue(display.post(event), "Display.post is not available");
+		event = new Event();
+		event.type = SWT.MouseUp;
+		event.button = 1;
+		assumeTrue(display.post(event), "Display.post is not available");
+		SwtTestUtil.processEvents(3000, text11::isFocusControl);
+		assumeTrue(text11.isFocusControl(), "The posted mouse click did not arrive");
+
+		// deactivate the shell and activate it again
+		SwtTestUtil.waitShellActivate(shell2::open, shell2);
+		assertSame(display.getActiveShell(), shell2);
+		SwtTestUtil.waitShellActivate(shell1::setActive, shell1);
+		assertSame(display.getActiveShell(), shell1);
+
+		assertTrue(text11.isFocusControl(), "The focus went back to the control that had been focused programmatically");
+	} finally {
+		shell2.dispose();
+		shell1.dispose();
+	}
+}
+
+/**
+ * Opening a shell that is already open and active must not move the focus away
+ * from the control that was focused programmatically.
+ */
+@Test
+@Tag("gtk4-wayland-todo")
+public void test_Issue3963_FocusIsKeptWhenOpenIsCalledAgain() {
+	shell.setLayout(new GridLayout()); // without layout the text controls will have zero size
+	new Text(shell, SWT.BORDER | SWT.SINGLE);
+	final Text text2 = new Text(shell, SWT.BORDER | SWT.SINGLE);
+
+	SwtTestUtil.waitShellActivate(shell::open, shell);
+	assertTrue(text2.setFocus());
+	assertTrue(text2.isFocusControl());
+
+	shell.open();
+	SwtTestUtil.processEvents();
+	assertTrue(text2.isFocusControl(), "The focus was moved to another control");
 }
 
 @Test

@@ -2573,7 +2573,15 @@ public Control getFocusControl () {
 		return focusControl;
 	}
 	if (activeShell == null) return null;
-	long handle = GTK.gtk_window_get_focus (activeShell.focusWindowHandle ());
+	return _getFocusControl (activeShell);
+}
+
+/**
+ * Returns the control that has the keyboard focus within the window of the
+ * given shell, whether that window is active or not.
+ */
+Control _getFocusControl (Shell shell) {
+	long handle = GTK.gtk_window_get_focus (shell.focusWindowHandle ());
 	if (handle == 0) return null;
 	do {
 		Widget widget = getWidget (handle);
