@@ -155,6 +155,8 @@ public class OS extends C {
 	}
 
 	/** Constants */
+	/* GApplicationFlags */
+	public static final int G_APPLICATION_NON_UNIQUE = 1 << 5;
 	/* enum GFileError */
 	public static final int G_FILE_ERROR_EXIST = 0;
 	public static final int G_FILE_ERROR_ISDIR = 1;
@@ -1014,6 +1016,20 @@ public static final native boolean g_app_info_launch(long appInfo, long list, lo
  * @param mustSupportURIs cast=(gboolean)
  */
 public static final native long g_app_info_get_default_for_type(byte[] mimeType, boolean mustSupportURIs);
+public static final native long g_application_get_default();
+/**
+ * @param application_id cast=(const gchar *)
+ */
+public static final native boolean g_application_id_is_valid(byte[] application_id);
+/**
+ * @param application_id cast=(const gchar *)
+ * @param flags cast=(GApplicationFlags)
+ */
+public static final native long g_application_new(byte[] application_id, int flags);
+/**
+ * @param application cast=(GApplication *)
+ */
+public static final native void g_application_set_default(long application);
 /**
  * @param uri cast=(char *)
  * @param launchContext cast=(GAppLaunchContext *)

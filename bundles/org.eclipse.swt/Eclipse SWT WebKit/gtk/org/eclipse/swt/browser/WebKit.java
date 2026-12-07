@@ -208,6 +208,7 @@ class WebKit extends WebBrowser {
 	static final boolean disableBrowserSearchGlobally;
 
 	static {
+			setFlatpakApplicationId();
 			Proc2 = new Callback (WebKit.class, "Proc", 2); //$NON-NLS-1$
 			Proc3 = new Callback (WebKit.class, "Proc", 3); //$NON-NLS-1$
 			Proc4 = new Callback (WebKit.class, "Proc", 4); //$NON-NLS-1$
@@ -259,6 +260,26 @@ class WebKit extends WebBrowser {
 			}
 			ignoreTls = "true".equals(System.getProperty("org.eclipse.swt.internal.webkitgtk.ignoretlserrors"));
 			disableBrowserSearchGlobally = "true".equals(System.getProperty("org.eclipse.swt.internal.webkitgtk.disableBrowserSearch"));
+	}
+
+	/**
+	 * Inside a flatpak, WebKit starts its sandboxed web process through the flatpak
+	 * portal, which rejects the process unless its accessibility bus name starts with
+	 * the flatpak application id. WebKit builds that name from the id of the default
+	 * GApplication, or else from the program name if it is a valid application id.
+	 * SWT sets the program name to Display.getAppName(), e.g. "Eclipse", so WebKit
+	 * falls back to "org.webkit.app-&lt;hash&gt;", the web process never starts and
+	 * WebKit aborts. Make the flatpak id the default application id before WebKit
+	 * reads it. The application is never registered on the bus.
+	 */
+	static void setFlatpakApplicationId() {
+		if (OS.g_application_get_default() != 0) return;
+		String flatpakId = System.getenv("FLATPAK_ID");
+		if (flatpakId == null) return;
+		byte[] id = Converter.javaStringToCString(flatpakId);
+		if (!OS.g_application_id_is_valid(id)) return;
+		/* g_application_set_default() does not take a reference, keep this one forever. */
+		OS.g_application_set_default(OS.g_application_new(id, OS.G_APPLICATION_NON_UNIQUE));
 	}
 
 	@Override
