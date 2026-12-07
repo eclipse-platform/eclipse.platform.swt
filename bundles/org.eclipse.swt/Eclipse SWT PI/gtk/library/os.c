@@ -11083,6 +11083,60 @@ JNIEXPORT jboolean JNICALL OS_NATIVE(g_1app_1info_1supports_1uris)
 }
 #endif
 
+#ifndef NO_g_1application_1get_1default
+JNIEXPORT jlong JNICALL OS_NATIVE(g_1application_1get_1default)
+	(JNIEnv *env, jclass that)
+{
+	jlong rc = 0;
+	OS_NATIVE_ENTER(env, that, g_1application_1get_1default_FUNC);
+	rc = (jlong)g_application_get_default();
+	OS_NATIVE_EXIT(env, that, g_1application_1get_1default_FUNC);
+	return rc;
+}
+#endif
+
+#ifndef NO_g_1application_1id_1is_1valid
+JNIEXPORT jboolean JNICALL OS_NATIVE(g_1application_1id_1is_1valid)
+	(JNIEnv *env, jclass that, jbyteArray arg0)
+{
+	jbyte *lparg0=NULL;
+	jboolean rc = 0;
+	OS_NATIVE_ENTER(env, that, g_1application_1id_1is_1valid_FUNC);
+	if (arg0) if ((lparg0 = (*env)->GetByteArrayElements(env, arg0, NULL)) == NULL) goto fail;
+	rc = (jboolean)g_application_id_is_valid((const gchar *)lparg0);
+fail:
+	if (arg0 && lparg0) (*env)->ReleaseByteArrayElements(env, arg0, lparg0, 0);
+	OS_NATIVE_EXIT(env, that, g_1application_1id_1is_1valid_FUNC);
+	return rc;
+}
+#endif
+
+#ifndef NO_g_1application_1new
+JNIEXPORT jlong JNICALL OS_NATIVE(g_1application_1new)
+	(JNIEnv *env, jclass that, jbyteArray arg0, jint arg1)
+{
+	jbyte *lparg0=NULL;
+	jlong rc = 0;
+	OS_NATIVE_ENTER(env, that, g_1application_1new_FUNC);
+	if (arg0) if ((lparg0 = (*env)->GetByteArrayElements(env, arg0, NULL)) == NULL) goto fail;
+	rc = (jlong)g_application_new((const gchar *)lparg0, (GApplicationFlags)arg1);
+fail:
+	if (arg0 && lparg0) (*env)->ReleaseByteArrayElements(env, arg0, lparg0, 0);
+	OS_NATIVE_EXIT(env, that, g_1application_1new_FUNC);
+	return rc;
+}
+#endif
+
+#ifndef NO_g_1application_1set_1default
+JNIEXPORT void JNICALL OS_NATIVE(g_1application_1set_1default)
+	(JNIEnv *env, jclass that, jlong arg0)
+{
+	OS_NATIVE_ENTER(env, that, g_1application_1set_1default_FUNC);
+	g_application_set_default((GApplication *)arg0);
+	OS_NATIVE_EXIT(env, that, g_1application_1set_1default_FUNC);
+}
+#endif
+
 #ifndef NO_g_1bus_1own_1name
 JNIEXPORT jint JNICALL OS_NATIVE(g_1bus_1own_1name)
 	(JNIEnv *env, jclass that, jint arg0, jbyteArray arg1, jint arg2, jlong arg3, jlong arg4, jlong arg5, jlong arg6, jlong arg7)
