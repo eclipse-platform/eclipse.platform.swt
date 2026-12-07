@@ -314,7 +314,7 @@ class TreeWin32Tests {
 		}
 		new TreeItem(tree, SWT.NONE).setText(texts);
 		// SWT only draws the cell tool tip itself for an owner-drawn tree.
-		tree.addListener(SWT.MeasureItem, event -> {});
+		tree.addListener(SWT.MeasureItem, _ -> {});
 		tree.setColumnOrder(columnOrder);
 		shell.setSize(5 * COLUMN_WIDTH, 250);
 		shell.open();
