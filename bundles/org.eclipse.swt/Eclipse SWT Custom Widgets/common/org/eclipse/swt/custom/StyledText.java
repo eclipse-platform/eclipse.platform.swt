@@ -11007,6 +11007,8 @@ void updateSelection(int startOffset, int replacedLength, int newLength) {
 }
 
 private void handleDPIChange(Event event) {
+	// A zoom change listener of a child may have disposed this widget while it was adapted
+	if (isDisposed()) return;
 	updateCaretVisibility();
 	setCaretLocations();
 	Set<Caret> caretSet = new LinkedHashSet<>();

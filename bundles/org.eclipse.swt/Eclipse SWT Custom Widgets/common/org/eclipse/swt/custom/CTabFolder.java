@@ -354,7 +354,12 @@ void init(int style) {
 
 	// A tab control is rescaled after the folder itself, so its size can only be
 	// measured reliably once it has processed the zoom change on its own.
-	tabControlZoomListener = _ -> updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
+	tabControlZoomListener = _ -> {
+		// Another zoom change listener of the tab control may have disposed this folder
+		if (!isDisposed()) {
+			updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
+		}
+	};
 
 	int[] folderEvents = new int[]{
 		SWT.Dispose,
@@ -385,6 +390,8 @@ void init(int style) {
 }
 
 private void onZoomChange(Event event) {
+	// A zoom change listener of a child may have disposed this folder while it was adapted
+	if (isDisposed()) return;
 	update();
 }
 

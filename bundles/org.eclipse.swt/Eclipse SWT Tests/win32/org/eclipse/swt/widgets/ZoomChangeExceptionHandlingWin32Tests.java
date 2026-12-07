@@ -18,6 +18,7 @@ import java.util.*;
 import java.util.function.*;
 
 import org.eclipse.swt.*;
+import org.eclipse.swt.custom.*;
 import org.eclipse.swt.graphics.*;
 import org.eclipse.swt.internal.*;
 import org.junit.jupiter.api.*;
@@ -250,6 +251,58 @@ class ZoomChangeExceptionHandlingWin32Tests {
 
 		DPITestUtil.changeDPIZoom(shell, newZoom);
 
+		assertReportedFailures(0);
+	}
+
+	@Test
+	void testDisposingCTabFolderDuringItsRescalingIsNoFailure() {
+		CTabFolder folder = new CTabFolder(shell, SWT.NONE);
+		// A composite without a layout is adapted synchronously, while its parent
+		// propagates the zoom change to its children
+		Canvas canvas = new Canvas(folder, SWT.NONE);
+		new Button(folder, SWT.PUSH);
+		canvas.addListener(SWT.ZoomChanged, _ -> folder.dispose());
+
+		DPITestUtil.changeDPIZoomOnMonitorChange(shell, newZoom);
+
+		assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+				"The zoom change must complete if a listener disposes the folder");
+		assertReportedFailures(0);
+	}
+
+	@Test
+	void testDisposingCTabFolderFromItsTopRightControlIsNoFailure() {
+		CTabFolder folder = new CTabFolder(shell, SWT.NONE);
+		Canvas topRight = new Canvas(folder, SWT.NONE);
+		// Added before setTopRight, so that it disposes the folder before the folder's own listener on the control runs
+		topRight.addListener(SWT.ZoomChanged, _ -> folder.dispose());
+		folder.setTopRight(topRight);
+		// Process the folder update scheduled by setting the control, so that the zoom
+		// change has to schedule one of its own
+		while (display.readAndDispatch()) {
+		}
+
+		DPITestUtil.changeDPIZoomOnMonitorChange(shell, newZoom);
+
+		assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+				"The zoom change must complete if a listener disposes the folder");
+		assertReportedFailures(0);
+	}
+
+	@Test
+	void testDisposingStyledTextDuringItsRescalingIsNoFailure() {
+		StyledText styledText = new StyledText(shell, SWT.NONE);
+		Canvas canvas = new Canvas(styledText, SWT.NONE);
+		new Button(styledText, SWT.PUSH);
+		canvas.addListener(SWT.ZoomChanged, _ -> styledText.dispose());
+		// The styled text registers its zoom change listener asynchronously
+		while (display.readAndDispatch()) {
+		}
+
+		DPITestUtil.changeDPIZoomOnMonitorChange(shell, newZoom);
+
+		assertTrue(((Control.DPIChangeExecution) shell.lastDpiChangeEvent.data).isComplete(),
+				"The zoom change must complete if a listener disposes the styled text");
 		assertReportedFailures(0);
 	}
 
