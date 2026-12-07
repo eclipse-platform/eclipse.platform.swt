@@ -738,18 +738,16 @@ public void test_copy() {
 	String clipboardText;
 	String convertedText;
 
-	String before = (String) clipboard.getContents(transfer);
+	// Start from known contents, on Wayland the contents left by an earlier test can still change
+	clipboard.setContents(new String[] {"before"}, new Transfer[] {transfer});
 	text.setSelectionRange(0, 0);
 	text.copy();
-	clipboardText = (String) clipboard.getContents(transfer);
-	assertTrue(before == null ? clipboardText == null : before.equals(clipboardText));
+	assertEquals("before", clipboard.getContents(transfer));
 
-	before = (String) clipboard.getContents(transfer);
 	text.setText("0123456789");
 	text.setSelectionRange(0, 0);
 	text.copy();
-	clipboardText = (String) clipboard.getContents(transfer);
-	assertTrue(before == null ? clipboardText == null : before.equals(clipboardText));
+	assertEquals("before", clipboard.getContents(transfer));
 
 	text.setSelectionRange(0, 1);
 	text.copy();
@@ -867,18 +865,16 @@ public void test_cut() {
 	String clipboardText;
 	String convertedText;
 
-	String before = (String) clipboard.getContents(transfer);
+	// Start from known contents, on Wayland the contents left by an earlier test can still change
+	clipboard.setContents(new String[] {"before"}, new Transfer[] {transfer});
 	text.setSelectionRange(0, 0);
 	text.cut();
-	clipboardText = (String) clipboard.getContents(transfer);
-	assertTrue(before == null ? clipboardText == null : before.equals(clipboardText));
+	assertEquals("before", clipboard.getContents(transfer));
 
-	before = (String) clipboard.getContents(transfer);
 	text.setText("0123456789");
 	text.setSelectionRange(0, 0);
 	text.cut();
-	clipboardText = (String) clipboard.getContents(transfer);
-	assertTrue(before == null ? clipboardText == null : before.equals(clipboardText));
+	assertEquals("before", clipboard.getContents(transfer));
 
 	text.setSelectionRange(0, 1);
 	text.cut();
