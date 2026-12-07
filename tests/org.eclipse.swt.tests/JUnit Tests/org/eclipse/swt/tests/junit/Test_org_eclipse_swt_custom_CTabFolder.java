@@ -385,10 +385,10 @@ public void test_childControlOverlap() {
 			ctabFolder.setTopRight(control, style);
 		}
 		processEvents();
-		checkElementOverlap(ctabFolder);
 
 		// a wrapping top right control moves to its own row instead of needing room in the tab row
 		int topRightWidth = control != null && (style & SWT.WRAP) == 0 ? control.computeSize(SWT.DEFAULT, SWT.DEFAULT).x : 0;
+		checkElementOverlapIfTrailingControlsFit(topRightWidth, () -> ", top right style " + style);
 		checkNoOverlapAtAnyShellWidth(topRightWidth, ", top right style " + style);
 	};
 
@@ -747,20 +747,33 @@ private void checkNoOverlapAtAnyShellWidth(int topRightWidth, String context) {
 	for (int width = 200; width < 500; width++) {
 		shell.setSize(width, size.y);
 		processEvents();
-		// the selected tab shows even if it does not fit, and the chevron follows it
-		CTabItem shownItem = ctabFolder.getSelection() != null ? ctabFolder.getSelection()
-				: ctabFolder.getItemCount() > 0 ? ctabFolder.getItem(0) : null;
-		int shownItemWidth = shownItem != null ? shownItem.getBounds().width : 0;
-		if (trailingControlsFit(ctabFolder, topRightWidth + shownItemWidth)) {
-			int shellWidth = width;
-			checkElementOverlap(ctabFolder, () -> context + ", shell width " + shellWidth);
+		int shellWidth = width;
+		if (checkElementOverlapIfTrailingControlsFit(topRightWidth, () -> context + ", shell width " + shellWidth)) {
 			checkedWidths++;
 		}
 	}
 	assertTrue(checkedWidths > 0, "no shell width left room for the trailing controls" + context);
 	shell.setSize(size);
 	processEvents();
-	checkElementOverlap(ctabFolder);
+	checkElementOverlapIfTrailingControlsFit(topRightWidth, () -> context);
+}
+
+/**
+ * Checks for overlapping elements if the folder has room for its tool bars, the top right control of the given
+ * width and the shown tab. On GTK4 the shell does not always get the requested width.
+ *
+ * @return whether the check ran
+ */
+private boolean checkElementOverlapIfTrailingControlsFit(int topRightWidth, Supplier<String> context) {
+	// the selected tab shows even if it does not fit, and the chevron follows it
+	CTabItem shownItem = ctabFolder.getSelection() != null ? ctabFolder.getSelection()
+			: ctabFolder.getItemCount() > 0 ? ctabFolder.getItem(0) : null;
+	int shownItemWidth = shownItem != null ? shownItem.getBounds().width : 0;
+	if (!trailingControlsFit(ctabFolder, topRightWidth + shownItemWidth)) {
+		return false;
+	}
+	checkElementOverlap(ctabFolder, context);
+	return true;
 }
 
 /** Whether the folder is wide enough for its tool bars and other content of the given width, plus the spacing around them. */
