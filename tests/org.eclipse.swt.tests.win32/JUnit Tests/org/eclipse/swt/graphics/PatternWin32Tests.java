@@ -14,6 +14,7 @@
 package org.eclipse.swt.graphics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.function.BiConsumer;
@@ -195,6 +196,21 @@ public class PatternWin32Tests {
 			paintWithDisposedBackgroundPattern(() -> new Pattern(display, tile), target -> {
 				ImageData scaledImageData = target.getImageData(scaledZoom());
 				assertTiling(scaledImageData, tileSizeAt(scaledZoom()), "tiled fill");
+			});
+		} finally {
+			tile.dispose();
+		}
+	}
+
+	@Test
+	public void testRecreatingAnImagePatternWhoseImageHasBeenDisposedFailsWithInvalidArgument() {
+		Image tile = createTile();
+		try {
+			paintWithDisposedBackgroundPattern(() -> new Pattern(display, tile), target -> {
+				tile.dispose();
+				IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+						() -> target.getImageData(scaledZoom()));
+				assertEquals("Argument not valid", exception.getMessage());
 			});
 		} finally {
 			tile.dispose();

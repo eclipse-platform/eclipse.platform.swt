@@ -4950,7 +4950,7 @@ private abstract class PatternOperation extends Operation {
 	protected Pattern getPattern() {
 		if (pattern != null && pattern.isDisposed()) {
 			// recreate locally managed pattern if the original was disposed
-			pattern = pattern.copy();
+			pattern = new Pattern(pattern.getPatternData());
 			registerForDisposal(pattern);
 		}
 		return pattern;
