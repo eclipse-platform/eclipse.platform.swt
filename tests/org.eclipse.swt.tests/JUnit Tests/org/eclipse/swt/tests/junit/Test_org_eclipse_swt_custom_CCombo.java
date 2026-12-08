@@ -80,14 +80,6 @@ public void test_ConstructorLorg_eclipse_swt_widgets_CompositeI() {
 @Tag("clipboard")
 @Test
 public void test_copy() throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_copy(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_custom_CCombo).");
-		}
-		return;
-	}
 	ccombo.setText("123456");
 	ccombo.setSelection(new Point(1,3));
 	ccombo.copy();
@@ -100,14 +92,6 @@ public void test_copy() throws InterruptedException {
 @Tag("clipboard")
 @Test
 public void test_cut() {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_cut(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_custom_CCombo).");
-		}
-		return;
-	}
 	ccombo.setText("123456");
 	ccombo.setSelection(new Point(1,3));
 	ccombo.cut();
@@ -138,14 +122,6 @@ public void test_isFocusControl() {
 @Tag("clipboard")
 @Test
 public void test_paste() throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_paste(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_custom_CCombo).");
-		}
-		return;
-	}
 	ccombo.setText("123456");
 	ccombo.setSelection(new Point(1,3));
 	ccombo.cut();

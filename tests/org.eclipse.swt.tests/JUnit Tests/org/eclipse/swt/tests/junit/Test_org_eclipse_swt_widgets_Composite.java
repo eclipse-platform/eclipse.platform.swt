@@ -118,13 +118,6 @@ public void test_setVisibility_and_sizing() {
 @Test
 @Tag("gtk4-wayland-todo")
 public void test_setFocus_toChild_afterOpen() {
-	if (SwtTestUtil.isCocoa) {
-		//TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_setFocus_toChild_afterOpen(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Composite)");
-		}
-		return;
-	}
 	Text focusChild = new Text(composite, SWT.NONE);
 	SwtTestUtil.waitShellActivate(shell::open, shell);
 	composite.setFocus();
@@ -134,13 +127,6 @@ public void test_setFocus_toChild_afterOpen() {
 @Test
 @Tag("gtk4-wayland-todo")
 public void test_setFocus_toChild_beforeOpen() {
-	if (SwtTestUtil.isCocoa) {
-		//TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_setFocus_toChild_beforeOpen(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Composite)");
-		}
-		return;
-	}
 	Text focusChild = new Text(composite, SWT.NONE);
 	composite.setFocus();
 	SwtTestUtil.waitShellActivate(shell::open, shell);
