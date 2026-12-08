@@ -83,8 +83,8 @@ public void test_ConstructorLorg_eclipse_swt_widgets_TreeItemII() {
 
 @Test
 public void test_getBounds() {
-	if (SwtTestUtil.isGTK || SwtTestUtil.isCocoa) {
-		//TODO Fix GTK and Cocoa failure.
+	if (SwtTestUtil.isGTK) {
+		//TODO Fix GTK failure.
 		if (SwtTestUtil.verbose) {
 			System.out.println("Excluded test_getBounds(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_TreeItem)");
 		}
