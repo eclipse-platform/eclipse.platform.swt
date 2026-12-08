@@ -859,14 +859,6 @@ public void test_getLineSpacing() {
 
 @Test
 public void test_getOffset() {
-	boolean isCocoa = SwtTestUtil.isCocoa;
-	if (isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Partially excluded test_getOffset(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-	}
 	TextLayout layout = new TextLayout(display);
 	String text = "AB \u05E9\u05E0 CD\nHello";
 	layout.setText(text);
@@ -927,8 +919,7 @@ public void test_getOffset() {
 	assertEquals(1, trailing[0]);
 	point = layout.getLocation(4, true);
 	assertEquals(2, layout.getOffset(point.x - 1, 0, trailing));
-	if (!isCocoa)
-		assertEquals(1, trailing[0]);
+	assertEquals(1, trailing[0]);
 	point = layout.getLocation(4, false);
 	assertEquals(3, layout.getOffset(point.x + 1, 0, trailing));
 	assertEquals(1, trailing[0]);
