@@ -5,8 +5,7 @@ Bundle-SymbolicName: org.eclipse.swt.examples.views;singleton:=true
 Bundle-Version: 3.110.0.qualifier
 Bundle-Vendor: %providerName
 Bundle-Localization: plugin
-Require-Bundle: org.eclipse.core.runtime,
- org.eclipse.ui,
+Require-Bundle: org.eclipse.ui,
  org.eclipse.swt.examples,
  org.eclipse.swt
 Bundle-ActivationPolicy: lazy
