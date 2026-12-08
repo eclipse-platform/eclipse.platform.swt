@@ -275,14 +275,6 @@ public void test_computeSizeIIZ() {
 @Tag("clipboard")
 @Test
 public void test_copy() throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_copy(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text).");
-		}
-		return;
-	}
 	copyToClipboard(text);
 
 	text.selectAll();
@@ -321,14 +313,6 @@ public void test_copy() throws InterruptedException {
 
 @Test
 public void test_cut() throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_cut(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text).");
-		}
-		return;
-	}
 	cutToClipboard(text);
 	text.setText("01234567890");
 	text.setSelection(2, 5);
@@ -965,14 +949,6 @@ public void test_isVisible() {
 @Tag("clipboard")
 @Test
 public void test_paste() throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_paste(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text).");
-		}
-		return;
-	}
 	text.setText("01234567890");
 	text.setSelection(2, 4);
 	assertEquals("01234567890", text.getText());
@@ -1026,14 +1002,6 @@ public void test_paste() throws InterruptedException {
 
 @Test
 public void test_selectAll() throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_selectAll(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text).");
-		}
-		return;
-	}
 	text.setText("01234567890");
 	assertEquals("01234567890", text.getText());
 	text.selectAll();
