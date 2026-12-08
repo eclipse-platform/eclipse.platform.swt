@@ -183,6 +183,8 @@ To run SWT applications with GTK4, set the environment variable:
 
 <code>export SWT_GTK4=1</code>
 
+`SWT_GTK4=0` selects GTK3. If `SWT_GTK4` is not set, SWT uses GTK3, unless WebKitGTK is installed only for GTK4 (e.g. GNOME 52 has no WebKitGTK for GTK3): then SWT uses GTK4, so that the Browser works.
+
 Current GTK4 Status:
 * GTK4 support is experimental and being actively developed
 * Many widgets are ported and functional

@@ -14,6 +14,9 @@
  *******************************************************************************/
 package org.eclipse.swt.internal.gtk;
 
+import java.io.*;
+import java.nio.charset.*;
+import java.nio.file.*;
 import java.util.*;
 
 import org.eclipse.swt.internal.*;
@@ -80,9 +83,7 @@ public class OS extends C {
 
 	/** Initialization; load native libraries */
 	static {
-		String propertyName = "SWT_GTK4";
-		String gtk4 = getEnvironmentalVariable(propertyName);
-		if (gtk4 != null && gtk4.equals("1")) {
+		if (useGtk4()) {
 			try {
 				Library.loadLibrary("swt-pi4");
 			} catch (Throwable e) {
@@ -116,9 +117,8 @@ public class OS extends C {
 		String swt_fatal_warnings = getEnvironmentalVariable (propertyName);
 
 		if (swt_fatal_warnings != null && swt_fatal_warnings.equals("1")) {
-			String gtk4PropertyName = "SWT_GTK4";
-			String gtk4 = getEnvironmentalVariable (gtk4PropertyName);
-			if (gtk4 != null && gtk4.equals("1")) {
+			// Not GTK.GTK4: it is still false while GTK, a subclass, initializes OS
+			if (GTK.gtk_get_major_version() >= 4) {
 				System.err.println("SWT warning: SWT_FATAL_WARNINGS only available on GTK3.");
 			} else {
 				OS.swt_debug_on_fatal_warnings ();
@@ -134,6 +134,71 @@ public class OS extends C {
 			System.out.print(" (Dynamic gdbus)");
 			System.out.println("");
 		}
+	}
+
+	/**
+	 * Returns whether to load GTK 4: if SWT_GTK4 is 1, or if it is not set and
+	 * WebKitGTK is installed only for GTK 4, so that the Browser works. GNOME 52
+	 * no longer has WebKitGTK for GTK 3, for example.
+	 */
+	private static boolean useGtk4() {
+		String gtk4 = getEnvironmentalVariable("SWT_GTK4");
+		if (gtk4 != null) return gtk4.equals("1");
+		byte[] jvm = readElfHeader(Path.of(System.getProperty("java.home"), "lib", "libjava.so"));
+		if (jvm == null) return false;
+		return !isLibraryInstalled("libwebkit2gtk-4.1.so.0", jvm) && !isLibraryInstalled("libwebkit2gtk-4.0.so.37", jvm)
+				&& isLibraryInstalled("libwebkitgtk-6.0.so.4", jvm);
+	}
+
+	/**
+	 * Returns whether the dynamic linker finds the shared library <code>soname</code>
+	 * in LD_LIBRARY_PATH or /etc/ld.so.cache, built as 64-bit for the architecture of
+	 * the JVM (<code>jvm</code> is the ELF header of its libjava.so). The library is not
+	 * loaded: WebKitGTK for GTK 3 would load GTK 3, which cannot be used together with GTK 4.
+	 */
+	private static boolean isLibraryInstalled(String soname, byte[] jvm) {
+		String libraryPath = System.getenv("LD_LIBRARY_PATH");
+		if (libraryPath != null) {
+			for (String dir : libraryPath.split(":")) {
+				if (!dir.isEmpty() && isCompatible(Path.of(dir, soname), jvm)) return true;
+			}
+		}
+		try {
+			// The cache lists the full path of each library, 32-bit ones too
+			String cache = new String(Files.readAllBytes(Path.of("/etc/ld.so.cache")), StandardCharsets.ISO_8859_1);
+			String name = "/" + soname + "\0";
+			for (int end = cache.indexOf(name); end != -1; end = cache.indexOf(name, end + 1)) {
+				int start = cache.indexOf('/', cache.lastIndexOf('\0', end) + 1);
+				if (isCompatible(Path.of(cache.substring(start, end + name.length() - 1)), jvm)) return true;
+			}
+		} catch (IOException | InvalidPathException e) {
+		}
+		return false;
+	}
+
+	/**
+	 * Returns whether <code>library</code> is a 64-bit ELF file with the byte order and
+	 * machine of the ELF header <code>jvm</code>.
+	 */
+	private static boolean isCompatible(Path library, byte[] jvm) {
+		byte[] header = readElfHeader(library);
+		return header != null && header[4] == 2 /* ELFCLASS64 */ && header[5] == jvm[5]
+				&& header[18] == jvm[18] && header[19] == jvm[19];
+	}
+
+	/**
+	 * Returns the first 20 bytes of the ELF file <code>file</code>, up to and
+	 * including e_machine, or <code>null</code> if it cannot be read or is not ELF.
+	 */
+	private static byte[] readElfHeader(Path file) {
+		try (InputStream in = Files.newInputStream(file)) {
+			byte[] header = in.readNBytes(20);
+			if (header.length == 20 && header[0] == 0x7f && header[1] == 'E' && header[2] == 'L' && header[3] == 'F') {
+				return header;
+			}
+		} catch (IOException | InvalidPathException e) {
+		}
+		return null;
 	}
 
 	public static final String SWT_LIB_VERSIONS = "SWT_LIB_VERSIONS";
