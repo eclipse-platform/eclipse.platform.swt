@@ -717,14 +717,8 @@ public void test_setEnabledZ() {
 }
 @Test
 public void test_setTextDirection() {
-	if (!SwtTestUtil.isWindows) {
-		// TODO Fix GTK and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_setTextDirection(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Control).");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeTrue(SwtTestUtil.isWindows, "known failure on GTK and Cocoa");
 	final int [] orientations = {SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT};
 	final int [] directions = {SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.LEFT_TO_RIGHT | SWT.RIGHT_TO_LEFT};
 	int [] expectedDirections = {SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.NONE};

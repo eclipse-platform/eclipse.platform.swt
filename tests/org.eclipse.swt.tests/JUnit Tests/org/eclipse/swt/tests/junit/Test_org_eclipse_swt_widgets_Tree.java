@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -177,13 +178,8 @@ public void test_getGridLineWidth() {
 
 @Test
 public void test_getHeaderHeight() {
-	if (SwtTestUtil.isGTK) {
-		//TODO Fix GTK failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_getHeaderHeight(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Tree)");
-		}
-		return;
-	}
+	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	assertEquals(0, tree.getHeaderHeight());
 	tree.setHeaderVisible(true);
 	assertTrue(tree.getHeaderHeight() > 0);

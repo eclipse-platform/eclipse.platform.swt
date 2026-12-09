@@ -916,9 +916,8 @@ public void test_isDisposed() {
 
 @Test
 public void test_setBackgroundLorg_eclipse_swt_graphics_Color() {
-	assumeFalse(SwtTestUtil.isGTK,
-			"Excluded test_setBackgroundLorg_eclipse_swt_graphics_Color(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_Image)");
 	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	ImageGcDrawer noOpGcDrawer = (_, _, _) -> {};
 	Image image1 = new Image(display, noOpGcDrawer, 10, 10);
 	try {
