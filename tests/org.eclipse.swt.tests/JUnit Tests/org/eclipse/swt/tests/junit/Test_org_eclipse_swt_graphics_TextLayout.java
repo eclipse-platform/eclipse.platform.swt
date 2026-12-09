@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.Arrays;
 
@@ -217,14 +219,9 @@ public void test_getSegments() {
 
 @Test
 public void test_getSegmentsChars() {
-	if (SwtTestUtil.isCocoa || SwtTestUtil.isWindows) { // skipping windows due to fix for bug 565526
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_getSegmentsChars(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
+	assumeFalse(SwtTestUtil.isWindows, "fails on Windows since the fix for bug 565526");
 	TextLayout layout = new TextLayout(display);
 	String text = "ab\u05d0\u05d1.\u05d2cd";
 	int textLength = text.length();
@@ -381,14 +378,8 @@ public void test_getLocationAtEndIncludesVerticalIndent() {
 
 @Test
 public void test_getLineIndex() {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_getLineIndex(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
 	TextLayout layout = new TextLayout(display);
 	String text = "0123456\n890123\n";
 	layout.setText(text);
@@ -407,14 +398,8 @@ public void test_getLineIndex() {
 
 @Test
 public void test_getLineBounds() {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_getLineBonds(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
 	TextLayout layout = new TextLayout(display);
 	String text = "0123456\n890123\n";
 	layout.setText(text);
@@ -671,14 +656,8 @@ public void test_getText() {
 
 @Test
 public void test_getLocation() {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_getLocation(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
 	TextLayout layout = new TextLayout(display);
 	String text = "AB\u05E9\u05E0";
 	layout.setText(text);
@@ -695,14 +674,8 @@ public void test_getLocation() {
 
 @Test
 public void test_getNextOffset() {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_getNextOffset(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
 	TextLayout layout = new TextLayout(display);
 	String text;
 	int offset;
@@ -808,13 +781,8 @@ public void test_getNextOffset() {
 
 @Test
 public void test_getNextOffset2() {
-	if (SwtTestUtil.isGTK||SwtTestUtil.isCocoa) {
-		//TODO Fix GTK and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_getNextOffset2(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout)");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeFalse(SwtTestUtil.isGTK || SwtTestUtil.isCocoa, "known failure on GTK and Cocoa");
 	//Text thai cluster separate so it can be excluded
 	//for gtk, testing machine (rhel4) is too old to
 	//support thai.
@@ -956,14 +924,8 @@ public void test_getTabs() {
 
 @Test
 public void test_getTextDirection() {
-	if (!SwtTestUtil.isWindows) {
-		// TODO Fix GTK and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_getTextDirection(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeTrue(SwtTestUtil.isWindows, "known failure on GTK and Cocoa");
 	int[] styles = {SWT.LEFT_TO_RIGHT, SWT.RIGHT_TO_LEFT, SWT.NONE, -1};
 	int n = styles.length;
 	int prevDirection = SWT.NONE;
@@ -1176,16 +1138,9 @@ private void check(String input, int repeat) {
  */
 @Test
 public void test_bug23406_longLines() {
-	if (!SwtTestUtil.isWindows) {
-		// TODO This test was written for the platform specific parts of TextLayout and
-		// on Linux (and possibly mac)
-		// the size of images needed to run the tests causes failures.
-		if (SwtTestUtil.verbose) {
-			System.out.println(
-					"Excluded test_bug23406_longLines(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO This test was written for the platform specific parts of TextLayout and
+	// on Linux (and possibly mac) the size of images needed to run the tests causes failures.
+	assumeTrue(SwtTestUtil.isWindows, "tests the Windows specific parts of TextLayout");
 
 	// These first two checks really test the test works fine and
 	// should pass with or without the fix to Bug 23406
@@ -1209,16 +1164,9 @@ public void test_bug23406_longLines() {
 
 @Test
 public void test_Bug579335_win32_StyledText_LongLine() {
-	if (!SwtTestUtil.isWindows) {
-		// TODO This test was written for the platform specific parts of TextLayout and
-		// on Linux (and possibly mac)
-		// the size of images needed to run the tests causes failures.
-		if (SwtTestUtil.verbose) {
-			System.out.println(
-					"Excluded test_Bug579335_win32_StyledText_LongLine(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_graphics_TextLayout).");
-		}
-		return;
-	}
+	// TODO This test was written for the platform specific parts of TextLayout and
+	// on Linux (and possibly mac) the size of images needed to run the tests causes failures.
+	assumeTrue(SwtTestUtil.isWindows, "tests the Windows specific parts of TextLayout");
 
 	Font font = null;
 	Image image = null;

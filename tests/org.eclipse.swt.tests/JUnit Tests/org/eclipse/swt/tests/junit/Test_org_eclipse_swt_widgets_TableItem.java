@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
@@ -67,13 +68,8 @@ public void test_ConstructorLorg_eclipse_swt_widgets_TableII() {
 
 @Test
 public void test_getBoundsI() {
-	if (SwtTestUtil.isGTK || SwtTestUtil.isCocoa) {
-		//TODO Fix GTK and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_getBoundsI(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_TableItem)");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeFalse(SwtTestUtil.isGTK || SwtTestUtil.isCocoa, "known failure on GTK and Cocoa");
 	Image image = images[0];
 	Rectangle bounds;
 	Rectangle bounds2;

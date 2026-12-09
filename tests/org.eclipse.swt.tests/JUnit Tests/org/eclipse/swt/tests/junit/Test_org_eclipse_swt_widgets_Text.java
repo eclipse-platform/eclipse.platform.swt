@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.ArrayList;
@@ -813,13 +814,8 @@ public void test_getTextII() {
 
 @Test
 public void test_getTextLimit() {
-	if (SwtTestUtil.isGTK) {
-		//TODO Fix GTK failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_getTextLimit(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text)");
-		}
-		return;
-	}
+	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	text.setTextLimit(10);
 	assertEquals(10, text.getTextLimit());
 }
@@ -838,13 +834,8 @@ public void test_getTopIndex() {
 
 @Test
 public void test_getTopPixel() {
-	if (SwtTestUtil.isGTK || SwtTestUtil.isCocoa) {
-		//TODO Fix GTK  and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_getTopPixel(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text)");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeFalse(SwtTestUtil.isGTK || SwtTestUtil.isCocoa, "known failure on GTK and Cocoa");
 	text.setText("Line0\r\nLine0a\r\n");
 
 	assertEquals(0, text.getTopPixel());
@@ -1242,13 +1233,8 @@ public void test_setTabsI() {
 
 @Test
 public void test_setTextLimitI() {
-	if (SwtTestUtil.isGTK) {
-		//TODO Fix GTK failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_setTextLimitI(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text)");
-		}
-		return;
-	}
+	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	text.setTextLimit(10);
 	assertEquals(10, text.getTextLimit());
 
@@ -1296,13 +1282,8 @@ public void test_setTextLjava_lang_String() {
 
 @Test
 public void test_setTopIndexI() {
-	if (SwtTestUtil.isGTK) {
-		//TODO Fix GTK failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_setTopIndexI(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text)");
-		}
-		return;
-	}
+	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	int number = 100;
 	for (int i = 0; i < number; i++) {
 		text.append("01234\n");
@@ -1427,14 +1408,8 @@ public void test_consistency_DragDetect () {
 @Tag("clipboard")
 @Test
 public void test_consistency_Segments () throws InterruptedException {
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_consistency_Segments(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Text).");
-		}
-		return;
-	}
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
 	final SegmentListener sl1 = event -> {
 		if ((event.lineText.length() & 1) == 1) {
 			event.segments = new int [] {1, event.lineText.length()};

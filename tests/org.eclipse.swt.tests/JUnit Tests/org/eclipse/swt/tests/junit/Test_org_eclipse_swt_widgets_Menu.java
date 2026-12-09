@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.HelpListener;
@@ -272,13 +273,8 @@ public void test_indexOfLorg_eclipse_swt_widgets_MenuItem() {
 
 @Test
 public void test_setDefaultItemLorg_eclipse_swt_widgets_MenuItem() {
-	if (SwtTestUtil.isGTK) {
-		//TODO Fix GTK failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_setDefaultItemLorg_eclipse_swt_widgets_MenuItem(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Menu)");
-		}
-		return;
-	}
+	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	MenuItem mItem0 = new MenuItem(menu, SWT.NULL);
 	MenuItem mItem1 = new MenuItem(menu, SWT.NULL);
 	menu.setDefaultItem(mItem0);

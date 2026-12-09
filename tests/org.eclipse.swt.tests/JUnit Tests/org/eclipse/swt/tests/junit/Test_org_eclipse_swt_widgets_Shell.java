@@ -455,10 +455,7 @@ public void test_getImeInputMode() {
 @Override
 @Test
 public void test_getLocation() {
-	//Setting location for Windows is not supported in GTK4
-	if (SwtTestUtil.isGTK4()) {
-		return;
-	}
+	assumeFalse(SwtTestUtil.isGTK4(), "setting the location of a shell is not supported on GTK4");
 	shell.setLocation(10,15);
 	assertEquals(10, shell.getLocation().x);
 	assertEquals(15, shell.getLocation().y);
@@ -509,13 +506,8 @@ public void test_open() {
 
 @Test
 public void test_setActive() {
-	if (SwtTestUtil.isGTK || SwtTestUtil.isCocoa) {
-		//TODO Fix GTK and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_setActive(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Shell))");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeFalse(SwtTestUtil.isGTK || SwtTestUtil.isCocoa, "known failure on GTK and Cocoa");
 	/* Create shell2 and make it active. */
 	Shell shell2 = new Shell();
 	shell2.setText("Shell2");
@@ -722,33 +714,32 @@ public void test_activateEventSend() throws InterruptedException {
 @Tag("gtk4-todo")
 @Test
 public void test_setBounds() throws Exception {
-	if (SwtTestUtil.isX11()) {
-		Rectangle bounds = new Rectangle(100, 200, 200, 200);
-		Rectangle bounds2 = new Rectangle(150, 250, 250, 250);
+	assumeTrue(SwtTestUtil.isX11(), "regression test for GTK on X11, Wayland has no absolute positioning");
+	Rectangle bounds = new Rectangle(100, 200, 200, 200);
+	Rectangle bounds2 = new Rectangle(150, 250, 250, 250);
 
-		StringBuilder log = new StringBuilder();
-		int[] styles = { SWT.NO_TRIM, SWT.BORDER, SWT.RESIZE, SWT.TITLE | SWT.BORDER, SWT.TITLE | SWT.RESIZE, SWT.TITLE };
-		for (int i = 0; i < styles.length; i++) {
-			Shell testShell = new Shell(shell, styles[i]);
-			try {
-				testShell.setBounds(bounds);
-				logUnlessEquals(log, i + ".1: style 0x" + Integer.toHexString(styles[i]), bounds, testShell.getBounds());
+	StringBuilder log = new StringBuilder();
+	int[] styles = { SWT.NO_TRIM, SWT.BORDER, SWT.RESIZE, SWT.TITLE | SWT.BORDER, SWT.TITLE | SWT.RESIZE, SWT.TITLE };
+	for (int i = 0; i < styles.length; i++) {
+		Shell testShell = new Shell(shell, styles[i]);
+		try {
+			testShell.setBounds(bounds);
+			logUnlessEquals(log, i + ".1: style 0x" + Integer.toHexString(styles[i]), bounds, testShell.getBounds());
 
-				testShell.open();
-				logUnlessEquals(IS_GTK_BUG_445900 ? System.out : log, i + ".2: style 0x" + Integer.toHexString(styles[i]), bounds, testShell.getBounds());
+			testShell.open();
+			logUnlessEquals(IS_GTK_BUG_445900 ? System.out : log, i + ".2: style 0x" + Integer.toHexString(styles[i]), bounds, testShell.getBounds());
 
-				testShell.setBounds(bounds);
-				logUnlessEquals(log, i + ".3: style 0x" + Integer.toHexString(styles[i]), bounds, testShell.getBounds());
+			testShell.setBounds(bounds);
+			logUnlessEquals(log, i + ".3: style 0x" + Integer.toHexString(styles[i]), bounds, testShell.getBounds());
 
-				testShell.setBounds(bounds2);
-				logUnlessEquals(log, i + ".4: style 0x" + Integer.toHexString(styles[i]), bounds2, testShell.getBounds());
-			} finally {
-				testShell.dispose();
-			}
+			testShell.setBounds(bounds2);
+			logUnlessEquals(log, i + ".4: style 0x" + Integer.toHexString(styles[i]), bounds2, testShell.getBounds());
+		} finally {
+			testShell.dispose();
 		}
-		if (log.length() > 0) {
-			fail(log.toString());
-		}
+	}
+	if (log.length() > 0) {
+		fail(log.toString());
 	}
 }
 
@@ -1120,20 +1111,14 @@ public void test_onTopShellWithOnTopParentAndGrandparent() {
 @Test
 @Override
 public void test_setLocationLorg_eclipse_swt_graphics_Point() {
-	//Setting location for Windows is not supported in GTK4
-	if (SwtTestUtil.isGTK4()) {
-		return;
-	}
+	assumeFalse(SwtTestUtil.isGTK4(), "setting the location of a shell is not supported on GTK4");
 	super.test_setLocationLorg_eclipse_swt_graphics_Point();
 }
 
 @Test
 @Override
 public void test_setLocationII() {
-	//Setting location for Windows is not supported in GTK4
-	if (SwtTestUtil.isGTK4()) {
-		return;
-	}
+	assumeFalse(SwtTestUtil.isGTK4(), "setting the location of a shell is not supported on GTK4");
 	super.test_setLocationII();
 }
 

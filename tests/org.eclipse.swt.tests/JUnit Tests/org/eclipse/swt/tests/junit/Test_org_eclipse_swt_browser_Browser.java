@@ -2197,12 +2197,8 @@ public void test_evaluate_null() {
  */
 @Test
 public void test_evaluate_invalid_return_value() {
-	if (SwtTestUtil.isWindows) {
-		/* Bug 508210 . Inconsistent beahiour on windows at the moment.
-		 * Fixing requires deeper investigation. Disabling newly added test for now.
-		 */
-		return;
-	}
+	// Fixing requires deeper investigation
+	assumeFalse(SwtTestUtil.isWindows, "Bug 508210: inconsistent behavior on Windows");
 
 	final AtomicInteger exception = new AtomicInteger(-1);
 	browser.addProgressListener(completedAdapter(_ -> {

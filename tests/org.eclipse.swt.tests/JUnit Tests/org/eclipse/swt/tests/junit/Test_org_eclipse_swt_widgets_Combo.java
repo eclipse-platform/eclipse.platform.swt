@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.ArrayList;
@@ -138,30 +139,6 @@ public void test_addModifyListenerLorg_eclipse_swt_events_ModifyListener() {
 	combo.setText("new text");
 	assertTrue(listenerCalled);
 
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded few test scenarios in test_addModifyListenerLorg_eclipse_swt_events_ModifyListener(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Combo).");
-		}
-	}
-	else {
-		combo.removeAll();
-		combo.add("one");
-		combo.select(0);
-		listenerCalled = false;
-		combo.remove(0);
-		assertTrue(listenerCalled);
-
-		combo.removeAll();
-		combo.add("one");
-		combo.add("two");
-		combo.select(0);
-		listenerCalled = false;
-		combo.remove(0, 1);
-		assertTrue(listenerCalled);
-	}
-
 	listenerCalled = false;
 	combo.removeModifyListener(listener);
 	// cause to call the listener.
@@ -169,6 +146,27 @@ public void test_addModifyListenerLorg_eclipse_swt_events_ModifyListener() {
 	assertFalse(listenerCalled);
 	assertThrows(IllegalArgumentException.class, () ->
 		combo.removeModifyListener(null));
+}
+
+@Test
+public void test_removeSendsModifyEvent() {
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
+	combo.addModifyListener(_ -> listenerCalled = true);
+
+	combo.add("one");
+	combo.select(0);
+	listenerCalled = false;
+	combo.remove(0);
+	assertTrue(listenerCalled);
+
+	combo.removeAll();
+	combo.add("one");
+	combo.add("two");
+	combo.select(0);
+	listenerCalled = false;
+	combo.remove(0, 1);
+	assertTrue(listenerCalled);
 }
 
 @Test
@@ -354,13 +352,8 @@ public void test_getSelection() {
 
 @Test
 public void test_getSelectionIndex() {
-	if (SwtTestUtil.isGTK) {
-		//TODO Fix GTK failure.
-		if (SwtTestUtil.verbose) {
-			System.out.println("Excluded test_getSelectionIndex(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Combo)");
-		}
-		return;
-	}
+	// TODO Fix GTK failure.
+	assumeFalse(SwtTestUtil.isGTK, "known failure on GTK");
 	int number = 5;
 	for (int i = 0; i < number; i++) {
 		combo.add("fred");
@@ -607,27 +600,20 @@ public void test_removeII() {
 
 	assertThrows(IllegalArgumentException.class, () ->	combo.remove(-1, number-1));
 
-	if (SwtTestUtil.isCocoa) {
-		// TODO Fix Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded few test scenarios in test_removeII(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Combo).");
-		}
-	}
-	else {
-		combo.removeAll();
-		combo.add("one");
-		combo.select(0);
-		combo.remove(0);
-		assertTrue(combo.getText().isEmpty());
+	// TODO Fix Cocoa failure.
+	assumeFalse(SwtTestUtil.isCocoa, "known failure on Cocoa");
+	combo.removeAll();
+	combo.add("one");
+	combo.select(0);
+	combo.remove(0);
+	assertTrue(combo.getText().isEmpty());
 
-		combo.removeAll();
-		combo.add("one");
-		combo.add("two");
-		combo.select(0);
-		combo.remove(0, 1);
-		assertTrue(combo.getText().isEmpty());
-	}
+	combo.removeAll();
+	combo.add("one");
+	combo.add("two");
+	combo.select(0);
+	combo.remove(0, 1);
+	assertTrue(combo.getText().isEmpty());
 }
 
 @Test
@@ -1024,14 +1010,8 @@ public void test_consistency_DragDetect () {
 @Tag("clipboard")
 @Test
 public void test_consistency_Segments () {
-	if (!SwtTestUtil.isWindows) {
-		// TODO Fix GTK and Cocoa failure.
-		if (SwtTestUtil.verbose) {
-			System.out
-					.println("Excluded test_consistency_Segments(org.eclipse.swt.tests.junit.Test_org_eclipse_swt_widgets_Combo).");
-		}
-		return;
-	}
+	// TODO Fix GTK and Cocoa failure.
+	assumeTrue(SwtTestUtil.isWindows, "known failure on GTK and Cocoa");
 	final SegmentListener sl1 = event -> {
 		if ((event.lineText.length() & 1) == 1) {
 			event.segments = new int [] {1, event.lineText.length()};
