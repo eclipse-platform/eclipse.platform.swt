@@ -79,6 +79,8 @@ public abstract class Control extends Widget implements Drawable {
 	Region region;
 	Font font;
 	int drawCount, foreground, background, backgroundAlpha = 255;
+	/** Nested {@link #setRedraw(boolean)} requests whose suppression was skipped, see {@link #embedsWin32Control()}. */
+	private int ignoredRedrawCount;
 	AutoscalingMode autoscalingMode = AutoscalingMode.ENABLED;
 
 	/**
@@ -3821,12 +3823,23 @@ public void setRedraw (boolean redraw) {
 	 * that will draw the whole application white when setting redraw to false and
 	 * will repaint it completely when setting it to true. This causes flickering,
 	 * which is why turning redraw off is not allowed in case this control has an
-	 * embedded application as a child.
+	 * embedded application as a child. Restoring the WS_VISIBLE bit that
+	 * WM_SETREDRAW clears is no remedy, as such a renderer repaints on that bit.
+	 * Skipped requests are therefore only counted, so that nesting stays balanced,
+	 * and the balancing request still performs the repaint that callers batching
+	 * changes rely on to see their result.
 	 *
 	 * https://github.com/eclipse-platform/eclipse.platform.swt/issues/1122
 	 */
-	if (!redraw && embedsWin32Control()) {
-		drawCount++;
+	if (!redraw && (ignoredRedrawCount > 0 || (drawCount == 0 && embedsWin32Control ()))) {
+		ignoredRedrawCount++;
+		return;
+	}
+	if (redraw && ignoredRedrawCount > 0) {
+		if (--ignoredRedrawCount == 0) {
+			int flags = OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
+			OS.RedrawWindow (topHandle (), null, 0, flags);
+		}
 		return;
 	}
 
