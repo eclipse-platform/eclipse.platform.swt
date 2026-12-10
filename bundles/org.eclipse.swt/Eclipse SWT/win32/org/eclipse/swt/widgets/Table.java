@@ -4685,81 +4685,67 @@ public void setLinesVisible (boolean show) {
 }
 
 @Override
-public void setRedraw (boolean redraw) {
-	checkWidget ();
+boolean exemptsEmbeddedWin32ControlFromRedrawSuppression () {
 	/*
-	 * Feature in Windows.  When WM_SETREDRAW is used to turn
-	 * off drawing in a widget, it clears the WS_VISIBLE bits
-	 * and then sets them when redraw is turned back on.  This
-	 * means that WM_SETREDRAW will make a widget unexpectedly
-	 * visible.  The fix is to track the visibility state while
-	 * drawing is turned off and restore it when drawing is turned
-	 * back on.
+	 * Whether the exemption is safe for the scroll width update and the deferred
+	 * resize, which only run once a suppression is lifted, has not been evaluated.
 	 */
-	if (drawCount == 0) {
-		int bits = OS.GetWindowLong (handle, OS.GWL_STYLE);
-		if ((bits & OS.WS_VISIBLE) == 0) state |= HIDDEN;
-	}
-	if (redraw) {
-		if (--drawCount == 0) {
-			/*
-			* When many items are added to a table, it is faster to
-			* temporarily unsubclass the window proc so that messages
-			* are dispatched directly to the table.
-			*
-			* NOTE: This is optimization somewhat dangerous because any
-			* operation can occur when redraw is turned off, even operations
-			* where the table must be subclassed in order to have the correct
-			* behavior or work around a Windows bug.
-			*
-			* This code is intentionally commented.
-			*/
-//			subclass ();
+	return false;
+}
 
-			/* Set the width of the horizontal scroll bar */
-			setScrollWidth (null, true);
+@Override
+void enableNativeDrawing () {
+	/*
+	* When many items are added to a table, it is faster to
+	* temporarily unsubclass the window proc so that messages
+	* are dispatched directly to the table.
+	*
+	* NOTE: This is optimization somewhat dangerous because any
+	* operation can occur when redraw is turned off, even operations
+	* where the table must be subclassed in order to have the correct
+	* behavior or work around a Windows bug.
+	*
+	* This code is intentionally commented.
+	*/
+//	subclass ();
 
-			/*
-			* Bug in Windows.  For some reason, when WM_SETREDRAW is used
-			* to turn redraw back on this may result in a WM_SIZE.  If the
-			* table column widths are adjusted in WM_SIZE, blank lines may
-			* be inserted at the top of the widget.  A call to LVM_GETTOPINDEX
-			* will return a negative number (this is an impossible result).
-			* The fix is to send the resize notification after the size has
-			* been changed in the operating system.
-			*/
-			setDeferResize (true);
-			OS.SendMessage (handle, OS.WM_SETREDRAW, 1, 0);
-			if (hwndHeader != 0) OS.SendMessage (hwndHeader, OS.WM_SETREDRAW, 1, 0);
-			if ((state & HIDDEN) != 0) {
-				state &= ~HIDDEN;
-				OS.ShowWindow (handle, OS.SW_HIDE);
-			} else {
-				int flags = OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
-				OS.RedrawWindow (handle, null, 0, flags);
-			}
-			setDeferResize (false);
-		}
-	} else {
-		if (drawCount++ == 0) {
-			OS.SendMessage (handle, OS.WM_SETREDRAW, 0, 0);
-			if (hwndHeader != 0) OS.SendMessage (hwndHeader, OS.WM_SETREDRAW, 0, 0);
+	/* Set the width of the horizontal scroll bar */
+	setScrollWidth (null, true);
 
-			/*
-			* When many items are added to a table, it is faster to
-			* temporarily unsubclass the window proc so that messages
-			* are dispatched directly to the table.
-			*
-			* NOTE: This is optimization somewhat dangerous because any
-			* operation can occur when redraw is turned off, even operations
-			* where the table must be subclassed in order to have the correct
-			* behavior or work around a Windows bug.
-			*
-			* This code is intentionally commented.
-			*/
-//			unsubclass ();
-		}
-	}
+	/*
+	* Bug in Windows.  For some reason, when WM_SETREDRAW is used
+	* to turn redraw back on this may result in a WM_SIZE.  If the
+	* table column widths are adjusted in WM_SIZE, blank lines may
+	* be inserted at the top of the widget.  A call to LVM_GETTOPINDEX
+	* will return a negative number (this is an impossible result).
+	* The fix is to send the resize notification after the size has
+	* been changed in the operating system.
+	*/
+	setDeferResize (true);
+	// Before super repaints, so that its RDW_ALLCHILDREN reaches the header
+	if (hwndHeader != 0) OS.SendMessage (hwndHeader, OS.WM_SETREDRAW, 1, 0);
+	super.enableNativeDrawing ();
+	setDeferResize (false);
+}
+
+@Override
+void disableNativeDrawing () {
+	super.disableNativeDrawing ();
+	if (hwndHeader != 0) OS.SendMessage (hwndHeader, OS.WM_SETREDRAW, 0, 0);
+
+	/*
+	* When many items are added to a table, it is faster to
+	* temporarily unsubclass the window proc so that messages
+	* are dispatched directly to the table.
+	*
+	* NOTE: This is optimization somewhat dangerous because any
+	* operation can occur when redraw is turned off, even operations
+	* where the table must be subclassed in order to have the correct
+	* behavior or work around a Windows bug.
+	*
+	* This code is intentionally commented.
+	*/
+//	unsubclass ();
 }
 
 void setScrollWidth (int width) {
