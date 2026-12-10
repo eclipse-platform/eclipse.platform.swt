@@ -1332,20 +1332,22 @@ private class DrawScaledImageOperation extends ImageOperation {
 }
 
 private void drawScaledImage(Image image, Rectangle destination) {
-	int gcZoom = getZoom();
+	drawScaledImageInPixels(image, Win32DPIUtils.pointToPixel(drawable, destination, getZoom()));
+}
+
+private void drawScaledImageInPixels(Image image, Rectangle destination) {
 	float transformationScale = calculateTransformationScale();
-	int scaledImageZoomWithTransform = Math.round(transformationScale * gcZoom);
-	Rectangle destPixels = Win32DPIUtils.pointToPixel(drawable, destination, gcZoom);
-	Rectangle destPixelsScaledWithTransform = Win32DPIUtils.pointToPixel(drawable, destination, scaledImageZoomWithTransform);
+	int widthWithTransform = Math.round(transformationScale * destination.width);
+	int heightWithTransform = Math.round(transformationScale * destination.height);
 
 	// In case there is a memGC for the image, a handle at proper zoom can be created by reapplying the GC operation
 	if (image.memGC != null) {
 		image.getHandle(getZoom(), data.nativeZoom);
 	}
 	image.executeOnImageHandleAtBestFittingSize(tempHandle -> {
-		drawImage(image, 0, 0, tempHandle.width(), tempHandle.height(), destPixels.x, destPixels.y,
-				destPixels.width, destPixels.height, false, tempHandle);
-	}, destPixelsScaledWithTransform.width, destPixelsScaledWithTransform.height);
+		drawImage(image, 0, 0, tempHandle.width(), tempHandle.height(), destination.x, destination.y,
+				destination.width, destination.height, false, tempHandle);
+	}, widthWithTransform, heightWithTransform);
 }
 
 private class DrawImageToImageOperation extends ImageOperation {
@@ -3415,13 +3417,13 @@ private void fillGradientRectangleInPixels(int x, int y, int width, int height, 
 
 	final int depth = OS.GetDeviceCaps(handle, OS.BITSPIXEL);
 	final int bitResolution = (depth >= 24) ? 8 : (depth >= 15) ? 5 : 0;
-	fillGradientRectangleWithBands(x, y, width, height, vertical, fromRGB, toRGB, bitResolution);
+	fillGradientRectangleWithBandsInPixels(x, y, width, height, vertical, fromRGB, toRGB, bitResolution);
 }
 
 /**
  * Paints a gradient as a series of tiled bands, for devices whose gradient fill cannot be used.
  */
-private void fillGradientRectangleWithBands(int x, int y, int width, int height, boolean vertical, RGB fromRGB, RGB toRGB, int bitResolution) {
+private void fillGradientRectangleWithBandsInPixels(int x, int y, int width, int height, boolean vertical, RGB fromRGB, RGB toRGB, int bitResolution) {
 	// the band is the tile the gradient is painted from, so it is smaller than the size asked for
 	ImageDataAtSizeProvider bandProvider = (bandWidth, bandHeight) -> ImageData.createGradientBand(bandWidth,
 			bandHeight, vertical, fromRGB, toRGB, bitResolution, bitResolution, bitResolution);
@@ -3430,14 +3432,14 @@ private void fillGradientRectangleWithBands(int x, int y, int width, int height,
 	Image bandImage = new Image(data.device, bandProvider);
 	try {
 		if (band.width == 1 || band.height == 1) {
-			drawGradientBand(bandImage, x, y, width, height);
+			drawGradientBandInPixels(bandImage, x, y, width, height);
 		} else if (vertical) {
 			for (int dx = 0; dx < width; dx += band.width) {
-				drawGradientBand(bandImage, dx + x, y, Math.min(width - dx, band.width), band.height);
+				drawGradientBandInPixels(bandImage, dx + x, y, Math.min(width - dx, band.width), band.height);
 			}
 		} else {
 			for (int dy = 0; dy < height; dy += band.height) {
-				drawGradientBand(bandImage, x, dy + y, band.width, Math.min(height - dy, band.height));
+				drawGradientBandInPixels(bandImage, x, dy + y, band.width, Math.min(height - dy, band.height));
 			}
 		}
 	} finally {
@@ -3448,16 +3450,11 @@ private void fillGradientRectangleWithBands(int x, int y, int width, int height,
 /**
  * Draws one band of a gradient. The drawing is part of the enclosing gradient operation, which
  * recreates its bands whenever it is applied, so it is not recorded as an operation of its own.
+ * The band keeps the pixel bounds the gradient fill computed, so that neither a gap nor an
+ * overlap can arise from converting them to points and back.
  */
-private void drawGradientBand(Image bandImage, int x, int y, int width, int height) {
-	int zoom = getZoom();
-	int xInPoints = DPIUtil.pixelToPoint(x, zoom);
-	int yInPoints = DPIUtil.pixelToPoint(y, zoom);
-	// converting the ends instead of the extents keeps adjacent bands free of gaps
-	Rectangle destination = new Rectangle(xInPoints, yInPoints, DPIUtil.pixelToPoint(x + width, zoom) - xInPoints,
-			DPIUtil.pixelToPoint(y + height, zoom) - yInPoints);
-	if (destination.width == 0 || destination.height == 0) return;
-	drawScaledImage(bandImage, destination);
+private void drawGradientBandInPixels(Image bandImage, int x, int y, int width, int height) {
+	drawScaledImageInPixels(bandImage, new Rectangle(x, y, width, height));
 }
 
 /**
