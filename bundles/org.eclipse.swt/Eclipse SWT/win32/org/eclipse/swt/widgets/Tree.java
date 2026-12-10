@@ -446,6 +446,14 @@ private void extendToRow (RECT rect, RECT clientRect) {
 	}
 }
 
+/*
+* Windows sets the disabled color into the HDC of a disabled tree,
+* so a custom background has to be used explicitly.
+*/
+int getItemBackgroundPixel (long hDC) {
+	return !OS.IsWindowEnabled (handle) && hasCustomBackground () ? getBackgroundPixel () : OS.GetBkColor (hDC);
+}
+
 LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 	if (ignoreCustomDraw) return null;
 	if (nmcd.left == nmcd.right) return new LRESULT (OS.CDRF_DODEFAULT);
@@ -663,7 +671,7 @@ LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 						GCData data = new GCData ();
 						data.device = display;
 						data.foreground = OS.GetTextColor (hDC);
-						data.background = OS.GetBkColor (hDC);
+						data.background = getItemBackgroundPixel (hDC);
 						if (!selected || (style & SWT.FULL_SELECTION) == 0) {
 							if (clrText != -1) data.foreground = clrText;
 							if (clrTextBk != -1) data.background = clrTextBk;
@@ -860,7 +868,7 @@ LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 				data.device = display;
 				data.font = item.getFont (index);
 				data.foreground = OS.GetTextColor (hDC);
-				data.background = OS.GetBkColor (hDC);
+				data.background = getItemBackgroundPixel (hDC);
 				if (selected && (style & SWT.FULL_SELECTION) != 0) {
 					if (selectionForeground != -1) data.foreground = selectionForeground;
 				} else {
@@ -1067,7 +1075,7 @@ LRESULT CDDS_ITEMPREPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 			if (clrSortBk != -1) {
 				drawBackground (hDC, cellRect, clrSortBk, 0, 0);
 			} else {
-				if (OS.IsWindowEnabled (handle) || findImageControl () != null) {
+				if (OS.IsWindowEnabled (handle) || findImageControl () != null || hasCustomBackground ()) {
 					drawBackground (hDC, rect);
 				} else {
 					fillBackground (hDC, OS.GetBkColor (hDC), rect);
@@ -1081,7 +1089,7 @@ LRESULT CDDS_ITEMPREPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 			} else {
 				data.foreground = OS.GetTextColor (hDC);
 			}
-			data.background = OS.GetBkColor (hDC);
+			data.background = getItemBackgroundPixel (hDC);
 			if (!selected) {
 				if (clrText != -1) data.foreground = clrText;
 				if (clrTextBk != -1) data.background = clrTextBk;
