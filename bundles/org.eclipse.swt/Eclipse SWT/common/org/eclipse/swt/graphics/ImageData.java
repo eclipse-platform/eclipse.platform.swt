@@ -17,7 +17,6 @@ package org.eclipse.swt.graphics;
 import java.io.*;
 
 import org.eclipse.swt.*;
-import org.eclipse.swt.internal.*;
 
 /**
  * Instances of this class are device-independent descriptions
@@ -2585,62 +2584,6 @@ static void buildDitheredGradientChannel(int from, int to, int steps,
 			val += inc;
 		}
 	}
-}
-
-/**
- * Renders a gradient onto a GC.
- * <p>
- * This is a GC helper.
- * </p>
- *
- * @param gc the GC to render the gradient onto
- * @param device the device the GC belongs to
- * @param x the top-left x coordinate of the region to be filled
- * @param y the top-left y coordinate of the region to be filled
- * @param width the width of the region to be filled
- * @param height the height of the region to be filled
- * @param vertical if true sweeps from top to bottom, else
- *        sweeps from left to right
- * @param fromRGB the color to start with
- * @param toRGB the color to end with
- * @param redBits the number of significant red bits, 0 for palette modes
- * @param greenBits the number of significant green bits, 0 for palette modes
- * @param blueBits the number of significant blue bits, 0 for palette modes
- * @param zoom the zoom of gc drawer used
- */
-static void fillGradientRectangle(GC gc, Device device,
-	int x, int y, int width, int height, boolean vertical,
-	RGB fromRGB, RGB toRGB,
-	int redBits, int greenBits, int blueBits, int zoom) {
-	/* Create the bitmap and tile it */
-
-	ImageDataAtSizeProvider imageDataAtSizeProvider = (imageWidth, imageHeight) -> {
-		return createGradientBand(imageWidth, imageHeight, vertical, fromRGB, toRGB, redBits, greenBits,
-				blueBits);
-	};
-	Image image = new Image(device, imageDataAtSizeProvider);
-	ImageData band = image.getImageData(zoom);
-	if ((band.width == 1) || (band.height == 1)) {
-		gc.drawImage(image, DPIUtil.pixelToPoint(x, zoom), DPIUtil.pixelToPoint(y, zoom),
-				DPIUtil.pixelToPoint(width, zoom), DPIUtil.pixelToPoint(height, zoom));
-		} else {
-		if (vertical) {
-			for (int dx = 0; dx < width; dx += band.width) {
-				int blitWidth = width - dx;
-				if (blitWidth > band.width) blitWidth = band.width;
-				gc.drawImage(image, DPIUtil.pixelToPoint(dx + x, zoom), DPIUtil.pixelToPoint(y, zoom),
-						DPIUtil.pixelToPoint(blitWidth, zoom), DPIUtil.pixelToPoint(band.height, zoom));
-				}
-		} else {
-			for (int dy = 0; dy < height; dy += band.height) {
-				int blitHeight = height - dy;
-				if (blitHeight > band.height) blitHeight = band.height;
-				gc.drawImage(image, DPIUtil.pixelToPoint(x, zoom), DPIUtil.pixelToPoint(dy + y, zoom),
-						DPIUtil.pixelToPoint(band.width, zoom), DPIUtil.pixelToPoint(blitHeight, zoom));
-				}
-		}
-	}
-	image.dispose();
 }
 
 }
