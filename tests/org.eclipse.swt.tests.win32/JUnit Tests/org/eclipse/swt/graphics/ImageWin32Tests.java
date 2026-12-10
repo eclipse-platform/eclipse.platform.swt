@@ -161,6 +161,42 @@ public class ImageWin32Tests {
 		}
 	}
 
+	@ParameterizedTest
+	@ValueSource(booleans = { true, false })
+	public void test_gradientDrawnInXorModeIsPreservedAtAnotherZoom(boolean vertical) {
+		int width = 10;
+		int height = 10;
+		Color white = display.getSystemColor(SWT.COLOR_WHITE);
+		Image image = new Image(display, width, height);
+		GC gc = new GC(image);
+		try {
+			gc.setBackground(white);
+			gc.fillRectangle(0, 0, width, height);
+			gc.setForeground(display.getSystemColor(SWT.COLOR_RED));
+			gc.setBackground(display.getSystemColor(SWT.COLOR_BLUE));
+			gc.setXORMode(true);
+			gc.fillGradientRectangle(0, 0, width, height, vertical);
+
+			ImageData dataAtOtherZoom = image.getImageData(2 * DPIUtil.getDeviceZoom());
+
+			int lastIndexAlongGradient = (vertical ? dataAtOtherZoom.height : dataAtOtherZoom.width) - 1;
+			for (int index = 0; index <= lastIndexAlongGradient; index++) {
+				assertNotEquals(white.getRGB(), getRGBAlongGradient(dataAtOtherZoom, index, vertical),
+						"The gradient must cover the whole rectangle at another zoom");
+			}
+			assertNotEquals(getRGBAlongGradient(dataAtOtherZoom, 0, vertical),
+					getRGBAlongGradient(dataAtOtherZoom, lastIndexAlongGradient, vertical),
+					"The gradient must still progress at another zoom");
+		} finally {
+			gc.dispose();
+			image.dispose();
+		}
+	}
+
+	private RGB getRGBAlongGradient(ImageData imageData, int index, boolean vertical) {
+		return vertical ? getRGBAtPixel(imageData, 0, index) : getRGBAtPixel(imageData, index, 0);
+	}
+
 	@Test
 	public void testDisposeDrawnImageBeforeRequestingTargetForOtherZoom() {
 		Color imageColor = display.getSystemColor(SWT.COLOR_RED);
