@@ -1717,7 +1717,9 @@ public String toString () {
 public static void drawAtSize(GC gc, ImageData imageData, int width, int height) {
 	StrictChecks.runWithStrictChecksDisabled(() -> {
 		Image imageToDraw = new Image(gc.device, (ImageDataProvider) _ -> imageData);
-		gc.drawImage(imageToDraw, 0, 0, imageData.width, imageData.height,
+		// imageToDraw holds imageData at the device zoom, so its source rectangle is in points of that zoom
+		Rectangle source = imageToDraw.getBounds();
+		gc.drawImage(imageToDraw, 0, 0, source.width, source.height,
 				/*
 				 * E.g. destWidth here is effectively DPIUtil.autoScaleDown (scaledWidth), but
 				 * avoiding rounding errors. Nevertheless, we still have some rounding errors
