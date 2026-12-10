@@ -1646,6 +1646,15 @@ void setStyleRanges (int[] newRanges, StyleRange[] newStyles) {
 		hasLinks = false;
 		return;
 	}
+	// Unchanged lines can reuse their layouts without calling getStyleRange().
+	if (!hasLinks) {
+		for (StyleRange style : newStyles) {
+			if (style.underline && style.underlineStyle == SWT.UNDERLINE_LINK) {
+				hasLinks = true;
+				break;
+			}
+		}
+	}
 	if (newRanges == null) {
 		newRanges = new int[newStyles.length << 1];
 		StyleRange[] tmpStyles = new StyleRange[newStyles.length];
