@@ -109,6 +109,42 @@ public class ImageWin32Tests {
 		}
 	}
 
+	@Test
+	public void testDrawingAfterPaintingReachesTheHandleTheGCDrawsInto() {
+		int baseZoom = DPIUtil.getDeviceZoom();
+		int otherZoom = 2 * baseZoom;
+		Color firstColor = display.getSystemColor(SWT.COLOR_RED);
+		Color secondColor = display.getSystemColor(SWT.COLOR_BLUE);
+		Image image = new Image(display, 10, 10);
+		GC gc = new GC(image);
+		Image paintTarget = new Image(display, 10, 10);
+		GC paintTargetGc = new GC(paintTarget);
+		try {
+			fillImageThroughGc(gc, image, firstColor);
+			// creates the handle for the other zoom, on which the GC continues to draw
+			image.getImageData(otherZoom);
+			// paints from the base zoom handle, which must not become the GC's target
+			paintTargetGc.drawImage(image, 0, 0);
+			assertEquals(firstColor.getRGB(), getRGBAtPixel(paintTarget.getImageData(baseZoom), 0, 0),
+					"The paint must transfer what has been drawn so far");
+
+			fillImageThroughGc(gc, image, secondColor);
+
+			assertEquals(secondColor.getRGB(), getRGBAtPixel(image.getImageData(otherZoom), 0, 0),
+					"Drawing after the image has been painted must reach the handle the GC draws into");
+		} finally {
+			paintTargetGc.dispose();
+			paintTarget.dispose();
+			gc.dispose();
+			image.dispose();
+		}
+	}
+
+	private static void fillImageThroughGc(GC gc, Image image, Color fillColor) {
+		gc.setBackground(fillColor);
+		gc.fillRectangle(image.getBounds());
+	}
+
 	private Image createImageOfSizeOne(Color imageColor) {
 		Image imageToDraw = new Image (display, 1, 1);
 		GC imageToDrawGc = new GC(imageToDraw);
