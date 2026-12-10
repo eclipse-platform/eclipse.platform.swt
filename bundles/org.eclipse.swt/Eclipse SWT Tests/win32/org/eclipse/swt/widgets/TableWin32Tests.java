@@ -25,8 +25,8 @@ import org.junit.jupiter.api.extension.*;
 
 /**
  * Pins Win32-specific behavior of a {@link Table}: how it paints an unfocused
- * selection in the dark theme, where it places its rows and how it handles zoom
- * changes.
+ * selection in the dark theme, where it places its rows, how it handles zoom
+ * changes and when it suppresses drawing natively.
  */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
 class TableWin32Tests {
@@ -149,6 +149,60 @@ class TableWin32Tests {
 			otherShell.dispose();
 			image.dispose();
 		}
+	}
+
+	@Test
+	public void test_suppressDrawingOfOrdinaryTable() {
+		openTable(SWT.NONE, 1);
+		table.setHeaderVisible(true);
+		processEvents();
+		assertNotEquals(0, OS.GetWindowLong(table.hwndHeader, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing of the header is already suppressed before the test starts");
+
+		table.setRedraw(false);
+
+		assertEquals(0, OS.GetWindowLong(table.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing of the table has not been suppressed natively");
+		assertEquals(0, OS.GetWindowLong(table.hwndHeader, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing of the header has not been suppressed natively");
+
+		table.setRedraw(true);
+
+		assertNotEquals(0, OS.GetWindowLong(table.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing of the table is still suppressed after it has been turned on again");
+		assertNotEquals(0, OS.GetWindowLong(table.hwndHeader, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing of the header is still suppressed after it has been turned on again");
+	}
+
+	@Test
+	public void test_suppressDrawingUntilTheOutermostRequestIsBalanced() {
+		openTable(SWT.NONE, 1);
+
+		table.setRedraw(false);
+		table.setRedraw(false);
+		table.setRedraw(true);
+
+		assertEquals(0, OS.GetWindowLong(table.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing has been turned on although the redraw requests are not balanced yet");
+
+		table.setRedraw(true);
+
+		assertNotEquals(0, OS.GetWindowLong(table.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Drawing is still suppressed after the redraw requests have been balanced");
+	}
+
+	@Test
+	public void test_keepHiddenTableHiddenWhileDrawingIsSuppressed() {
+		openTable(SWT.NONE, 1);
+		table.setVisible(false);
+		processEvents();
+
+		table.setRedraw(false);
+		table.setRedraw(true);
+
+		assertEquals(0, OS.GetWindowLong(table.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
+				"Table has been made visible by turning drawing off and on again");
+		assertFalse(table.isVisible(), "Table is reported as visible although it is hidden");
 	}
 
 	private void processEvents() {

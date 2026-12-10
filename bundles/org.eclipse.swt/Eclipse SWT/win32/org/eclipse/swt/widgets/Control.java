@@ -3831,7 +3831,8 @@ public void setRedraw (boolean redraw) {
 	 *
 	 * https://github.com/eclipse-platform/eclipse.platform.swt/issues/1122
 	 */
-	if (!redraw && (ignoredRedrawCount > 0 || (drawCount == 0 && embedsWin32Control ()))) {
+	if (!redraw && (ignoredRedrawCount > 0
+			|| (drawCount == 0 && exemptsEmbeddedWin32ControlFromRedrawSuppression ()))) {
 		ignoredRedrawCount++;
 		return;
 	}
@@ -3857,26 +3858,53 @@ public void setRedraw (boolean redraw) {
 		if ((bits & OS.WS_VISIBLE) == 0) state |= HIDDEN;
 	}
 	if (redraw) {
-		if (--drawCount == 0) {
-			long topHandle = topHandle ();
-			OS.SendMessage (topHandle, OS.WM_SETREDRAW, 1, 0);
-			if (handle != topHandle) OS.SendMessage (handle, OS.WM_SETREDRAW, 1, 0);
-			if ((state & HIDDEN) != 0) {
-				state &= ~HIDDEN;
-				OS.ShowWindow (topHandle, OS.SW_HIDE);
-				if (handle != topHandle) OS.ShowWindow (handle, OS.SW_HIDE);
-			} else {
-				int flags = OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
-				OS.RedrawWindow (topHandle, null, 0, flags);
-			}
-		}
+		if (--drawCount == 0) enableNativeDrawing ();
 	} else {
-		if (drawCount++ == 0) {
-			long topHandle = topHandle ();
-			OS.SendMessage (topHandle, OS.WM_SETREDRAW, 0, 0);
-			if (handle != topHandle) OS.SendMessage (handle, OS.WM_SETREDRAW, 0, 0);
-		}
+		if (drawCount++ == 0) disableNativeDrawing ();
 	}
+}
+
+/**
+ * Whether drawing stays on for this control because it embeds a native Win32
+ * control whose renderer would repaint its whole area once drawing is turned
+ * back on.
+ */
+boolean exemptsEmbeddedWin32ControlFromRedrawSuppression () {
+	return embedsWin32Control ();
+}
+
+/**
+ * Turns drawing of the native controls this control consists of back on and
+ * repaints them. Called when the outermost redraw request is balanced, so that
+ * subclasses can extend it by the native controls they add. The repaint comes
+ * last and reaches visible windows only, so an override turns its own controls
+ * back on before it calls super.
+ */
+void enableNativeDrawing () {
+	long topHandle = topHandle ();
+	OS.SendMessage (topHandle, OS.WM_SETREDRAW, 1, 0);
+	if (handle != topHandle) OS.SendMessage (handle, OS.WM_SETREDRAW, 1, 0);
+	if ((state & HIDDEN) != 0) {
+		state &= ~HIDDEN;
+		OS.ShowWindow (topHandle, OS.SW_HIDE);
+		if (handle != topHandle) OS.ShowWindow (handle, OS.SW_HIDE);
+	} else {
+		int flags = OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
+		OS.RedrawWindow (topHandle, null, 0, flags);
+	}
+}
+
+/**
+ * Turns drawing of the native controls this control consists of off. Called
+ * when drawing is suppressed for the first time and the suppression is not
+ * skipped, so that subclasses can extend it by the native controls they add.
+ * Nothing is repainted here, so an override may turn its own controls off
+ * before or after it calls super.
+ */
+void disableNativeDrawing () {
+	long topHandle = topHandle ();
+	OS.SendMessage (topHandle, OS.WM_SETREDRAW, 0, 0);
+	if (handle != topHandle) OS.SendMessage (handle, OS.WM_SETREDRAW, 0, 0);
 }
 
 private boolean embedsWin32Control () {
