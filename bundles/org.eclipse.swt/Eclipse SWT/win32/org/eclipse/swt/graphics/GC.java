@@ -1597,29 +1597,36 @@ private void drawBitmap(Image srcImage, ImageHandle imageHandle, int srcX, int s
 			srcWidth == destWidth && destWidth == imgWidth &&
 			srcHeight == destHeight && destHeight == imgHeight;
 	}
-	boolean mustRestore = false;
+	long hMemGCBitmap = 0;
 	GC memGC = srcImage.memGC;
 	if (memGC != null && !memGC.isDisposed()) {
 		memGC.flush();
-		mustRestore = true;
 		GCData data = memGC.data;
 		if (data.hNullBitmap != 0) {
-			OS.SelectObject(memGC.handle, data.hNullBitmap);
-			data.hNullBitmap = 0;
+			// Remember the bitmap the memory GC draws into: that one has to go back
+			// into its device context, which need not be the one drawn from here.
+			long takenOutBitmap = OS.SelectObject(memGC.handle, data.hNullBitmap);
+			if (takenOutBitmap != 0) {
+				hMemGCBitmap = takenOutBitmap;
+				data.hNullBitmap = 0;
+			}
 		}
 	}
 	boolean isDib = bm.bmBits != 0;
 	int depth = bm.bmPlanes * bm.bmBitsPixel;
-	if (isDib && depth == 32) {
-		drawBitmapAlpha(handle, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight, simple);
-	} else if (imageHandle.transparentPixel() != -1) {
-		drawBitmapTransparent(imageHandle, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight, simple, bm, imgWidth, imgHeight);
-	} else {
-		drawBitmapColor(handle, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight, simple);
-	}
-	if (mustRestore) {
-		long hOldBitmap = OS.SelectObject(memGC.handle, handle);
-		memGC.data.hNullBitmap = hOldBitmap;
+	try {
+		if (isDib && depth == 32) {
+			drawBitmapAlpha(handle, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight, simple);
+		} else if (imageHandle.transparentPixel() != -1) {
+			drawBitmapTransparent(imageHandle, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight, simple, bm, imgWidth, imgHeight);
+		} else {
+			drawBitmapColor(handle, srcX, srcY, srcWidth, srcHeight, destX, destY, destWidth, destHeight, simple);
+		}
+	} finally {
+		// give the bitmap back once the drawing is over, successful or not
+		if (hMemGCBitmap != 0) {
+			memGC.data.hNullBitmap = OS.SelectObject(memGC.handle, hMemGCBitmap);
+		}
 	}
 }
 
