@@ -29,7 +29,9 @@ import java.util.Arrays;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Font;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.ImageGcDrawer;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -372,6 +374,38 @@ public void test_getLocationAtEndIncludesVerticalIndent() {
 		layout.setVerticalIndent(40);
 		assertEquals(layout.getLocation(0, false).y, layout.getLocation(3, false).y);
 	} finally {
+		layout.dispose();
+	}
+}
+
+@Test
+public void test_drawDelimiterSelectionAfterSupplementaryCharacters() {
+	assumeFalse(SwtTestUtil.isWindows, "Windows wraps the test text at a different offset");
+	String emoji = Character.toString(0x1F600);
+	String prefix = emoji.repeat(4) + " aaaaaaaa ";
+	TextLayout layout = new TextLayout(display);
+	Image image = new Image(display, 400, 200);
+	GC gc = new GC(image);
+	try {
+		layout.setText(prefix);
+		int width = layout.getBounds().width;
+		layout.setText(prefix + "bbbbbbbbbbbbbbbb");
+		layout.setWidth(width + 2);
+		assertArrayEquals(new int[] {0, prefix.length(), prefix.length() + 16}, layout.getLineOffsets());
+		gc.setBackground(display.getSystemColor(SWT.COLOR_WHITE));
+		gc.fillRectangle(image.getBounds());
+		Color selection = display.getSystemColor(SWT.COLOR_BLUE);
+		// The first line ends in a soft wrap, so delimiter selection must not paint past it
+		layout.draw(gc, 0, 0, prefix.length(), prefix.length() + 15, null, selection, SWT.DELIMITER_SELECTION);
+		Rectangle firstLine = layout.getLineBounds(0);
+		ImageData data = image.getImageData();
+		int row = firstLine.y + firstLine.height / 2;
+		for (int x = 0; x < data.width; x++) {
+			assertNotEquals(selection.getRGB(), data.palette.getRGB(data.getPixel(x, row)), "selection painted at x=" + x);
+		}
+	} finally {
+		gc.dispose();
+		image.dispose();
 		layout.dispose();
 	}
 }
