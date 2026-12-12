@@ -118,6 +118,7 @@ public class DateTime extends Composite {
 	static final char[] NO_THEME = new char[] {0};
 	static final int MIN_SELECTION_RUN = 4;
 	static final int MIN_CHANNEL_CONTRAST = 64;
+	boolean unthemed, resetFields;
 
 
 /**
@@ -157,10 +158,16 @@ public class DateTime extends Composite {
  */
 public DateTime (Composite parent, int style) {
 	super (parent, checkStyle (style));
-	if ((this.style & SWT.SHORT) != 0) {
-		String buffer = ((this.style & SWT.DATE) != 0) ? getCustomShortDateFormat() : getCustomShortTimeFormat();
+	if ((this.style & SWT.SHORT) != 0) applyFormat ();
+}
+
+void applyFormat () {
+	if ((style & SWT.SHORT) != 0) {
+		String buffer = ((style & SWT.DATE) != 0) ? getCustomShortDateFormat() : getCustomShortTimeFormat();
 		TCHAR lpszFormat = new TCHAR (buffer, true);
 		OS.SendMessage (handle, OS.DTM_SETFORMAT, 0, lpszFormat);
+	} else {
+		OS.SendMessage (handle, OS.DTM_SETFORMAT, 0, 0);
 	}
 }
 
@@ -357,13 +364,21 @@ void applyColors () {
 		// the accent colors of the visual styles would not survive the recoloring
 		OS.SetWindowTheme (handle, NO_THEME, NO_THEME);
 	}
+	unthemed = true;
 }
 
 void updateColors () {
+	boolean wasUnthemed = unthemed;
 	if (useCustomColors ()) {
 		applyColors ();
 	} else {
 		OS.SetWindowTheme (handle, null, null);
+		unthemed = false;
+	}
+	// the preferred size depends on the visual styles, and a narrow drop down drops its calendar button
+	if (unthemed != wasUnthemed) {
+		requestLayout ();
+		resetFields = (style & SWT.CALENDAR) == 0;
 	}
 	OS.RedrawWindow (handle, null, 0, OS.RDW_ERASE | OS.RDW_FRAME | OS.RDW_INVALIDATE);
 }
@@ -1141,6 +1156,17 @@ LRESULT WM_LBUTTONUP (long wParam, long lParam) {
 	if (isDisposed ()) return LRESULT.ZERO;
 	if (doubleClick) sendSelectionEvent (SWT.DefaultSelection);
 	doubleClick = false;
+	return result;
+}
+
+@Override
+LRESULT WM_SIZE (long wParam, long lParam) {
+	LRESULT result = super.WM_SIZE (wParam, lParam);
+	if (!resetFields || isDisposed ()) return result;
+	resetFields = false;
+	if (result == null) result = new LRESULT (callWindowProc (handle, OS.WM_SIZE, wParam, lParam));
+	// fields scrolled while the control was too narrow only scroll back when the format is set again
+	applyFormat ();
 	return result;
 }
 
