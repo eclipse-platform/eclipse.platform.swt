@@ -29,6 +29,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.SWTException;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.layout.FillLayout;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
@@ -1718,6 +1719,70 @@ public void test_Virtual() {
 	}
 	// the "* 3" allows some surplus for platforms that pre-fetch items to improve scrolling performance:
 	assertTrue(dataCounter[0] > visibleCount / 2 && dataCounter[0] <= visibleCount * 3);
+}
+
+@Test
+public void test_setItemCountI_virtualKeepsSelectionAndTopIndex() {
+	Table table = new Table(shell, SWT.VIRTUAL | SWT.MULTI);
+	table.addListener(SWT.SetData, e -> ((TableItem) e.item).setText("item"));
+	table.setSize(200, 200);
+	shell.open();
+	table.setItemCount(1000);
+	table.setSelection(new int[] { 10, 20, 700, 900 });
+	table.setTopIndex(30);
+	int top = table.getTopIndex();
+	List<Event> events = new ArrayList<>();
+	table.addListener(SWT.Selection, events::add);
+
+	// shrinking by 10% or more takes the detached-model path
+	table.setItemCount(800);
+	assertEquals(800, table.getItemCount());
+	assertArrayEquals(new int[] { 10, 20, 700 }, table.getSelectionIndices());
+	assertEquals(top, table.getTopIndex());
+
+	table.setItemCount(2000);
+	assertArrayEquals(new int[] { 10, 20, 700 }, table.getSelectionIndices());
+	assertEquals(top, table.getTopIndex());
+	SwtTestUtil.processEvents();
+	assertTrue(events.isEmpty());
+
+	table.deselectAll();
+	table.setSelection(5);
+	table.setItemCount(100);
+	assertArrayEquals(new int[] { 5 }, table.getSelectionIndices());
+	// no selection count check here: a focused table selects its cursor row when the selected row is removed
+	table.setItemCount(1);
+	SwtTestUtil.processEvents();
+	assertTrue(events.isEmpty());
+
+	// removing the top row keeps the view at the new end instead of jumping to the start
+	table.setItemCount(1000);
+	table.setTopIndex(950);
+	table.setItemCount(800);
+	int newTop = table.getTopIndex();
+	assertTrue(newTop > 0 && newTop < 800, "top index " + newTop);
+}
+
+@Test
+public void test_setItemCountI_virtualNestedSetData() {
+	Table table = new Table(shell, SWT.VIRTUAL);
+	table.setSize(200, 200);
+	boolean[] shrunk = { false };
+	table.addListener(SWT.SetData, e -> {
+		TableItem item = (TableItem) e.item;
+		item.setText("item");
+		if (!shrunk[0] && table.indexOf(item) == 0) {
+			shrunk[0] = true;
+			// a nested SetData callback must not make the outer one look finished
+			table.getItem(500).getText();
+			table.setItemCount(800);
+		}
+	});
+	shell.open();
+	table.setItemCount(1000);
+	SwtTestUtil.processEvents();
+	assertTrue(shrunk[0]);
+	assertEquals(800, table.getItemCount());
 }
 
 @Test
