@@ -1733,7 +1733,18 @@ long gtk_focus_in_event (long widget, long event) {
 	 * An opening menu popover takes the keyboard, which the window sees as losing and
 	 * regaining its focus; restoring the saved focus then would take it out of the menu.
 	 */
-	if (!(GTK.GTK4 && focusInMenu ())) restoreFocus();
+	if (!(GTK.GTK4 && focusInMenu ())) {
+		/*
+		 * GTK gives the focus back to the focus widget of the window by itself. The saved
+		 * focus only has to be restored when it is another control, i.e. when the focus
+		 * was requested while the shell was inactive.
+		 */
+		if (savedFocus != null && savedFocus == display._getFocusControl (this)) {
+			savedFocus = null;
+		} else {
+			restoreFocus ();
+		}
+	}
 	return 0;
 }
 
@@ -1745,6 +1756,18 @@ boolean focusInMenu () {
 	return false;
 }
 
+/**
+ * Remembers the control that has the focus in this shell as the saved focus.
+ * A control that was saved by <code>Control.forceFocus()</code> may not have
+ * the focus any more, because the user can move the focus without it.
+ */
+void saveFocus () {
+	Control control = display._getFocusControl (this);
+	if (control != null && control != this && control.menuShell () == this) {
+		setSavedFocus (control);
+	}
+}
+
 @Override
 long gtk_focus_out_event (long widget, long event) {
 	if (widget != shellHandle) {
@@ -1753,6 +1776,7 @@ long gtk_focus_out_event (long widget, long event) {
 	Display display = this.display;
 	// GTK4: the window was deactivated when a popover took the focus, see popoverFocusChanged()
 	if (GTK.GTK4 && !activated) return 0;
+	saveFocus ();
 	if (!ignoreFocusOut && !ignoreFocusOutAfterGrab) {
 		activated = false;
 		sendEvent (SWT.Deactivate);
