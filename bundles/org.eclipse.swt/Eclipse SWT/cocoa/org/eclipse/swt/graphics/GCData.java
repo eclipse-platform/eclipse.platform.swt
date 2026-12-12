@@ -13,7 +13,6 @@
  *******************************************************************************/
 package org.eclipse.swt.graphics;
 
-
 import org.eclipse.swt.*;
 import org.eclipse.swt.internal.cocoa.*;
 
@@ -26,14 +25,16 @@ import org.eclipse.swt.internal.cocoa.*;
  * within the packages provided by SWT. It is not available on all
  * platforms, and should never be called from application code.
  * </p>
- * @see <a href="https://eclipse.dev/eclipse/swt/">Sample code and further information</a>
+ * 
+ * @see <a href="https://eclipse.dev/eclipse/swt/">Sample code and further
+ *      information</a>
  * @noreference This class is not intended to be referenced by clients
  */
 public final class GCData {
 	public Device device;
 	public int style, state = -1;
 
-	public double [] foreground, background;
+	public double[] foreground, background;
 	public Pattern foregroundPattern;
 	public Pattern backgroundPattern;
 	public Font font;
@@ -71,6 +72,8 @@ public final class GCData {
 	public long visibleRgn;
 	/** @noreference This field is not intended to be referenced by clients. */
 	public NSView view;
+	/** @noreference This field is not intended to be referenced by clients. */
+	public NSWindow window;
 	/** @noreference This field is not intended to be referenced by clients. */
 	public NSSize size;
 	public Thread thread;
