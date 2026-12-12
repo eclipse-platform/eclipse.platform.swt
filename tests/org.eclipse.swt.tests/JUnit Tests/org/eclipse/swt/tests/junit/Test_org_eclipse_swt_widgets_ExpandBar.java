@@ -18,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,9 @@ import org.eclipse.swt.events.ExpandListener;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.ExpandBar;
 import org.eclipse.swt.widgets.ExpandItem;
+import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -266,6 +269,51 @@ public void test_consistency_DragDetect () {
 	List<String> events = new ArrayList<>();
 	createExpandBar(events);
 	consistencyEvent(30, 20, 50, 20, ConsistencyUtility.MOUSE_DRAG, events);
+}
+
+@Test
+@Tag("gtk4-wayland-todo")
+public void test_focusEventsOnForceFocus() {
+	Text text = new Text(shell, SWT.SINGLE);
+	new ExpandItem(expandBar, SWT.NONE).setHeight(20);
+	List<Integer> events = new ArrayList<>();
+	expandBar.addListener(SWT.FocusIn, e -> events.add(e.type));
+	expandBar.addListener(SWT.FocusOut, e -> events.add(e.type));
+	SwtTestUtil.waitShellActivate(shell::open, shell);
+
+	expandBar.forceFocus();
+	SwtTestUtil.processEvents();
+	assumeTrue(expandBar.isFocusControl(), "focus not granted in this environment");
+	assertEquals(List.of(SWT.FocusIn), events);
+
+	text.forceFocus();
+	SwtTestUtil.processEvents();
+	assertEquals(List.of(SWT.FocusIn, SWT.FocusOut), events);
+}
+
+@Test
+@Tag("gtk4-wayland-todo")
+public void test_noFocusEventsWhenMovingBetweenItems() {
+	new ExpandItem(expandBar, SWT.NONE).setHeight(20);
+	new ExpandItem(expandBar, SWT.NONE).setHeight(20);
+	List<Integer> events = new ArrayList<>();
+	expandBar.addListener(SWT.FocusIn, e -> events.add(e.type));
+	expandBar.addListener(SWT.FocusOut, e -> events.add(e.type));
+	SwtTestUtil.waitShellActivate(shell::open, shell);
+
+	expandBar.forceFocus();
+	SwtTestUtil.processEvents();
+	assumeTrue(expandBar.isFocusControl(), "focus not granted in this environment");
+
+	Event event = new Event();
+	event.type = SWT.KeyDown;
+	event.keyCode = SWT.ARROW_DOWN;
+	assumeTrue(shell.getDisplay().post(event), "Display.post is not supported in this environment");
+	event.type = SWT.KeyUp;
+	shell.getDisplay().post(event);
+	SwtTestUtil.processEvents();
+	assertTrue(expandBar.isFocusControl());
+	assertEquals(List.of(SWT.FocusIn), events);
 }
 
 /* custom */

@@ -51,6 +51,8 @@ import org.eclipse.swt.internal.gtk4.*;
 public class ExpandBar extends Composite {
 	ExpandItem [] items;
 	ExpandItem lastFocus;
+	/** Set while the focus moves from one item to another, the bar keeps the focus then. */
+	boolean itemFocusMove;
 	int itemCount;
 	int spacing;
 
