@@ -106,6 +106,8 @@ public abstract class Control extends Widget implements Drawable {
 	Point lastInput = new Point(0, 0);
 
 	LinkedList <Event> dragDetectionQueue;
+	/* Press position of a drag that X11 detects from motion events instead of blocking the press */
+	Point motionDragStart;
 	/* The first, delayed MouseDown of dragDetectionQueue was sent before a MouseDoubleClick */
 	private boolean dragDetectionMouseDownSent;
 
@@ -2861,6 +2863,20 @@ boolean imShouldFilter (long event) {
 	return true;
 }
 
+boolean sendMotionDrag (long event, int x, int y) {
+	Point start = motionDragStart;
+	int [] eventState = new int [1];
+	GDK.gdk_event_get_state(event, eventState);
+	if ((eventState[0] & GDK.GDK_BUTTON1_MASK) == 0 || (state & DRAG_DETECT) == 0 || !wantDragDropDetection ()) {
+		motionDragStart = null;
+		return false;
+	}
+	if (!GTK3.gtk_drag_check_threshold (handle, start.x, start.y, x, y)) return false;
+	motionDragStart = null;
+	// report the state of the press, as the blocking detection does, without the held button
+	return sendDragEvent (1, eventState[0] & ~GDK.GDK_BUTTON1_MASK, start.x, start.y, false);
+}
+
 boolean filterKey (long event) {
 	long imHandle = imHandle ();
 	if (imHandle != 0) {
@@ -3561,6 +3577,7 @@ boolean wantDragDropDetection () {
 
 long gtk3_button_press_event (long widget, long event, boolean sendMouseDown) {
 	mouseDown = true;
+	motionDragStart = null;
 
 	double [] eventX = new double [1];
 	double [] eventY = new double [1];
@@ -3659,6 +3676,7 @@ long gtk3_button_press_event (long widget, long event, boolean sendMouseDown) {
 @Override
 long gtk3_button_release_event (long widget, long event) {
 	mouseDown = false;
+	motionDragStart = null;
 
 	double[] eventX = new double[1];
 	double[] eventY = new double[1];
@@ -4023,6 +4041,8 @@ void gtk4_focus_window_event(long handle, long event) {
 
 @Override
 long gtk_focus_out_event (long widget, long event) {
+	// a release that goes to another window, such as a dialog opened on press, must not leave the drag pending
+	motionDragStart = null;
 	// widget could be disposed at this point
 	if (handle != 0) imFocusOut ();
 	return 0;
@@ -4056,6 +4076,11 @@ boolean gtk4_key_press_event(long controller, int keyval, int keycode, int state
 long gtk3_key_press_event (long widget, long event) {
 	int [] eventKeyval = new int [1];
 	GDK.gdk_event_get_keyval(event, eventKeyval);
+	if (eventKeyval[0] == GDK.GDK_Escape && motionDragStart != null) {
+		// Escape cancels the pending drag, as the X11 detection loop that swallowed the key did
+		motionDragStart = null;
+		return 1;
+	}
 
 	if (!hasFocus ()) {
 		/*
@@ -4210,6 +4235,8 @@ long gtk3_motion_notify_event (long widget, long event) {
 	lastInput.x = (int)eventX[0];
 	lastInput.y = (int)eventY[0];
 	if (containedInRegion(lastInput.x, lastInput.y)) return 0;
+
+	if (motionDragStart != null && (sendMotionDrag (event, (int) eventX[0], (int) eventY[0]) || isDisposed ())) return 1;
 
 	// See comment in #dragDetect()
 	if ((dragDetectionQueue != null) && OS.isWayland()) {

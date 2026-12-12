@@ -1172,6 +1172,11 @@ boolean dragDetect (int x, int y, boolean filter, boolean dragOnTimeout, boolean
 			} else {
 				return false;
 			}
+			if (!selected) {
+				// Let GTK select the row now, since blocking here would delay that until the release
+				motionDragStart = new Point (x, y);
+				return false;
+			}
 		}
 		boolean dragDetect = super.dragDetect (x, y, filter, false, consume);
 		if (dragDetect && selected && consume != null) consume [0] = true;
@@ -2296,6 +2301,8 @@ void sendTreeDefaultSelection() {
 
 @Override
 long gtk3_button_release_event (long widget, long event) {
+	// the early returns below skip the cleanup in Control
+	motionDragStart = null;
 	double [] eventX = new double [1];
 	double [] eventY = new double [1];
 	GDK.gdk_event_get_coords(event, eventX, eventY);
