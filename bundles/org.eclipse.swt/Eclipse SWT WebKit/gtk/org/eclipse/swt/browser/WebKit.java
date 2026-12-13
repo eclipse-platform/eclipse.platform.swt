@@ -105,6 +105,8 @@ class WebKit extends WebBrowser {
 
 	boolean ignoreDispose;
 	boolean tlsError;
+	/** GTK4 only: onResize() queued a redrawAncestors() tick callback that did not run yet */
+	boolean redrawAncestorsPending;
 	long tlsErrorCertificate;
 	String tlsErrorUriString;
 	URI tlsErrorUri;
@@ -194,6 +196,7 @@ class WebKit extends WebBrowser {
 	static final int WIDGET_EVENT = 15; // Used for events like keyboard/mouse input. See Bug 528549 and Bug 533833.
 	static final int LOAD_FAILED_TLS = 16;
 	static final int WEB_PROCESS_TERMINATED = 17;
+	static final int REDRAW_ANCESTORS = 18;
 
 	static final String KEY_CHECK_SUBWINDOW = "org.eclipse.swt.internal.control.checksubwindow"; //$NON-NLS-1$
 
@@ -734,6 +737,7 @@ long webViewProc (long handle, long arg0, long user_data) {
 		case NOTIFY_TITLE: return webkit_notify_title (handle, arg0);
 		case AUTHENTICATE: return webkit_authenticate (handle, arg0);
 		case WEB_PROCESS_TERMINATED: return webkit_web_process_terminated (handle, (int) arg0);
+		case REDRAW_ANCESTORS: return redrawAncestors (handle);
 		default: return 0;
 	}
 }
@@ -1798,6 +1802,27 @@ void onResize (Event e) {
 	if (webView == 0)
 		return;
 	GTK.gtk_widget_set_size_request (webView, rect.width, rect.height);
+	if (GTK.GTK4 && !redrawAncestorsPending) {
+		/*
+		 * A resize during drawing, e.g. from the layout CTabFolder runs in its
+		 * Paint listener, makes GTK skip drawing an ancestor of the webView that
+		 * still waits for its allocation. GTK leaves that ancestor marked as
+		 * needing a redraw, and later redraws of the webView stop there, so the
+		 * page is never shown. GTK ignores redraws queued while it draws, so
+		 * queue a redraw of every ancestor at the start of the next frame.
+		 */
+		redrawAncestorsPending = true;
+		GTK4.gtk_widget_add_tick_callback(webView, Proc3.getAddress(), REDRAW_ANCESTORS, 0);
+	}
+}
+
+/** GTK4 only: tick callback queued by onResize(), runs once. */
+long redrawAncestors (long webView) {
+	redrawAncestorsPending = false;
+	for (long widget = GTK.gtk_widget_get_parent(webView); widget != 0; widget = GTK.gtk_widget_get_parent(widget)) {
+		GTK.gtk_widget_queue_draw(widget);
+	}
+	return 0; // G_SOURCE_REMOVE
 }
 
 void openDownloadWindow (final long webkitDownload, final String suggested_filename) {
