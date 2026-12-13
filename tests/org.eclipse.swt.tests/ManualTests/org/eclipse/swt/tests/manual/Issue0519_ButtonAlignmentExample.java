@@ -36,7 +36,7 @@ public class Issue0519_ButtonAlignmentExample {
 		Button enabledCheckbox = new Button(shell, SWT.CHECK);
 		enabledCheckbox.setText("Enable");
 		enabledCheckbox.setSelection(true);
-		enabledCheckbox.addListener(SWT.Selection, event -> {
+		enabledCheckbox.addListener(SWT.Selection, _ -> {
 			boolean enabled = enabledCheckbox.getSelection();
 			btnRight.setEnabled(enabled);
 			btnLeft.setEnabled(enabled);

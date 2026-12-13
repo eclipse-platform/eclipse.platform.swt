@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2009 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -265,8 +265,7 @@ static int decodeLZW(byte[] src, byte[] dest, int offsetDest) {
 }
 
 static int decodeDeflate(byte[] src, byte[] dest, int offsetDest) {
-	Inflater inflater = new Inflater();
-	try {
+	try (Inflater inflater = new Inflater()) {
 		inflater.setInput(src);
 		int destIndex = offsetDest;
 		while (destIndex < dest.length && !inflater.finished()) {
@@ -278,8 +277,6 @@ static int decodeDeflate(byte[] src, byte[] dest, int offsetDest) {
 	} catch (DataFormatException e) {
 		SWT.error(SWT.ERROR_INVALID_IMAGE, e);
 		return 0;
-	} finally {
-		inflater.end();
 	}
 }
 

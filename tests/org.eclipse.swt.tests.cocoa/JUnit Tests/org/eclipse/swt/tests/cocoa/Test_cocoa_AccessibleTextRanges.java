@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test;
  * Queries text attributes with ranges and indexes past the end of the text,
  * which accessibility clients such as VoiceOver send.
  */
+@SuppressWarnings("restriction")
 public class Test_cocoa_AccessibleTextRanges {
 
 	private Shell shell;
