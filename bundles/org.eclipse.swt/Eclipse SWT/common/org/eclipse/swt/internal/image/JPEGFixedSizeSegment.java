@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2011 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -21,10 +21,6 @@ abstract class JPEGFixedSizeSegment extends JPEGSegment {
 	public JPEGFixedSizeSegment() {
 		reference = new byte[fixedSize()];
 		setSegmentMarker(signature());
-	}
-
-	public JPEGFixedSizeSegment(byte[] reference) {
-		super(reference);
 	}
 
 	public JPEGFixedSizeSegment(LEDataInputStream byteStream) {
