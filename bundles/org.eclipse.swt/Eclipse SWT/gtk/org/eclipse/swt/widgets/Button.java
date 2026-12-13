@@ -750,6 +750,16 @@ void releaseWidget() {
 
 	if (GTK.GTK4) {
 		if (boxHandle != 0) GTK.gtk_widget_unparent(boxHandle);
+		/*
+		* GtkWindow holds no reference on its default widget and only clears it
+		* after the next frame when the widget is unparented. Clear it now, as
+		* destroyWidget() frees the button and the window would keep a dangling
+		* pointer until then.
+		*/
+		long root = GTK4.gtk_widget_get_root(handle);
+		if (root != 0 && GTK.gtk_window_get_default_widget(root) == handle) {
+			GTK4.gtk_window_set_default_widget(root, 0);
+		}
 	}
 
 	// Release reference to hidden GtkCheckButton that allows for SWT.RADIO behavior

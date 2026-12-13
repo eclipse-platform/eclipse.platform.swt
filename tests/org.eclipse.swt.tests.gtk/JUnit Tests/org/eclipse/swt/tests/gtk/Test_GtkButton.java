@@ -10,6 +10,7 @@
  *******************************************************************************/
 package org.eclipse.swt.tests.gtk;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -20,6 +21,8 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.internal.gtk.GTK;
+import org.eclipse.swt.internal.gtk4.GTK4;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Display;
@@ -28,6 +31,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("restriction")
 public class Test_GtkButton {
 
 	private Display display;
@@ -96,6 +100,28 @@ public class Test_GtkButton {
 			assertTrue(redPixels < data.width * data.height / 2,
 					"Indicator painted over in " + button + ", red pixels: " + redPixels);
 		}
+	}
+
+	@Test
+	public void test_dispose_clearsWindowDefault() {
+		assumeTrue(GTK.GTK4, "GTK3 clears the window default when the button is destroyed");
+		Button button = new Button(shell, SWT.PUSH);
+		shell.setDefaultButton(button);
+		long window = GTK4.gtk_widget_get_root(button.handle);
+		assertEquals(button.handle, GTK.gtk_window_get_default_widget(window));
+		button.dispose();
+		assertEquals(0, GTK.gtk_window_get_default_widget(window));
+	}
+
+	@Test
+	public void test_dispose_keepsOtherWindowDefault() {
+		assumeTrue(GTK.GTK4, "GTK3 clears the window default when the button is destroyed");
+		Button defaultButton = new Button(shell, SWT.PUSH);
+		Button other = new Button(shell, SWT.PUSH);
+		shell.setDefaultButton(defaultButton);
+		long window = GTK4.gtk_widget_get_root(defaultButton.handle);
+		other.dispose();
+		assertEquals(defaultButton.handle, GTK.gtk_window_get_default_widget(window));
 	}
 
 	private ImageData print(Button button) {
