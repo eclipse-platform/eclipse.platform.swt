@@ -29,6 +29,8 @@
   <properties>
     <tycho.scmUrl>scm:git:https://github.com/eclipse-platform/eclipse.platform.swt.git</tycho.scmUrl>
     <os-jvm-flags></os-jvm-flags>
+    <!-- Compiler warnings fail the build; pass -Dmaven.compiler.failOnWarning=false to allow them locally -->
+    <maven.compiler.failOnWarning>true</maven.compiler.failOnWarning>
 
     <!-- for sonarcloud: -->
     <!-- needs to be adapted on every fork: <sonar.organization>eclipse-platform</sonar.organization> -->

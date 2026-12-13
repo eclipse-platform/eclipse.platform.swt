@@ -32,6 +32,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+@SuppressWarnings("restriction")
 public class Test_org_eclipse_swt_widgets_Shell {
 
 	private static final int WM_GETICON = 0x7F;
