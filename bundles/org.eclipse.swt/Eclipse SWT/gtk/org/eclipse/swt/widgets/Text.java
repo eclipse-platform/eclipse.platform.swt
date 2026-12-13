@@ -645,7 +645,7 @@ Point computeSizeInPixels (int wHint, int hHint, boolean changed) {
 			long layout = GTK3.gtk_entry_get_layout(handle);
 			OS.pango_layout_get_pixel_size(layout, w, h);
 		}
-	} else {
+	} else if (wHint == SWT.DEFAULT || hHint == SWT.DEFAULT) {
 		byte [] start =  new byte [ITER_SIZEOF], end  =  new byte [ITER_SIZEOF];
 		GTK.gtk_text_buffer_get_bounds (bufferHandle, start, end);
 		long text = GTK.gtk_text_buffer_get_text (bufferHandle, start, end, true);
