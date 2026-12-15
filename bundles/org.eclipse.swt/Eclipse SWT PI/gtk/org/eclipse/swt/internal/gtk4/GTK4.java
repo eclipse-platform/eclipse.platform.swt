@@ -39,6 +39,10 @@ public class GTK4 {
 	public static final int GDK_ACTION_LINK = 1 << 2;
 	public static final int GDK_ACTION_ASK = 1 << 3;
 
+	public static final int GDK_TOPLEVEL_STATE_MINIMIZED = 1 << 0;
+	public static final int GDK_TOPLEVEL_STATE_MAXIMIZED = 1 << 1;
+	public static final int GDK_TOPLEVEL_STATE_FULLSCREEN = 1 << 3;
+
 	public static final int GTK_EVENT_SEQUENCE_NONE = 0;
 	public static final int GTK_EVENT_SEQUENCE_CLAIMED = 1;
 	public static final int GTK_EVENT_SEQUENCE_DENIED = 2;

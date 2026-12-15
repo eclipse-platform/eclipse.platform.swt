@@ -2268,11 +2268,11 @@ long gtk_window_state_event (long widget, long event) {
 long notifyState (long object, long arg0) {
 	// GTK4 equivalent of gtk_window_state_event
 	assert GTK.GTK4;
-	int gdkSurfaceState = GTK4.gdk_toplevel_get_state (object);
-	minimized = (gdkSurfaceState & GDK.GDK_SURFACE_STATE_MINIMIZED) != 0;
-	maximized = (gdkSurfaceState & GDK.GDK_SURFACE_STATE_MAXIMIZED) != 0;
-	fullScreen = (gdkSurfaceState & GDK.GDK_SURFACE_STATE_FULLSCREEN) != 0;
-	if ((gdkSurfaceState & GDK.GDK_SURFACE_STATE_MINIMIZED) != 0) {
+	int gdkToplevelState = GTK4.gdk_toplevel_get_state (object);
+	minimized = (gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_MINIMIZED) != 0;
+	maximized = (gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_MAXIMIZED) != 0;
+	fullScreen = (gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_FULLSCREEN) != 0;
+	if ((gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_MINIMIZED) != 0) {
 		if (minimized) {
 			sendEvent (SWT.Iconify);
 		} else {
