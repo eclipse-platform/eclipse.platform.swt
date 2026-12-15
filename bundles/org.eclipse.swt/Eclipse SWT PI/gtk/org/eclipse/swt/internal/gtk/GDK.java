@@ -203,9 +203,6 @@ public class GDK extends OS {
 	public static final int GDK_SELECTION_NOTIFY = 19;
 	public static final int GDK_SELECTION_REQUEST = 18;
 	public static final int GDK_SHIFT_MASK = 0x1;
-	public static final int GDK_SURFACE_STATE_MINIMIZED = 1 << 1;
-	public static final int GDK_SURFACE_STATE_MAXIMIZED = 1 << 2;
-	public static final int GDK_SURFACE_STATE_FULLSCREEN = 1 << 4;
 	public static final int GDK_Shift_L = 0xffe1;
 	public static final int GDK_Shift_R = 0xffe2;
 	public static final int GDK_Scroll_Lock = 0xff14;

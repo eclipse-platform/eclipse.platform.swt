@@ -134,6 +134,8 @@ public class Shell extends Decorations {
 	boolean activated;
 	long activateGesture;
 	int oldX, oldY, oldWidth, oldHeight;
+	/* Last GdkToplevelState seen by notifyState (GTK4) */
+	int toplevelState;
 	long shapedProvider;
 	int minimumWidth, minimumHeight, maximumWidth, maximumHeight;
 	/* GTK3: client-side decoration size from the last allocation, -1 before the first one */
@@ -2269,10 +2271,13 @@ long notifyState (long object, long arg0) {
 	// GTK4 equivalent of gtk_window_state_event
 	assert GTK.GTK4;
 	int gdkToplevelState = GTK4.gdk_toplevel_get_state (object);
+	// GTK4 reports only the new state, compute the changed bits like GTK3's changed_mask
+	int changedState = gdkToplevelState ^ toplevelState;
+	toplevelState = gdkToplevelState;
 	minimized = (gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_MINIMIZED) != 0;
 	maximized = (gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_MAXIMIZED) != 0;
 	fullScreen = (gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_FULLSCREEN) != 0;
-	if ((gdkToplevelState & GTK4.GDK_TOPLEVEL_STATE_MINIMIZED) != 0) {
+	if ((changedState & GTK4.GDK_TOPLEVEL_STATE_MINIMIZED) != 0) {
 		if (minimized) {
 			sendEvent (SWT.Iconify);
 		} else {
