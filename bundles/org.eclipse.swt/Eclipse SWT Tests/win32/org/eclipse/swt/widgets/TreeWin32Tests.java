@@ -31,14 +31,18 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.internal.DPIUtil;
 import org.eclipse.swt.internal.PlatformSpecificExecutionExtension;
 import org.eclipse.swt.internal.Win32DPIUtils;
+import org.eclipse.swt.internal.WithMonitorSpecificScalingExtension;
 import org.eclipse.swt.internal.win32.OS;
 import org.eclipse.swt.internal.win32.RECT;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /** Pins how a Tree paints hover and selection states, and which column it resolves for a hovered cell. */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
@@ -173,6 +177,29 @@ class TreeWin32Tests {
 		assertEquals(extent[0], extentWithListener[0], 1);
 		assertEquals(extent[1], extentWithListener[1], 1);
 		assertArrayEquals(Arrays.copyOfRange(painted, extent[0] + 3, extent[1] - 2), Arrays.copyOfRange(withListener, extent[0] + 3, extent[1] - 2));
+	}
+
+	/** A column as wide as the client area must fit into it at fractional zooms. */
+	@ParameterizedTest
+	@ValueSource(ints = { 100, 125, 150, 175, 200, 225, 250 })
+	@ExtendWith(WithMonitorSpecificScalingExtension.class)
+	public void test_columnAsWideAsClientAreaFitsIntoClientArea(int zoom) {
+		Tree tree = new Tree(shell, SWT.SINGLE | SWT.H_SCROLL | SWT.V_SCROLL);
+		TreeColumn column = new TreeColumn(tree, SWT.LEFT);
+		shell.setSize(600, 400);
+		shell.open();
+		DPITestUtil.changeDPIZoom(shell, zoom);
+		int onePointInPixels = DPIUtil.pointToPixel(1, zoom);
+		for (int widthInPixels = 300; widthInPixels < 340; widthInPixels++) {
+			tree.setBoundsInPixels(0, 0, widthInPixels, 200);
+			column.setWidth(tree.getClientArea().width);
+			int clientWidthInPixels = tree.getClientAreaInPixels().width;
+			int columnWidthInPixels = column.getWidthInPixels();
+			assertTrue(columnWidthInPixels <= clientWidthInPixels, "column of " + columnWidthInPixels
+					+ " px exceeds the client area of " + clientWidthInPixels + " px at " + zoom + "%");
+			assertTrue(columnWidthInPixels >= clientWidthInPixels - onePointInPixels, "column of " + columnWidthInPixels
+					+ " px is more than one point narrower than the client area of " + clientWidthInPixels + " px at " + zoom + "%");
+		}
 	}
 
 	/** Returns the first and last index at which the row differs from the unselected row. */
