@@ -3298,9 +3298,7 @@ void setBoundsInPixels (int x, int y, int width, int height, int flags, boolean 
 				index ++;
 			}
 			if (index == lpwp.length) {
-				WINDOWPOS [] newLpwp = new WINDOWPOS [lpwp.length + 4];
-				System.arraycopy (lpwp, 0, newLpwp, 0, lpwp.length);
-				parent.lpwp = lpwp = newLpwp;
+				parent.lpwp = lpwp = Arrays.copyOf (lpwp, lpwp.length * 2);
 			}
 			WINDOWPOS wp = new WINDOWPOS ();
 			wp.hwnd = topHandle;

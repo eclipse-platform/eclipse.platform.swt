@@ -14,6 +14,7 @@
 package org.eclipse.swt.widgets;
 
 
+import java.util.Arrays;
 import java.util.function.*;
 
 import org.eclipse.swt.*;
@@ -56,6 +57,8 @@ public class Composite extends Scrollable {
 	WINDOWPOS [] lpwp;
 	Control [] tabList;
 	int layoutCount, backgroundMode;
+	/* Allocation hint only. Native children and their Z-order can change outside SWT. */
+	int childCountHint;
 
 	static final int TOOLTIP_LIMIT = 4096;
 
@@ -102,27 +105,23 @@ public Composite (Composite parent, int style) {
 }
 
 Control [] _getChildren () {
-	int count = 0;
 	long hwndChild = OS.GetWindow (handle, OS.GW_CHILD);
-	if (hwndChild == 0) return new Control [0];
-	while (hwndChild != 0) {
-		count++;
-		hwndChild = OS.GetWindow (hwndChild, OS.GW_HWNDNEXT);
+	if (hwndChild == 0) {
+		childCountHint = 0;
+		return new Control [0];
 	}
-	Control [] children = new Control [count];
-	int index = 0;
-	hwndChild = OS.GetWindow (handle, OS.GW_CHILD);
+	Control [] children = new Control [childCountHint > 0 ? childCountHint : 4];
+	int count = 0;
 	while (hwndChild != 0) {
 		Control control = display.getControl (hwndChild);
 		if (control != null && control != this) {
-			children [index++] = control;
+			if (count == children.length) children = Arrays.copyOf (children, count * 2);
+			children [count++] = control;
 		}
 		hwndChild = OS.GetWindow (hwndChild, OS.GW_HWNDNEXT);
 	}
-	if (count == index) return children;
-	Control [] newChildren = new Control [index];
-	System.arraycopy (children, 0, newChildren, 0, index);
-	return newChildren;
+	childCountHint = count;
+	return count == children.length ? children : Arrays.copyOf (children, count);
 }
 
 @Override
@@ -435,20 +434,6 @@ public int getBackgroundMode () {
 public Control [] getChildren () {
 	checkWidget ();
 	return _getChildren ();
-}
-
-int getChildrenCount () {
-	/*
-	* NOTE: The current implementation will count
-	* non-registered children.
-	*/
-	int count = 0;
-	long hwndChild = OS.GetWindow (handle, OS.GW_CHILD);
-	while (hwndChild != 0) {
-		count++;
-		hwndChild = OS.GetWindow (hwndChild, OS.GW_HWNDNEXT);
-	}
-	return count;
 }
 
 /**
@@ -921,6 +906,7 @@ void releaseWidget () {
 }
 
 void removeControl (Control control) {
+	childCountHint = 0;
 	fixTabList (control);
 	resizeChildren ();
 }
@@ -1136,12 +1122,11 @@ void setResizeChildren (boolean resize) {
 	if (resize) {
 		resizeChildren ();
 	} else {
-		if (display.resizeCount > Display.RESIZE_LIMIT) {
-			return;
-		}
-		int count = getChildrenCount ();
-		if (count > 1 && lpwp == null) {
-			lpwp = new WINDOWPOS [count];
+		if (lpwp != null || display.resizeCount > Display.RESIZE_LIMIT) return;
+		/* Only the second native child matters here, including unregistered windows. */
+		long first = OS.GetWindow (handle, OS.GW_CHILD);
+		if (first != 0 && OS.GetWindow (first, OS.GW_HWNDNEXT) != 0) {
+			lpwp = new WINDOWPOS [Math.max (4, childCountHint)];
 		}
 	}
 }
