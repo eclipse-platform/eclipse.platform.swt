@@ -181,6 +181,15 @@ public class Win32DPIUtils {
 		return pixelToPoint(rect, zoom, RoundingMode.UP);
 	}
 
+	public static Rectangle pixelToPointWithSufficientlySmallSize(Rectangle rect, int zoom) {
+		if (zoom == 100 || rect == null) return rect;
+		Rectangle.OfFloat floatRect = Rectangle.OfFloat.from(rect);
+		float scaleFactor = DPIUtil.getScalingFactor(zoom);
+		// Scale the size itself, as pixelToPoint derives it from corners already rounded to whole points
+		return new Rectangle.OfFloat(floatRect.getX() / scaleFactor, floatRect.getY() / scaleFactor,
+				floatRect.getWidth() / scaleFactor, floatRect.getHeight() / scaleFactor, RoundingMode.ROUND, RoundingMode.DOWN);
+	}
+
 	private static Rectangle pixelToPoint(Rectangle rect, int zoom, RoundingMode sizeRounding) {
 		if (zoom == 100 || rect == null) return rect;
 		if (rect instanceof Rectangle.OfFloat) {

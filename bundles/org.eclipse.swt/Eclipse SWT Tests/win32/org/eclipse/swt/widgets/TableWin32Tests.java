@@ -22,6 +22,8 @@ import org.eclipse.swt.internal.*;
 import org.eclipse.swt.internal.win32.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.*;
+import org.junit.jupiter.params.*;
+import org.junit.jupiter.params.provider.*;
 
 /**
  * Pins Win32-specific behavior of a {@link Table}: how it paints an unfocused
@@ -203,6 +205,29 @@ class TableWin32Tests {
 		assertEquals(0, OS.GetWindowLong(table.handle, OS.GWL_STYLE) & OS.WS_VISIBLE,
 				"Table has been made visible by turning drawing off and on again");
 		assertFalse(table.isVisible(), "Table is reported as visible although it is hidden");
+	}
+
+	/** A column as wide as the client area must fit into it at fractional zooms. */
+	@ParameterizedTest
+	@ValueSource(ints = { 100, 125, 150, 175, 200, 225, 250 })
+	@ExtendWith(WithMonitorSpecificScalingExtension.class)
+	public void test_columnAsWideAsClientAreaFitsIntoClientArea(int zoom) {
+		table = new Table(shell, SWT.SINGLE | SWT.H_SCROLL | SWT.V_SCROLL);
+		TableColumn column = new TableColumn(table, SWT.LEFT);
+		shell.setSize(600, 400);
+		shell.open();
+		DPITestUtil.changeDPIZoom(shell, zoom);
+		int onePointInPixels = DPIUtil.pointToPixel(1, zoom);
+		for (int widthInPixels = 300; widthInPixels < 340; widthInPixels++) {
+			table.setBoundsInPixels(0, 0, widthInPixels, 200);
+			column.setWidth(table.getClientArea().width);
+			int clientWidthInPixels = table.getClientAreaInPixels().width;
+			int columnWidthInPixels = column.getWidthInPixels();
+			assertTrue(columnWidthInPixels <= clientWidthInPixels, "column of " + columnWidthInPixels
+					+ " px exceeds the client area of " + clientWidthInPixels + " px at " + zoom + "%");
+			assertTrue(columnWidthInPixels >= clientWidthInPixels - onePointInPixels, "column of " + columnWidthInPixels
+					+ " px is more than one point narrower than the client area of " + clientWidthInPixels + " px at " + zoom + "%");
+		}
 	}
 
 	private void processEvents() {

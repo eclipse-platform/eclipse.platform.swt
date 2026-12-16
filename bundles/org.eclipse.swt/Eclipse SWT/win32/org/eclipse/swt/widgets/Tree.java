@@ -3099,6 +3099,13 @@ long getBottomItem () {
 	return hItem;
 }
 
+@Override
+public Rectangle getClientArea () {
+	checkWidget ();
+	// Round down so that a column as wide as the client area does not exceed it
+	return Win32DPIUtils.pixelToPointWithSufficientlySmallSize(getClientAreaInPixels(), getAutoscalingZoom());
+}
+
 /**
  * Returns the column at the given, zero-relative index in the
  * receiver. Throws an exception if the index is out of range.
