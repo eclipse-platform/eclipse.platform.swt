@@ -2149,18 +2149,20 @@ public long internal_new_GC (GCData data) {
 	}
 	if (graphicsContext == null) {
 		NSWindow window = view.window();
-		/*
-		 * Force the device to be created before attempting
-		 * to create a GC on a deferred NSWindow.
-		 */
-		if (window.windowNumber() <= 0) {
-			double alpha = window.alphaValue();
-			window.setAlphaValue(0);
-			window.orderBack(null);
-			window.orderOut(null);
-			window.setAlphaValue(alpha);
+		if (window != null) {
+			/*
+			 * Force the device to be created before attempting
+			 * to create a GC on a deferred NSWindow.
+			 */
+			if (window.windowNumber() <= 0) {
+				double alpha = window.alphaValue();
+				window.setAlphaValue(0);
+				window.orderBack(null);
+				window.orderOut(null);
+				window.setAlphaValue(alpha);
+			}
+			graphicsContext = NSGraphicsContext.graphicsContextWithWindow (window);
 		}
-		graphicsContext = NSGraphicsContext.graphicsContextWithWindow (window);
 		if (graphicsContext == null) {
 			// create a bitmap based context, which will still work e.g. for text size computations
 			// it is unclear if the bitmap needs to be larger than the text to be measured.
@@ -2191,7 +2193,11 @@ public long internal_new_GC (GCData data) {
 		data.thread = display.thread;
 		data.view = view;
 		data.view.retain();
-		data.view.window().retain();
+		NSWindow window = view.window();
+		if (window != null) {
+			window.retain();
+			data.window = window;
+		}
 		data.foreground = getForegroundColor ().handle;
 		Control control = findBackgroundControl ();
 		if (control == null) control = this;
@@ -2229,8 +2235,11 @@ public void internal_dispose_GC (long hDC, GCData data) {
 		if (data.paintRect == null) graphicsContext.flushGraphics ();
 		if (data.visibleRgn != 0) OS.DisposeRgn(data.visibleRgn);
 		data.visibleRgn = 0;
+		if (data.window != null) {
+			data.window.release();
+			data.window = null;
+		}
 		if (data.view != null) {
-			data.view.window().release();
 			data.view.release();
 			data.view = null;
 		}
