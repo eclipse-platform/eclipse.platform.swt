@@ -20,7 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -35,12 +37,15 @@ import org.eclipse.swt.internal.PlatformSpecificExecutionExtension;
 import org.eclipse.swt.internal.Win32DPIUtils;
 import org.eclipse.swt.internal.win32.OS;
 import org.eclipse.swt.internal.win32.RECT;
+import org.eclipse.swt.internal.win32.TVITEM;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-/** Pins how a Tree paints hover and selection states, and which column it resolves for a hovered cell. */
+/** Pins how a Tree tracks and paints its selection, its hover state, and which column it resolves for a hovered cell. */
 @ExtendWith(PlatformSpecificExecutionExtension.class)
 class TreeWin32Tests {
 
@@ -70,6 +75,120 @@ class TreeWin32Tests {
 		display.setData(DARK_THEME_KEY, false);
 		shell.dispose();
 		display.dispose();
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { SWT.NONE, SWT.VIRTUAL })
+	public void test_nativeSelectionChanges(int style) {
+		Tree tree = new Tree(shell, SWT.MULTI | SWT.CHECK | style);
+		tree.setSize(300, 200);
+		new TreeColumn(tree, SWT.NONE).setWidth(150);
+		tree.setItemCount(100);
+		TreeItem first = tree.getItem(0);
+		TreeItem last = tree.getItem(99);
+		tree.setSelection(last);
+		TVITEM item = new TVITEM();
+		item.mask = OS.TVIF_STATE;
+		item.stateMask = OS.TVIS_SELECTED;
+		item.state = OS.TVIS_SELECTED;
+		item.hItem = first.handle;
+		OS.SendMessage(tree.handle, OS.TVM_SETITEM, 0, item);
+		first.setChecked(true);
+		assertEquals(2, tree.getSelectionCount());
+		assertArrayEquals(new TreeItem[] { first, last }, tree.getSelection());
+		item.state = 0;
+		OS.SendMessage(tree.handle, OS.TVM_SETITEM, 0, item);
+		assertArrayEquals(new TreeItem[] { last }, tree.getSelection());
+		tree.deselectAll();
+		assertEquals(0, OS.SendMessage(tree.handle, OS.TVM_GETITEMSTATE, last.handle, OS.TVIS_SELECTED) & OS.TVIS_SELECTED);
+		assertEquals(0, tree.getSelectionCount());
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { SWT.NONE, SWT.VIRTUAL })
+	public void test_selectionAfterSubtreeRemoval(int style) {
+		Tree tree = new Tree(shell, SWT.MULTI | style);
+		tree.setItemCount(3);
+		TreeItem root = tree.getItem(0);
+		TreeItem sibling = tree.getItem(1);
+		root.setItemCount(2);
+		root.setExpanded(true);
+		tree.selectAll();
+		assertEquals(5, tree.getSelectionCount());
+		root.dispose();
+		assertEquals(2, tree.getSelectionCount());
+		tree.setItemCount(1);
+		assertArrayEquals(new TreeItem[] { sibling }, tree.getSelection());
+		tree.removeAll();
+		tree.setItemCount(5);
+		assertEquals(0, tree.getSelectionCount());
+		assertArrayEquals(new TreeItem[0], tree.getSelection());
+	}
+
+	@Test
+	public void test_virtualSelectionDoesNotRequestData() {
+		Tree tree = new Tree(shell, SWT.MULTI | SWT.VIRTUAL);
+		List<Object> requests = new ArrayList<>();
+		tree.addListener(SWT.SetData, event -> requests.add(event.item));
+		tree.setItemCount(50);
+		tree.setSelection(new TreeItem[] { tree.getItem(49), tree.getItem(0) });
+		assertArrayEquals(new TreeItem[] { tree.getItem(0), tree.getItem(49) }, tree.getSelection());
+		tree.selectAll();
+		assertEquals(50, tree.getSelectionCount());
+		assertEquals(50, tree.getSelection().length);
+		tree.deselectAll();
+		assertEquals(0, tree.getSelectionCount());
+		assertEquals(0, requests.size());
+	}
+
+	@Test
+	public void test_mouseSelectionReplacesOnlyPreviousSelection() {
+		Tree tree = new Tree(shell, SWT.MULTI | SWT.FULL_SELECTION);
+		tree.setBounds(0, 30, 200, 150);
+		tree.setItemCount(10);
+		shell.open();
+		tree.setFocus();
+		TreeItem first = tree.getItem(0);
+		TreeItem second = tree.getItem(1);
+		TreeItem third = tree.getItem(2);
+		tree.setSelection(new TreeItem[] { first, third });
+		click(tree, second, 0);
+		assertArrayEquals(new TreeItem[] { second }, tree.getSelection());
+		click(tree, first, OS.MK_CONTROL);
+		assertArrayEquals(new TreeItem[] { first, second }, tree.getSelection());
+		click(tree, third, OS.MK_SHIFT);
+		assertArrayEquals(new TreeItem[] { first, second, third }, tree.getSelection());
+		click(tree, third, 0);
+		assertArrayEquals(new TreeItem[] { third }, tree.getSelection());
+	}
+
+	private static void click(Tree tree, TreeItem item, int modifiers) {
+		RECT rect = new RECT();
+		OS.TreeView_GetItemRect(tree.handle, item.handle, rect, false);
+		long point = OS.MAKELPARAM(40, (rect.top + rect.bottom) / 2);
+		OS.SendMessage(tree.handle, OS.WM_LBUTTONDOWN, OS.MK_LBUTTON | modifiers, point);
+		OS.SendMessage(tree.handle, OS.WM_LBUTTONUP, modifiers, point);
+	}
+
+	@Test
+	public void test_keyboardSelectionIsCurrentInListener() {
+		Tree tree = new Tree(shell, SWT.MULTI);
+		tree.setBounds(0, 30, 200, 150);
+		tree.setItemCount(3);
+		shell.open();
+		tree.setFocus();
+		tree.setSelection(tree.getItem(0));
+		List<TreeItem> selection = new ArrayList<>();
+		tree.addListener(SWT.Selection, _ -> selection.addAll(List.of(tree.getSelection())));
+		OS.SendMessage(tree.handle, OS.WM_KEYDOWN, OS.VK_DOWN, 0);
+		long deadline = System.currentTimeMillis() + 2000;
+		while (selection.isEmpty() && System.currentTimeMillis() < deadline) {
+			if (!display.readAndDispatch()) {
+				Thread.onSpinWait();
+			}
+		}
+		assertEquals(List.of(tree.getItem(1)), selection);
+		assertEquals(1, tree.getSelectionCount());
 	}
 
 	@Test
