@@ -3331,6 +3331,60 @@ public void test_TabTraversalOutOfBrowser() {
 	assertTrue(text.isFocusControl());
 }
 
+// Regression test for https://github.com/eclipse-platform/eclipse.platform.swt/issues/4010
+@Test
+public void test_disposeInFallbackMouseExitListener() {
+	assumeTrue(isEdge, "This test is intended for Edge only");
+
+	Display display = shell.getDisplay();
+	Point originalCursorLocation = display.getCursorLocation();
+	Text otherControl = new Text(shell, SWT.NONE);
+	shell.setSize(400, 200);
+	shell.layout();
+
+	AtomicBoolean loaded = new AtomicBoolean();
+	AtomicBoolean enteredByFallback = new AtomicBoolean();
+	AtomicBoolean disposedByFallback = new AtomicBoolean();
+	// Native mouse events must not satisfy the test: disposal must happen inside
+	// the fallback callback, before it attempts to schedule the next timer.
+	Supplier<Boolean> fromFallback = () -> StackWalker.getInstance().walk(frames ->
+		frames.anyMatch(frame -> frame.getClassName().equals("org.eclipse.swt.browser.Edge")
+			&& frame.getMethodName().equals("handleFallbackMouseMovement")));
+	browser.addListener(SWT.MouseEnter, _ -> {
+		if (fromFallback.get()) {
+			enteredByFallback.set(true);
+		}
+	});
+	browser.addListener(SWT.MouseExit, _ -> {
+		if (enteredByFallback.get() && fromFallback.get()) {
+			disposedIntentionally = true;
+			browser.dispose();
+			disposedByFallback.set(true);
+		}
+	});
+	browser.addProgressListener(completedAdapter(_ -> loaded.set(true)));
+	browser.setJavascriptEnabled(false);
+
+	try {
+		// Start outside the browser so the fallback observes a subsequent entry.
+		display.setCursorLocation(otherControl.toDisplay(10, 10));
+		browser.setText("<html><body>Fallback mouse events</body></html>");
+		shell.open();
+		shell.forceActive();
+		otherControl.forceFocus();
+		assertTrue(waitForPassCondition(loaded::get), "Page did not load");
+		assertNotNull(display.getFocusControl(), "The fallback requires an SWT control to have focus");
+
+		display.setCursorLocation(browser.toDisplay(20, 20));
+		assertTrue(waitForPassCondition(enteredByFallback::get), "Fallback MouseEnter was not received");
+		display.setCursorLocation(otherControl.toDisplay(10, 10));
+		assertTrue(waitForPassCondition(disposedByFallback::get), "Fallback MouseExit did not dispose the browser");
+		assertTrue(browser.isDisposed());
+	} finally {
+		display.setCursorLocation(originalCursorLocation);
+	}
+}
+
 // Regression test for https://github.com/eclipse-platform/eclipse.platform.swt/issues/2806
 @Test
 public void test_TimerRegression_Issue2806() {

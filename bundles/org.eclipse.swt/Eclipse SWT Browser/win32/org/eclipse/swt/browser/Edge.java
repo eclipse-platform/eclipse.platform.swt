@@ -957,6 +957,9 @@ private void scheduleFallbackMouseMovementHandlingIfNeeded() {
 	if (atLeastOneTopNavigationCompleted && jsEnabled) {
 		return;
 	}
+	if (browser.isDisposed()) {
+		return;
+	}
 	browser.getDisplay().timerExec(100, () -> {
 		if (browser.isDisposed()) {
 			return;
