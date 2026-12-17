@@ -14,11 +14,15 @@
 package org.eclipse.swt.tests.win32.widgets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
+import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
@@ -63,5 +67,30 @@ public class Test_org_eclipse_swt_widgets_Display {
 
 		text.setText("First Line \n second line \r\n third line\n");
 		assertEquals("First Line \r\n second line \r\n third line\r\n", text.getText());
+	}
+
+	@Test
+	public void test_runDeferredLayoutsPaintsWhileInputIsPending() {
+		shell.setLayout(new GridLayout());
+		Canvas canvas = new Canvas(shell, SWT.NONE);
+		GridData data = new GridData(100, 100);
+		canvas.setLayoutData(data);
+		int[] paints = new int[1];
+		canvas.addListener(SWT.Paint, _ -> paints[0]++);
+		shell.setSize(400, 400);
+		shell.open();
+		while (display.readAndDispatch()) {
+		}
+		display.update();
+		paints[0] = 0;
+
+		data.widthHint = 200;
+		canvas.requestLayout();
+		// A pending message, like the next mouse move of a drag, is dispatched before WM_PAINT
+		display.asyncExec(() -> {
+		});
+		display.readAndDispatch();
+
+		assertTrue(paints[0] > 0, "The deferred layout should be painted without waiting for an empty queue");
 	}
 }

@@ -4229,6 +4229,11 @@ boolean runDeferredLayouts () {
 			Composite comp = temp[i];
 			if (!comp.isDisposed()) comp.setLayoutDeferred (false);
 		}
+		/* Paint now, since WM_PAINT waits while input such as a mouse drag keeps arriving */
+		for (int i = 0; i < count; i++) {
+			Composite comp = temp[i];
+			if (!comp.isDisposed()) comp.update (true);
+		}
 		return true;
 	}
 	return false;
