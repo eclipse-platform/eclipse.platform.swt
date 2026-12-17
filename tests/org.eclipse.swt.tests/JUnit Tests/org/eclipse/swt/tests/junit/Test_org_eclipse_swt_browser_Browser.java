@@ -1040,8 +1040,6 @@ public void test_StatusTextListener_addAndRemove() {
 @Test
 @Tag("gtk4-todo")
 public void test_StatusTextListener_hoverMouseOverLink() {
-	assumeFalse(isEdge, "no API in Edge for this");
-
 	AtomicBoolean statusChanged = new AtomicBoolean(false);
 	int size = 500;
 
