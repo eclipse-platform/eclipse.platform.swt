@@ -114,6 +114,44 @@ public class ImageWin32Tests {
 	}
 
 	@Test
+	public void testImmediateDrawingMatchesRecordedDrawing() {
+		Image source = new Image(display, 8, 8);
+		Image recorded = new Image(display, 64, 64);
+		// A GC from an ImageGcDrawer draws immediately, a GC on a plain image records its operations.
+		Image immediate = new Image(display, (gc, width, height) -> drawSample(gc, source, width, height), 64, 64);
+		try {
+			GC sourceGC = new GC(source);
+			try {
+				fillImageThroughGc(sourceGC, source, display.getSystemColor(SWT.COLOR_RED));
+			} finally {
+				sourceGC.dispose();
+			}
+			GC gc = new GC(recorded);
+			try {
+				drawSample(gc, source, 64, 64);
+			} finally {
+				gc.dispose();
+			}
+			int zoom = DPIUtil.getDeviceZoom();
+			assertImageDataEqualsIgnoringAlphaInData(recorded.getImageData(zoom), immediate.getImageData(zoom));
+		} finally {
+			immediate.dispose();
+			recorded.dispose();
+			source.dispose();
+		}
+	}
+
+	private static void drawSample(GC gc, Image source, int width, int height) {
+		gc.setBackground(display.getSystemColor(SWT.COLOR_WHITE));
+		gc.fillRectangle(0, 0, width, height);
+		gc.setForeground(display.getSystemColor(SWT.COLOR_BLUE));
+		gc.drawRectangle(new Rectangle(1, 1, 60, 60));
+		gc.drawLine(-1, 2, 55, 55);
+		gc.drawImage(source, 5, 10);
+		gc.drawImage(source, 20, 10, 16, 16);
+	}
+
+	@Test
 	public void testDrawingAfterPaintingReachesTheHandleTheGCDrawsInto() {
 		int baseZoom = DPIUtil.getDeviceZoom();
 		int otherZoom = 2 * baseZoom;
