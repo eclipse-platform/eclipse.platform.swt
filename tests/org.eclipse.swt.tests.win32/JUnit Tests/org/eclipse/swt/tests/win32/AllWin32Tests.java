@@ -21,6 +21,7 @@ import org.eclipse.swt.tests.win32.widgets.Test_org_eclipse_swt_widgets_Composit
 import org.eclipse.swt.tests.win32.widgets.Test_org_eclipse_swt_widgets_DateTime;
 import org.eclipse.swt.tests.win32.widgets.Test_org_eclipse_swt_widgets_Display;
 import org.eclipse.swt.tests.win32.widgets.Test_org_eclipse_swt_widgets_Shell;
+import org.eclipse.swt.tests.win32.widgets.Test_org_eclipse_swt_widgets_ToolBar;
 import org.eclipse.swt.tests.win32.widgets.Test_org_eclipse_swt_widgets_Tree;
 import org.junit.platform.suite.api.SelectClasses;
 import org.junit.platform.suite.api.Suite;
@@ -34,6 +35,7 @@ import org.junit.platform.suite.api.Suite;
 		Test_org_eclipse_swt_widgets_DateTime.class, //
 		Test_org_eclipse_swt_widgets_Display.class, //
 		Test_org_eclipse_swt_widgets_Shell.class, //
+		Test_org_eclipse_swt_widgets_ToolBar.class, //
 		Test_org_eclipse_swt_widgets_Tree.class, //
 		TestTreeColumn.class, //
 		Win32DPIUtilTests.class })
