@@ -55,21 +55,27 @@ class ToolBarImageLists {
 		display.releaseToolDisabledImageList(disabledImageList);
 	}
 
+	private static ImageList.Update sharedUpdate(Image image, Image hotImage, Image disabledImage) {
+		if (image == null || (image != hotImage && image != disabledImage && hotImage != disabledImage)) return null;
+		return new ImageList.Update();
+	}
+
 	int add(Image image, Image hotImage, Image disabledImage) {
-		int index = imageList.add(image);
-		// Use the slot index from the normal image list as authoritative source
-		// for the image ordering and reuse it for the hot and disabled lists
-		// instead of letting each of them scan for its own free slot, so all
-		// three stay index-aligned.
-		hotImageList.put(index, hotImage);
-		disabledImageList.put(index, disabledImage);
-		return index;
+		try (ImageList.Update update = sharedUpdate(image, hotImage, disabledImage)) {
+			// The normal list determines the slot for all three states.
+			int index = imageList.add(image, update);
+			hotImageList.put(index, hotImage, update);
+			disabledImageList.put(index, disabledImage, update);
+			return index;
+		}
 	}
 
 	void put(int index, Image image, Image hotImage, Image disabledImage) {
-		imageList.put(index, image);
-		hotImageList.put(index, hotImage);
-		disabledImageList.put(index, disabledImage);
+		try (ImageList.Update update = sharedUpdate(image, hotImage, disabledImage)) {
+			imageList.put(index, image, update);
+			hotImageList.put(index, hotImage, update);
+			disabledImageList.put(index, disabledImage, update);
+		}
 	}
 
 	int moveFrom(ToolBarImageLists source, int index) {
