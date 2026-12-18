@@ -605,7 +605,9 @@ public Point getDPI() {
 								// PMPrinterGetIndexedPrinterResolution indexes are 1-based.
 								if (OS.PMPrinterGetIndexedPrinterResolution(printer[0], i, tempResolution) == OS.noErr) {
 									if (tempResolution.vRes > resolution.vRes && tempResolution.hRes > resolution.hRes) {
-										resolution = tempResolution;
+										// Copy the values, tempResolution is overwritten by the next iteration.
+										resolution.hRes = tempResolution.hRes;
+										resolution.vRes = tempResolution.vRes;
 									}
 								}
 							}
