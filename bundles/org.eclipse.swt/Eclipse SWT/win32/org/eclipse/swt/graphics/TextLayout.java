@@ -147,28 +147,12 @@ public final class TextLayout extends Resource {
 		if (psc != 0) {
 			OS.ScriptFreeCache (psc);
 			OS.HeapFree(hHeap, 0, psc);
-			psc = 0;
-		}
-		if (glyphs != 0) {
-			OS.HeapFree(hHeap, 0, glyphs);
-			glyphs = 0;
+			psc = glyphs = clusters = visAttrs = 0;
 			glyphCount = 0;
-		}
-		if (clusters != 0) {
-			OS.HeapFree(hHeap, 0, clusters);
-			clusters = 0;
-		}
-		if (visAttrs != 0) {
-			OS.HeapFree(hHeap, 0, visAttrs);
-			visAttrs = 0;
 		}
 		if (advances != 0) {
 			OS.HeapFree(hHeap, 0, advances);
-			advances = 0;
-		}
-		if (goffsets != 0) {
-			OS.HeapFree(hHeap, 0, goffsets);
-			goffsets = 0;
+			advances = goffsets = 0;
 		}
 		if (justify != 0) {
 			OS.HeapFree(hHeap, 0, justify);
@@ -373,10 +357,15 @@ void computeRuns (GC gc) {
 	long hDC = gc != null ? gc.handle : device.internal_new_GC(null);
 	long srcHdc = OS.CreateCompatibleDC(hDC);
 	allRuns = itemize();
+	ShapingContext context = new ShapingContext();
 	for (int i=0; i<allRuns.length - 1; i++) {
 		StyleItem run = allRuns[i];
-		OS.SelectObject(srcHdc, getItemFont(run, gc));
-		shape(gc, srcHdc, run);
+		long hFont = getItemFont(run, gc);
+		if (hFont != context.selectedFont) {
+			OS.SelectObject(srcHdc, hFont);
+			context.selectedFont = hFont;
+		}
+		shape(gc, srcHdc, run, context);
 	}
 	SCRIPT_LOGATTR logAttr = new SCRIPT_LOGATTR();
 	SCRIPT_PROPERTIES properties = new SCRIPT_PROPERTIES();
@@ -384,11 +373,12 @@ void computeRuns (GC gc) {
 	int wrapIndentInPixels = DPIUtil.pointToPixel(wrapIndent, zoom);
 	int indentInPixels = DPIUtil.pointToPixel(indent, zoom);
 	int wrapWidthInPixels = DPIUtil.pointToPixel(wrapWidth, zoom);
-	int defaultTabWidthInPixels = getDefaultTabWidthInPixels(gc, srcHdc);
+	int defaultTabWidthInPixels = -1;
 	int lineWidth = indentInPixels, lineStart = 0, lineCount = 1;
 	for (int i=0; i<allRuns.length - 1; i++) {
 		StyleItem run = allRuns[i];
 		if (tabs != null && run.tab) {
+			if (defaultTabWidthInPixels == -1) defaultTabWidthInPixels = getDefaultTabWidthInPixels(gc, srcHdc);
 			if (defaultTabWidthInPixels > 0) {
 				// Exact space grid, see getDefaultTabWidthInPixels(); merged tabs add one width each
 				int tabX = defaultTabWidthInPixels;
@@ -529,10 +519,10 @@ void computeRuns (GC gc) {
 				run.length = start;
 				OS.SelectObject(srcHdc, getItemFont(run, gc));
 				run.analysis.fNoGlyphIndex = false;
-				shape (gc, srcHdc, run);
+				shape(gc, srcHdc, run, context);
 				OS.SelectObject(srcHdc, getItemFont(newRun, gc));
 				newRun.analysis.fNoGlyphIndex = false;
-				shape (gc, srcHdc, newRun);
+				shape(gc, srcHdc, newRun, context);
 				StyleItem[] newAllRuns = new StyleItem[allRuns.length + 1];
 				System.arraycopy(allRuns, 0, newAllRuns, 0, i + 1);
 				System.arraycopy(allRuns, i + 1, newAllRuns, i + 2, allRuns.length - i - 1);
@@ -840,6 +830,7 @@ void drawInPixels (GC gc, int xInPoints, int yInPoints, int selectionStart, int 
 	}
 	boolean hasSelection = selectionStart <= selectionEnd && selectionStart != -1 && selectionEnd != -1;
 	long gdipSelBackground = 0, gdipSelForeground = 0, gdipFont = 0, lastHFont = 0;
+	GdiTextState textState = gdip ? null : new GdiTextState();
 	long selBackground = 0;
 	int selForeground = 0;
 	if (hasSelection || ((flags & SWT.LAST_LINE_SELECTION) != 0 && (flags & (SWT.FULL_SELECTION | SWT.DELIMITER_SELECTION)) != 0)) {
@@ -973,7 +964,7 @@ void drawInPixels (GC gc, int xInPoints, int yInPoints, int selectionStart, int 
 						borderClip = drawBorderGDIP(gdipGraphics, x, drawY, lineHeight, lineRuns, i, gdipFg, gdipSelForeground, borderClip, pRect, selectionStart, selectionEnd, alpha, clip);
 					}  else {
 						int fg = style != null && style.underline && style.underlineStyle == SWT.UNDERLINE_LINK ? linkColor : foreground;
-						pRect = drawRunText(gc, hdc, run, rect, baselineInPixels, fg, selForeground, selectionStart, selectionEnd);
+						pRect = drawRunText(gc, hdc, textState, run, rect, baselineInPixels, fg, selForeground, selectionStart, selectionEnd);
 						underlineClip = drawUnderline(gc, hdc, x, drawY + baselineInPixels, lineUnderlinePos, drawY + lineHeight, lineRuns, i, fg, selForeground, underlineClip, pRect, selectionStart, selectionEnd, clip);
 						strikeoutClip = drawStrikeout(gc, hdc, x, drawY + baselineInPixels, lineRuns, i, fg, selForeground, strikeoutClip, pRect, selectionStart, selectionEnd, clip);
 						borderClip = drawBorder(hdc, x, drawY, lineHeight, lineRuns, i, fg, selForeground, borderClip, pRect,  selectionStart, selectionEnd, clip);
@@ -1201,7 +1192,21 @@ void drawRunBackgroundGDIP(StyleItem run, long graphics, RECT rect, int selectio
 	}
 }
 
-RECT drawRunText(GC gc, long hdc, StyleItem run, RECT rect, int baselineInPixels, int color, int selectionColor, int selectionStart, int selectionEnd) {
+// Valid only while drawing with the same HDC. GDI+ raster fallback
+// acquires and restores its own HDC for each run.
+private static class GdiTextState {
+	long font;
+	int color = -1;
+
+	void setColor(long hdc, int value) {
+		if (color != value) {
+			OS.SetTextColor(hdc, value);
+			color = value;
+		}
+	}
+}
+
+private RECT drawRunText(GC gc, long hdc, GdiTextState state, StyleItem run, RECT rect, int baselineInPixels, int color, int selectionColor, int selectionStart, int selectionEnd) {
 	int end = run.start + run.length - 1;
 	boolean hasSelection = selectionStart <= selectionEnd && selectionStart != -1 && selectionEnd != -1;
 	boolean fullSelection = hasSelection && selectionStart <= run.start && selectionEnd >= end;
@@ -1210,7 +1215,10 @@ RECT drawRunText(GC gc, long hdc, StyleItem run, RECT rect, int baselineInPixels
 	int x = rect.left + offset;
 	int y = rect.top + (baselineInPixels - Win32DPIUtils.pointToPixel(getDevice(), run.ascentInPoints, getZoom(gc)));
 	long hFont = getItemFont(run, gc);
-	OS.SelectObject(hdc, hFont);
+	if (state.font != hFont) {
+		OS.SelectObject(hdc, hFont);
+		state.font = hFont;
+	}
 	if (fullSelection) {
 		color = selectionColor;
 	} else {
@@ -1218,11 +1226,11 @@ RECT drawRunText(GC gc, long hdc, StyleItem run, RECT rect, int baselineInPixels
 			color = run.style.foreground.handle;
 		}
 	}
-	OS.SetTextColor(hdc, color);
+	state.setColor(hdc, color);
 	metricsAdapter.ScriptTextOut(hdc, run.psc, x, y, 0, null, run.analysis , 0, 0, run.glyphs, run.glyphCount, run.advances, run.justify, run.goffsets);
 	if (partialSelection) {
 		getPartialSelection(run, selectionStart, selectionEnd, rect);
-		OS.SetTextColor(hdc, selectionColor);
+		state.setColor(hdc, selectionColor);
 		metricsAdapter.ScriptTextOut(hdc, run.psc, x, y, OS.ETO_CLIPPED, rect, run.analysis , 0, 0, run.glyphs, run.glyphCount, run.advances, run.justify, run.goffsets);
 	}
 	return fullSelection || partialSelection ? rect : null;
@@ -1353,7 +1361,7 @@ RECT drawRunTextGDIPRaster(GC gc, long graphics, StyleItem run, RECT rect, int b
 		OS.SetLayout(hdc, OS.GetLayout(hdc) | OS.LAYOUT_RTL);
 	}
 	OS.SetBkMode(hdc, OS.TRANSPARENT);
-	RECT pRect = drawRunText(gc, hdc, run, rect, baselineInPixels, color, selectionColor, selectionStart, selectionEnd);
+	RECT pRect = drawRunText(gc, hdc, new GdiTextState(), run, rect, baselineInPixels, color, selectionColor, selectionStart, selectionEnd);
 	OS.RestoreDC(hdc, state);
 	Gdip.Graphics_ReleaseHDC(graphics, hdc);
 	return pRect;
@@ -3695,11 +3703,39 @@ public void setWrapIndent (int wrapIndent) {
 	this.wrapIndent = wrapIndent;
 }
 
-boolean shape (long hdc, StyleItem run, char[] chars, int[] glyphCount, int maxGlyphs, SCRIPT_PROPERTIES sp) {
+// Shared by sequential runs of one computeRuns call. Only the current run's
+// character and glyph counts are valid, regardless of buffer capacity.
+private static class ShapingContext {
+	char[] chars;
+	short[] glyphs;
+	final int[] glyphCount = new int[1];
+	final int[] abc = new int[3];
+	final SCRIPT_PROPERTIES properties = new SCRIPT_PROPERTIES();
+	long selectedFont;
+
+	// JNI may copy entire arrays. Don't keep copying a long line for tiny runs.
+	private boolean needsResize(int capacity, int length) {
+		return capacity < length || capacity > Math.max(256, length * 4);
+	}
+
+	void prepare(int length) {
+		if (chars == null || needsResize(chars.length, length)) chars = new char[length];
+		glyphCount[0] = 0;
+	}
+
+	short[] glyphs(int length) {
+		if (glyphs == null || needsResize(glyphs.length, length)) glyphs = new short[length];
+		return glyphs;
+	}
+}
+
+private boolean shape (long hdc, StyleItem run, ShapingContext context, int maxGlyphs, SCRIPT_PROPERTIES sp) {
+	char[] chars = context.chars;
+	int[] glyphCount = context.glyphCount;
 	boolean useCMAPcheck = !sp.fComplex && !run.analysis.fNoGlyphIndex;
 	if (useCMAPcheck) {
-		short[] glyphs = new short[chars.length];
-		if (OS.ScriptGetCMap(hdc, run.psc, chars, chars.length, 0, glyphs) != OS.S_OK) {
+		short[] glyphs = context.glyphs(run.length);
+		if (OS.ScriptGetCMap(hdc, run.psc, chars, run.length, 0, glyphs) != OS.S_OK) {
 			if (run.psc != 0) {
 				OS.ScriptFreeCache(run.psc);
 				glyphCount[0] = 0;
@@ -3708,7 +3744,7 @@ boolean shape (long hdc, StyleItem run, char[] chars, int[] glyphCount, int maxG
 			return false;
 		}
 	}
-	int scriptShaprHr = OS.ScriptShape(hdc, run.psc, chars, chars.length, maxGlyphs, run.analysis, run.glyphs,
+	int scriptShaprHr = OS.ScriptShape(hdc, run.psc, chars, run.length, maxGlyphs, run.analysis, run.glyphs,
 			run.clusters, run.visAttrs, glyphCount);
 	if (scriptShaprHr == OS.S_OK) {
 		run.glyphCount = glyphCount[0];
@@ -3724,13 +3760,13 @@ boolean shape (long hdc, StyleItem run, char[] chars, int[] glyphCount, int maxG
 		SCRIPT_FONTPROPERTIES fp = new SCRIPT_FONTPROPERTIES ();
 		fp.cBytes = SCRIPT_FONTPROPERTIES.sizeof;
 		OS.ScriptGetFontProperties(hdc, run.psc, fp);
-		short[] glyphs = new short[glyphCount[0]];
-		OS.MoveMemory(glyphs, run.glyphs, glyphs.length * 2);
+		short[] glyphs = context.glyphs(run.glyphCount);
+		OS.MoveMemory(glyphs, run.glyphs, run.glyphCount * 2);
 		int i;
-		for (i = 0; i < glyphs.length; i++) {
+		for (i = 0; i < run.glyphCount; i++) {
 			if (glyphs[i] == fp.wgDefault) break;
 		}
-		if (i == glyphs.length) return true;
+		if (i == run.glyphCount) return true;
 	}
 	if (run.psc != 0) {
 		OS.ScriptFreeCache(run.psc);
@@ -3774,34 +3810,36 @@ long createMetafileWithChars(long hdc, long hFont, char[] chars, int charCount) 
 /*
  * Generate glyphs for one Run.
  */
-void shape (GC  gc, final long hdc, final StyleItem run) {
+private void shape (GC gc, final long hdc, final StyleItem run, ShapingContext context) {
 	if (run.lineBreak) return;
 	if (run.glyphs != 0) return;
-	final int[] buffer = new int[1];
-	final char[] chars = new char[run.length];
+	context.prepare(run.length);
+	final char[] chars = context.chars;
 	segmentsText.getChars(run.start, run.start + run.length, chars, 0);
 
-	final int maxGlyphs = (chars.length * 3 / 2) + 16;
+	final int maxGlyphs = (run.length * 3 / 2) + 16;
 	long hHeap = OS.GetProcessHeap();
-	run.glyphs = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, maxGlyphs * 2);
-	if (run.glyphs == 0) SWT.error(SWT.ERROR_NO_HANDLES);
-	run.clusters = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, maxGlyphs * 2);
-	if (run.clusters == 0) SWT.error(SWT.ERROR_NO_HANDLES);
-	run.visAttrs = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, maxGlyphs * SCRIPT_VISATTR_SIZEOF);
-	if (run.visAttrs == 0) SWT.error(SWT.ERROR_NO_HANDLES);
-	run.psc = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, C.PTR_SIZEOF);
+	// Keep the pointer-sized script cache aligned at the base. The other
+	// arrays contain WORDs, with one cluster per input character.
+	int size = C.PTR_SIZEOF + maxGlyphs * (2 + SCRIPT_VISATTR_SIZEOF) + run.length * 2;
+	run.psc = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, size);
 	if (run.psc == 0) SWT.error(SWT.ERROR_NO_HANDLES);
+	run.glyphs = run.psc + C.PTR_SIZEOF;
+	run.clusters = run.glyphs + maxGlyphs * 2;
+	run.visAttrs = run.clusters + run.length * 2;
 	final short script = run.analysis.eScript;
-	final SCRIPT_PROPERTIES sp = new SCRIPT_PROPERTIES();
+	final SCRIPT_PROPERTIES sp = context.properties;
 	OS.MoveMemory(sp, device.scripts[script], SCRIPT_PROPERTIES.sizeof);
-	boolean shapeSucceed = shape(hdc, run, chars, buffer,  maxGlyphs, sp);
+	boolean shapeSucceed = shape(hdc, run, context, maxGlyphs, sp);
 	if (!shapeSucceed) {
 		if (sp.fPrivateUseArea) {
 			run.analysis.fNoGlyphIndex = true;
-			shapeSucceed = shape(hdc, run, chars, buffer,  maxGlyphs, sp);
+			shapeSucceed = shape(hdc, run, context, maxGlyphs, sp);
 		}
 	}
 	if (!shapeSucceed) {
+		// Font fallback may leave a different font selected for the next run.
+		context.selectedFont = 0;
 		long hFont = OS.GetCurrentObject(hdc, OS.OBJ_FONT);
 		long newFont = 0;
 		/*
@@ -3810,11 +3848,11 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 		* array to two. Note, limiting the array to only one character would cause surrogate
 		* pairs to stop working.
 		*/
-		char[] sampleChars = new char[Math.min(chars.length, 2)];
+		char[] sampleChars = new char[Math.min(run.length, 2)];
 		SCRIPT_LOGATTR logAttr = new SCRIPT_LOGATTR();
 		breakRun(run);
 		int count = 0;
-		for (int i = 0; i < chars.length; i++) {
+		for (int i = 0; i < run.length; i++) {
 			OS.MoveMemory(logAttr, run.psla + (i * SCRIPT_LOGATTR.sizeof), SCRIPT_LOGATTR.sizeof);
 			if (!logAttr.fWhiteSpace) {
 				sampleChars[count++] = chars[i];
@@ -3870,7 +3908,8 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 							StyleItem nRun = allRuns[index + 1];
 							if (nRun.analysis.eScript == run.analysis.eScript) {
 								OS.SelectObject(hdc, getItemFont(nRun, gc));
-								shape(gc, hdc, nRun);
+								// The current run still needs its characters for fallback.
+								shape(gc, hdc, nRun, new ShapingContext());
 								long nFont = getItemFont(nRun, gc);
 								LOGFONT logFont = new LOGFONT ();
 								OS.GetObject(nFont, LOGFONT.sizeof, logFont);
@@ -3885,14 +3924,14 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 		}
 		if (newFont != 0) {
 			OS.SelectObject(hdc, newFont);
-			if (shapeSucceed = shape(hdc, run, chars, buffer,  maxGlyphs, sp)) {
+			if (shapeSucceed = shape(hdc, run, context, maxGlyphs, sp)) {
 				run.fallbackFont = newFont;
 			}
 		}
 		if (!shapeSucceed) {
 			if (!sp.fComplex) {
 				run.analysis.fNoGlyphIndex = true;
-				if (shapeSucceed = shape(hdc, run, chars, buffer,  maxGlyphs, sp)) {
+				if (shapeSucceed = shape(hdc, run, context, maxGlyphs, sp)) {
 					run.fallbackFont = newFont;
 				} else {
 					run.analysis.fNoGlyphIndex = false;
@@ -3903,14 +3942,14 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 			if (mLangFontLink2 != null) {
 				long [] hNewFont = new long [1];
 				int[] dwCodePages = new int[1], cchCodePages = new int[1];
-				mLangFontLink2.GetStrCodePages(chars, chars.length, 0, dwCodePages, cchCodePages);
+				mLangFontLink2.GetStrCodePages(chars, run.length, 0, dwCodePages, cchCodePages);
 				if (mLangFontLink2.MapFont(hdc, dwCodePages[0], chars[0], hNewFont) == OS.S_OK) {
 					LOGFONT logFont = new LOGFONT ();
 					OS.GetObject(hNewFont[0], LOGFONT.sizeof, logFont);
 					mLangFontLink2.ReleaseFont(hNewFont[0]);
 					long mLangFont = OS.CreateFontIndirect(logFont);
 					long oldFont = OS.SelectObject(hdc, mLangFont);
-					if (shapeSucceed = shape(hdc, run, chars, buffer,  maxGlyphs, sp)) {
+					if (shapeSucceed = shape(hdc, run, context, maxGlyphs, sp)) {
 						run.fallbackFont = mLangFont;
 					} else {
 						OS.SelectObject(hdc, oldFont);
@@ -3929,14 +3968,15 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 		* Give up and shape the run with the default font.
 		* Missing glyphs typically will be represent as black boxes in the text.
 		*/
-		OS.ScriptShape(hdc, run.psc, chars, chars.length, maxGlyphs, run.analysis, run.glyphs, run.clusters, run.visAttrs, buffer);
-		run.glyphCount = buffer[0];
+		OS.ScriptShape(hdc, run.psc, chars, run.length, maxGlyphs, run.analysis, run.glyphs, run.clusters, run.visAttrs, context.glyphCount);
+		run.glyphCount = context.glyphCount[0];
 	}
-	int[] abc = new int[3];
-	run.advances = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, run.glyphCount * 4);
+	int[] abc = context.abc;
+	Arrays.fill(abc, 0);
+	// Allocate placement data for the actual glyph count, including ligatures.
+	run.advances = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, run.glyphCount * (4 + GOFFSET_SIZEOF));
 	if (run.advances == 0) SWT.error(SWT.ERROR_NO_HANDLES);
-	run.goffsets = OS.HeapAlloc(hHeap, OS.HEAP_ZERO_MEMORY, run.glyphCount * GOFFSET_SIZEOF);
-	if (run.goffsets == 0) SWT.error(SWT.ERROR_NO_HANDLES);
+	run.goffsets = run.advances + run.glyphCount * 4;
 	OS.ScriptPlace(hdc, run.psc, run.glyphs, run.glyphCount, run.visAttrs, run.analysis, run.advances, run.goffsets, abc);
 	run.width = abc[0] + abc[1] + abc[2];
 	TextStyle style = run.style;
