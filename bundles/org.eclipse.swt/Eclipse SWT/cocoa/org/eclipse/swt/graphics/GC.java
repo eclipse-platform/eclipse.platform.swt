@@ -111,6 +111,11 @@ public final class GC extends Resource {
 	static final float[] LINE_DASH_ZERO = new float[]{18, 6};
 	static final float[] LINE_DASHDOT_ZERO = new float[]{9, 6, 3, 6};
 	static final float[] LINE_DASHDOTDOT_ZERO = new float[]{9, 3, 3, 3, 3, 3};
+	
+	/**
+	 * A singleton for use in short calculations to avoid unnecessary object creation.
+	 */
+	static final Rectangle TEMP_RECT = new Rectangle(0, 0 ,0 ,0);
 
 	/**
 	 * Instances of this class are descriptions of GCs for text drawing in terms of
@@ -2663,7 +2668,8 @@ public Rectangle getClipping() {
 				rect.height = size.height;
 			}
 		}
-		return new Rectangle((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
+		getBoundingBox(rect, TEMP_RECT);
+		return new Rectangle(TEMP_RECT.x, TEMP_RECT.y, TEMP_RECT.width, TEMP_RECT.height);
 	} finally {
 		if (pool != null) pool.release();
 	}
@@ -2705,10 +2711,12 @@ public void getClipping(Region region) {
 				rect.height = data.size.height;
 			}
 		}
-		region.add((int)rect.x, (int)rect.y, (int)rect.width, (int)rect.height);
+		getBoundingBox(rect, TEMP_RECT);
+		region.add(TEMP_RECT.x, TEMP_RECT.y, TEMP_RECT.width, TEMP_RECT.height);
 		NSRect paintRect = data.paintRect;
 		if (paintRect != null) {
-			region.intersect((int)paintRect.x, (int)paintRect.y, (int)paintRect.width, (int)paintRect.height);
+			getBoundingBox(paintRect, TEMP_RECT);
+			region.intersect(TEMP_RECT.x, TEMP_RECT.y, TEMP_RECT.width, TEMP_RECT.height);
 		}
 		if (data.clipPath != null) {
 			NSBezierPath clip = data.clipPath.bezierPathByFlatteningPath();
@@ -2751,6 +2759,23 @@ public void getClipping(Region region) {
 	} finally {
 		if (pool != null) pool.release();
 	}
+}
+
+/**
+ * Calculates the integer bounding rectangle for the given argument.
+ *
+ * @param source The source rectangle.
+ * @param target The bounding box.
+ */
+private static void getBoundingBox(NSRect source, Rectangle target) {
+	int x = (int) Math.floor(source.x);
+	int y = (int) Math.floor(source.y);
+	int right = (int) Math.ceil(source.x + source.width);
+	int bottom = (int) Math.ceil(source.y + source.height);
+	target.x = x;
+	target.y = y;
+	target.width = right - x;
+	target.height = bottom - y;
 }
 
 /**

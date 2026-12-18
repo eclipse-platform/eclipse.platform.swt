@@ -966,6 +966,24 @@ public void test_getClipping_withFractionalTranslationRoundsOutwards() {
 	assertEquals(new Rectangle(-1, -1, IMAGE_SIZE + 1, IMAGE_SIZE + 1), gc.getClipping());
 }
 
+@Test
+public void test_getClipping_withFractionalTranslationRoundsOutwards_boundingBox() {
+	setTransform(gc, 1.25f, 0, 0, 1.25f, 0.625f, 0.625f);
+	gc.setClipping(100, 100, 50, 50);
+	Rectangle clipping = gc.getClipping();
+	assertTrue(clipping.contains(100, 100), "Top-left corner not in clipping rectangle: " + clipping);
+	assertTrue(clipping.contains(149, 149), "Bottom-right corner not in clipping rectangle: " + clipping);
+}
+
+@Test
+public void test_getClippingLRegion_withFractionalTranslationRoundsOutwards_boundingBox() {
+	setTransform(gc, 1.25f, 0, 0, 1.25f, 0.625f, 0.625f);
+	gc.setClipping(100, 100, 50, 50);
+	Rectangle clipping = gc.getClipping();
+	assertTrue(clipping.contains(100, 100), "Top-left corner not in clipping rectangle: " + clipping);
+	assertTrue(clipping.contains(149, 149), "Bottom-right corner not in clipping rectangle: " + clipping);
+}
+
 private static void setTransform(GC target, float m11, float m12, float m21, float m22, float dx, float dy) {
 	Transform transform = new Transform(target.getDevice(), m11, m12, m21, m22, dx, dy);
 	target.setTransform(transform);
