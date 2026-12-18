@@ -1515,7 +1515,22 @@ void moveChildren(int oldWidth) {
 		gtk_widget_get_preferred_size (topHandle, requisition);
 		allocation.x = x;
 		allocation.y = y;
-		gtk_widget_size_allocate(topHandle, allocation, -1);
+		if (!GTK.GTK4 && !GTK.gtk_widget_get_visible (topHandle)) {
+			/*
+			* A hidden widget keeps its old allocation, which the next setBounds
+			* compares against. Show it while allocating, like setBounds does.
+			*/
+			Control focusControl = display.getFocusControl ();
+			gtk_widget_show (topHandle);
+			gtk_widget_get_preferred_size (topHandle, requisition);
+			gtk_widget_size_allocate (topHandle, allocation, -1);
+			gtk_widget_hide (topHandle);
+			if (focusControl != null && display.getFocusControl () != focusControl) {
+				focusControl.setFocus ();
+			}
+		} else {
+			gtk_widget_size_allocate(topHandle, allocation, -1);
+		}
 		Control control = child.findBackgroundControl ();
 		if (control != null && control.backgroundImage != null) {
 			if (child.isVisible ()) child.redrawWidget (0, 0, 0, 0, true, true, true);
