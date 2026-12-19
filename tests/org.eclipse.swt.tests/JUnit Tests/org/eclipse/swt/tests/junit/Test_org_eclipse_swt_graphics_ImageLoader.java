@@ -321,6 +321,43 @@ public void test_encodeJpegRoundTrip() throws IOException {
 	assertRedBlueHalves(new ImageData(new ByteArrayInputStream(out.toByteArray())), 40);
 }
 
+/**
+ * Saving a 24 bit image whose rows are padded (width * 3 is not a multiple of 4)
+ * must honor bytesPerLine, otherwise the saved image comes out sheared.
+ */
+@Test
+public void test_saveOddWidth24BitImageRoundTrip() {
+	PaletteData palette = new PaletteData(0xFF0000, 0x00FF00, 0x0000FF);
+	for (int width : new int[] { 1, 2, 3, 5, 7, 1399 }) {
+		int height = 5;
+		ImageData imageData = new ImageData(width, height, 24, palette);
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width; x++) {
+				imageData.setPixel(x, y, pixelValue(x, y));
+			}
+		}
+		for (int format : new int[] { SWT.IMAGE_PNG, SWT.IMAGE_BMP }) {
+			ImageLoader saver = new ImageLoader();
+			saver.data = new ImageData[] { imageData };
+			ByteArrayOutputStream out = new ByteArrayOutputStream();
+			saver.save(out, format);
+			ImageData loaded = new ImageData(new ByteArrayInputStream(out.toByteArray()));
+			assertEquals(width, loaded.width);
+			assertEquals(height, loaded.height);
+			for (int y = 0; y < height; y++) {
+				for (int x = 0; x < width; x++) {
+					assertEquals(palette.getRGB(pixelValue(x, y)), loaded.palette.getRGB(loaded.getPixel(x, y)),
+							"Wrong pixel at " + x + "," + y + " for width " + width + " and format " + format);
+				}
+			}
+		}
+	}
+}
+
+private static int pixelValue(int x, int y) {
+	return ((x * 37) & 0xFF) << 16 | ((y * 53) & 0xFF) << 8 | ((x + y * 11) & 0xFF);
+}
+
 private static void assertRedBlueHalves(ImageData data, int tolerance) {
 	assertEquals(16, data.width);
 	assertEquals(16, data.height);
