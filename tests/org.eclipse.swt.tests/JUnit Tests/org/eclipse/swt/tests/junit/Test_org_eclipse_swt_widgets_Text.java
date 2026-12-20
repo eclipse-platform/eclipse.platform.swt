@@ -1362,6 +1362,42 @@ public void test_showSelection() {
 	text.showSelection();
 }
 
+@Test
+public void test_toString_withText() {
+	text.setText("-public-");
+	String s = text.toString();
+	assertTrue(s.contains("{-public-}"), s);
+}
+
+@Test
+public void test_toString_withPasswordStyle() {
+	text.dispose();
+	text = new Text(shell, SWT.PASSWORD);
+	setWidget(text);
+	text.setText("-secret-");
+	String s = text.toString();
+	assertFalse(s.contains("{-secret-}"), s);
+	assertTrue(s.contains("{*hidden*}"), s);
+}
+
+@Test
+public void test_toString_withEchoChar() {
+	// The echo char only works on single-line widgets
+	makeCleanEnvironment(true);
+	text.setText("-secret-");
+	text.setEchoChar('*');
+	String s = text.toString();
+	assertFalse(s.contains("{-secret-}"), s);
+	assertTrue(s.contains("{*hidden*}"), s);
+}
+
+@Test
+public void test_toString_withLengthLimit() {
+	text.setText("X".repeat(8193));
+	String s = text.toString();
+	assertTrue(s.contains("{%s...}".formatted("X".repeat(8192))), s);
+}
+
 /* custom */
 Text text;
 String delimiterString;
