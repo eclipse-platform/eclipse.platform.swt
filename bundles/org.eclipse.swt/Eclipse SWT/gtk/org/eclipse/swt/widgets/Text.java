@@ -1338,6 +1338,11 @@ int getTabWidth (int tabs) {
 	return width [0] * tabs;
 }
 
+@Override
+String getNameText () {
+	return getText ();
+}
+
 /**
  * Returns the widget text.
  * <p>
