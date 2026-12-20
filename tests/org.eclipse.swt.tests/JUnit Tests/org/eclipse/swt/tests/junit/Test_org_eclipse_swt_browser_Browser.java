@@ -1169,7 +1169,6 @@ public void test_setTextContainingScript_applicationLayerProgressListenerMustSee
 
 @Test
 public void test_setUrl_local() {
-	assumeFalse(SwtTestUtil.isCocoa, "Test fails on Mac, see https://github.com/eclipse-platform/eclipse.platform.swt/issues/722");
 	String expectedTitle = "Website Title";
 	Runnable browserSetFunc = () -> {
 		String url = getValidFileUrl();
@@ -1202,8 +1201,6 @@ public void test_setUrl_invalid_url_local() {
 
 @Test
 public void test_setUrl_remote() throws IOException {
-	assumeFalse(SwtTestUtil.isCocoa, "Test fails on Mac, see https://github.com/eclipse-platform/eclipse.platform.swt/issues/722");
-
 	try (var server = new EchoHttpServer()) {
 
 		String url = server.getEchoUrl("test_setUrl_remote");
