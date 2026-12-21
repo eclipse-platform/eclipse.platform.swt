@@ -1422,7 +1422,7 @@ Image createImage (String name) {
 	long pixbuf;
 	if (GTK.GTK4) {
 		long iconTheme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default());
-		long paintable = GTK4.gtk_icon_theme_lookup_icon(iconTheme, buffer, 0, 48, 1, GTK.GTK_TEXT_DIR_LTR, GTK.GTK_ICON_LOOKUP_FORCE_REGULAR);
+		long paintable = GTK4.gtk_icon_theme_lookup_icon(iconTheme, buffer, 0, 48, 1, GTK.GTK_TEXT_DIR_LTR, GTK4.GTK4_ICON_LOOKUP_NONE);
 		long file = GTK4.gtk_icon_paintable_get_file(paintable);
 		long texture = GDK.gdk_texture_new_from_file(file, 0);
 		pixbuf = GDK.gdk_pixbuf_get_from_texture(texture);
@@ -1432,7 +1432,7 @@ Image createImage (String name) {
 		OS.g_object_unref(paintable);
 	} else {
 		long iconTheme = GTK3.gtk_icon_theme_get_default();
-		pixbuf = GTK3.gtk_icon_theme_load_icon(iconTheme, buffer, 48, GTK.GTK_ICON_LOOKUP_FORCE_SIZE|GTK.GTK_ICON_LOOKUP_FORCE_REGULAR, 0);
+		pixbuf = GTK3.gtk_icon_theme_load_icon(iconTheme, buffer, 48, GTK3.GTK3_ICON_LOOKUP_FORCE_SIZE|GTK3.GTK3_ICON_LOOKUP_FORCE_REGULAR, 0);
 	}
 
 	if (pixbuf == 0) return null;

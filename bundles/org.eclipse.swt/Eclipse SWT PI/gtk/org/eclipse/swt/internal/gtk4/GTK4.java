@@ -21,6 +21,8 @@ import org.eclipse.swt.internal.gtk.*;
 public class GTK4 {
 
 	public static final int GTK_POPOVER_MENU_NESTED = 1 << 0;
+	public static final int GTK4_ICON_LOOKUP_NONE = 0;
+	public static final int GTK4_ICON_LOOKUP_FORCE_REGULAR = 1;
 	public static final int GSK_MASK_MODE_ALPHA = 0;
 	public static final int GDK_GL_API_GL = 1 << 0;
 	public static final int GTK_SIZE_GROUP_HORIZONTAL = 1;

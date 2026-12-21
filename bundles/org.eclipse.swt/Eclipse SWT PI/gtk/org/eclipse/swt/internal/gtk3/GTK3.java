@@ -20,6 +20,9 @@ import org.eclipse.swt.internal.gtk.*;
  */
 public class GTK3 {
 
+	public static final int GTK3_ICON_LOOKUP_FORCE_SIZE = 16;
+	public static final int GTK3_ICON_LOOKUP_FORCE_REGULAR = 32;
+
 	/* Macros */
 	public static final native boolean GTK_IS_MENU_ITEM(long obj);
 	/** @method flags=const */
