@@ -56,6 +56,8 @@ public class Label extends Control {
 	NSTextField textView;
 	NSImageView imageView;
 	NSView separator;
+	/** The control that this label is the accessibility title of, or null. */
+	Control labelled;
 
 /**
  * Constructs a new instance of this class given its parent
@@ -114,15 +116,14 @@ void addRelation (Control control) {
 	if (!control.isDescribedByLabel ()) return;
 
 	if (textView != null) {
-		NSObject accessibleElement = control.focusView();
-
-		if (accessibleElement instanceof NSControl viewAsControl) {
-			if (viewAsControl.cell() != null) accessibleElement = viewAsControl.cell();
-		}
-
+		if (labelled != null) labelled.removeRelation ();
+		control.removeRelation ();
+		NSObject accessibleElement = control.labelElement ();
 		accessibleElement.accessibilitySetOverrideValue(textView.cell(), OS.NSAccessibilityTitleUIElementAttribute);
 		NSArray controlArray = NSArray.arrayWithObject(accessibleElement);
 		textView.cell().accessibilitySetOverrideValue(controlArray, OS.NSAccessibilityServesAsTitleForUIElementsAttribute);
+		labelled = control;
+		control.labelledBy = this;
 	}
 }
 
@@ -381,6 +382,11 @@ boolean isDescribedByLabel () {
 }
 
 @Override
+NSObject labelElement () {
+	return textView.cell ();
+}
+
+@Override
 void register () {
 	super.register ();
 	if (textView != null) {
@@ -405,14 +411,10 @@ void releaseHandle () {
 	separator = null;
 }
 
-/*
- * Remove "Labeled by" relations from the receiver.
- */
 @Override
-void removeRelation () {
-	if (textView != null) {
-		textView.cell().accessibilitySetOverrideValue(null, OS.NSAccessibilityServesAsTitleForUIElementsAttribute);
-	}
+void releaseWidget () {
+	super.releaseWidget ();
+	if (labelled != null) labelled.removeRelation ();
 }
 
 /**
