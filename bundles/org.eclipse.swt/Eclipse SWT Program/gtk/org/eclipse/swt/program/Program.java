@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2017 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -160,7 +160,7 @@ public ImageData getImageData(int zoom) {
 			 * return a error icon if gicon can't be found.
 			 */
 			long icon_theme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default()); // default display needs to exist
-			long paintable = GTK4.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, 16, 1, GTK.GTK_TEXT_DIR_NONE, GTK.GTK_ICON_LOOKUP_FORCE_REGULAR);
+			long paintable = GTK4.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, 16, 1, GTK.GTK_TEXT_DIR_NONE, GTK4.GTK4_ICON_LOOKUP_FORCE_REGULAR);
 			long file = GTK4.gtk_icon_paintable_get_file(paintable);
 			long texture = GDK.gdk_texture_new_from_file(file, 0);
 			pixbuf = GDK.gdk_pixbuf_get_from_texture(texture);
@@ -170,7 +170,7 @@ public ImageData getImageData(int zoom) {
 			OS.g_object_unref(paintable);
 		} else {
 			long icon_theme = GTK3.gtk_icon_theme_get_default();
-			long gicon_info = GTK3.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, size, GTK.GTK_ICON_LOOKUP_FORCE_SIZE);
+			long gicon_info = GTK3.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, size, GTK3.GTK3_ICON_LOOKUP_FORCE_SIZE);
 			if (gicon_info != 0) {
 				pixbuf = GTK3.gtk_icon_info_load_icon(gicon_info, null);
 				OS.g_object_unref(gicon_info);
