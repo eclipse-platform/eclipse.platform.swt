@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2025 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -487,6 +487,63 @@ public void test_ConstructorLorg_eclipse_swt_graphics_Device_ImageGcDrawer() {
 	// Valid provider
 	Image image = new Image(display, imageGcDrawer, 20, 20);
 	image.dispose();
+}
+
+@Test
+public void test_ConstructorLorg_eclipse_swt_graphics_Device_ImageGcDrawer_transparentAtZoom200() {
+	ImageGcDrawer drawer = new ImageGcDrawer() {
+		@Override
+		public void drawOn(GC gc, int width, int height) {
+			gc.setBackground(display.getSystemColor(SWT.COLOR_RED));
+			gc.fillRectangle(0, 0, width, height);
+		}
+
+		@Override
+		public int getGcStyle() {
+			return SWT.TRANSPARENT;
+		}
+	};
+	Image image = new Image(display, drawer, 10, 10);
+	try {
+		ImageData data = image.getImageData(200);
+		assertEquals(20, data.width);
+		assertEquals(20, data.height);
+		assertEquals(new RGB(255, 0, 0), data.palette.getRGB(data.getPixel(19, 19)));
+		assertEquals(255, data.getAlpha(19, 19));
+	} finally {
+		image.dispose();
+	}
+}
+
+@Test
+public void test_ConstructorLorg_eclipse_swt_graphics_Device_ImageGcDrawer_transparentGradientRightToLeft() {
+	assumeTrue(SwtTestUtil.isGTK, "GTK specific surface scaling");
+	ImageGcDrawer drawer = new ImageGcDrawer() {
+		@Override
+		public void drawOn(GC gc, int width, int height) {
+			gc.setForeground(display.getSystemColor(SWT.COLOR_RED));
+			gc.setBackground(display.getSystemColor(SWT.COLOR_BLUE));
+			gc.fillGradientRectangle(0, 0, width / 2, height, true);
+		}
+
+		@Override
+		public int getGcStyle() {
+			return SWT.TRANSPARENT | SWT.RIGHT_TO_LEFT;
+		}
+	};
+	Image image = new Image(display, drawer, 10, 10);
+	try {
+		// one of the zooms differs from the zoom of the display
+		for (int zoom : new int[] { 100, 200 }) {
+			ImageData data = image.getImageData(zoom);
+			int size = 10 * zoom / 100;
+			assertEquals(0, data.getAlpha(size / 4, size - 1), "left half painted at " + zoom);
+			assertEquals(255, data.getAlpha(size / 2, 0), "right half not painted at " + zoom);
+			assertEquals(255, data.getAlpha(size - 1, size - 1), "right half not painted at " + zoom);
+		}
+	} finally {
+		image.dispose();
+	}
 }
 
 @Test
