@@ -2110,18 +2110,6 @@ fail:
 }
 #endif
 
-#ifndef NO_gtk_1icon_1paintable_1get_1file
-JNIEXPORT jlong JNICALL GTK4_NATIVE(gtk_1icon_1paintable_1get_1file)
-	(JNIEnv *env, jclass that, jlong arg0)
-{
-	jlong rc = 0;
-	GTK4_NATIVE_ENTER(env, that, gtk_1icon_1paintable_1get_1file_FUNC);
-	rc = (jlong)gtk_icon_paintable_get_file((GtkIconPaintable *)arg0);
-	GTK4_NATIVE_EXIT(env, that, gtk_1icon_1paintable_1get_1file_FUNC);
-	return rc;
-}
-#endif
-
 #ifndef NO_gtk_1icon_1theme_1get_1for_1display
 JNIEXPORT jlong JNICALL GTK4_NATIVE(gtk_1icon_1theme_1get_1for_1display)
 	(JNIEnv *env, jclass that, jlong arg0)

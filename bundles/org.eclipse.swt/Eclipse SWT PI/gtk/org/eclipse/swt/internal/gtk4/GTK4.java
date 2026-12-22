@@ -606,10 +606,6 @@ public class GTK4 {
 	/** @param name cast=(const char *) */
 	public static final native long gtk_named_action_new(byte[] name);
 
-	/* GtkIconPaintable */
-	/** @param paintable cast=(GtkIconPaintable *) */
-	public static final native long gtk_icon_paintable_get_file(long paintable);
-
 	/* GtkText */
 	/** @param self cast=(GtkText *) */
 	public static final native long gtk_text_get_buffer(long self);

@@ -1663,26 +1663,6 @@ JNIEXPORT jlong JNICALL GDK_NATIVE(gdk_1pixbuf_1get_1from_1surface)
 }
 #endif
 
-#ifndef NO_gdk_1pixbuf_1get_1from_1texture
-JNIEXPORT jlong JNICALL GDK_NATIVE(gdk_1pixbuf_1get_1from_1texture)
-	(JNIEnv *env, jclass that, jlong arg0)
-{
-	jlong rc = 0;
-	GDK_NATIVE_ENTER(env, that, gdk_1pixbuf_1get_1from_1texture_FUNC);
-/*
-	rc = (jlong)gdk_pixbuf_get_from_texture((GdkTexture *)arg0);
-*/
-	{
-		GDK_LOAD_FUNCTION(fp, gdk_pixbuf_get_from_texture)
-		if (fp) {
-			rc = (jlong)((jlong (CALLING_CONVENTION*)(GdkTexture *))fp)((GdkTexture *)arg0);
-		}
-	}
-	GDK_NATIVE_EXIT(env, that, gdk_1pixbuf_1get_1from_1texture_FUNC);
-	return rc;
-}
-#endif
-
 #ifndef NO_gdk_1pixbuf_1get_1from_1window
 JNIEXPORT jlong JNICALL GDK_NATIVE(gdk_1pixbuf_1get_1from_1window)
 	(JNIEnv *env, jclass that, jlong arg0, jint arg1, jint arg2, jint arg3, jint arg4)
@@ -2468,18 +2448,6 @@ JNIEXPORT jlong JNICALL GDK_NATIVE(gdk_1texture_1new_1for_1pixbuf)
 	GDK_NATIVE_ENTER(env, that, gdk_1texture_1new_1for_1pixbuf_FUNC);
 	rc = (jlong)gdk_texture_new_for_pixbuf((GdkPixbuf *)arg0);
 	GDK_NATIVE_EXIT(env, that, gdk_1texture_1new_1for_1pixbuf_FUNC);
-	return rc;
-}
-#endif
-
-#ifndef NO_gdk_1texture_1new_1from_1file
-JNIEXPORT jlong JNICALL GDK_NATIVE(gdk_1texture_1new_1from_1file)
-	(JNIEnv *env, jclass that, jlong arg0, jlong arg1)
-{
-	jlong rc = 0;
-	GDK_NATIVE_ENTER(env, that, gdk_1texture_1new_1from_1file_FUNC);
-	rc = (jlong)gdk_texture_new_from_file((GFile *)arg0, (GError **)arg1);
-	GDK_NATIVE_EXIT(env, that, gdk_1texture_1new_1from_1file_FUNC);
 	return rc;
 }
 #endif
