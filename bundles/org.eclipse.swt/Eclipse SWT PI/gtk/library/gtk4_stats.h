@@ -172,7 +172,6 @@ typedef enum {
 	gtk_1gl_1area_1set_1allowed_1apis_FUNC,
 	gtk_1header_1bar_1new_FUNC,
 	gtk_1hsv_1to_1rgb_FUNC,
-	gtk_1icon_1paintable_1get_1file_FUNC,
 	gtk_1icon_1theme_1get_1for_1display_FUNC,
 	gtk_1icon_1theme_1lookup_1by_1gicon_FUNC,
 	gtk_1icon_1theme_1lookup_1icon_FUNC,
