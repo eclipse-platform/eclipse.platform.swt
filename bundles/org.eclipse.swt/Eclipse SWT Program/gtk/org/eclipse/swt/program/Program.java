@@ -162,11 +162,15 @@ public ImageData getImageData(int zoom) {
 			long icon_theme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default()); // default display needs to exist
 			long paintable = GTK4.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, 16, 1, GTK.GTK_TEXT_DIR_NONE, GTK4.GTK4_ICON_LOOKUP_FORCE_REGULAR);
 			long file = GTK4.gtk_icon_paintable_get_file(paintable);
-			long texture = GDK.gdk_texture_new_from_file(file, 0);
-			pixbuf = GDK.gdk_pixbuf_get_from_texture(texture);
-
-			OS.g_object_unref(texture);
-			OS.g_object_unref(file);
+			if (file != 0) {
+				// The file may be missing or unreadable, e.g. an absolute Icon= path that no longer exists
+				long texture = GDK.gdk_texture_new_from_file(file, 0);
+				if (texture != 0) {
+					pixbuf = GDK.gdk_pixbuf_get_from_texture(texture);
+					OS.g_object_unref(texture);
+				}
+				OS.g_object_unref(file);
+			}
 			OS.g_object_unref(paintable);
 		} else {
 			long icon_theme = GTK3.gtk_icon_theme_get_default();
