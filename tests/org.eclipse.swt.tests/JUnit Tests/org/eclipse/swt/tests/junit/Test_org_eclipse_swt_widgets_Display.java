@@ -39,6 +39,7 @@ import org.eclipse.swt.SWTException;
 import org.eclipse.swt.graphics.DeviceData;
 import org.eclipse.swt.graphics.Font;
 import org.eclipse.swt.graphics.FontData;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
@@ -521,6 +522,21 @@ public void test_getSystemFont() {
 	try {
 		Font font = display.getSystemFont();
 		assertNotNull(font);
+	} finally {
+		display.dispose();
+	}
+}
+
+@Test
+public void test_getSystemImageI() {
+	Display display = new Display();
+	try {
+		assumeTrue(SwtTestUtil.isGTK && SwtTestUtil.isGTK4(), "GTK4 specific size");
+		for (int id : new int[] { SWT.ICON_ERROR, SWT.ICON_INFORMATION, SWT.ICON_QUESTION, SWT.ICON_WARNING, SWT.ICON_WORKING }) {
+			Image image = display.getSystemImage(id);
+			assertEquals(new Rectangle(0, 0, 48, 48), image.getBounds());
+			assertEquals(96, image.getImageData(200).width);
+		}
 	} finally {
 		display.dispose();
 	}

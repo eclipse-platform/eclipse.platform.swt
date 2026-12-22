@@ -229,6 +229,7 @@ typedef enum {
 	gtk_1style_1context_1get_1color_FUNC,
 	gtk_1style_1context_1get_1margin_FUNC,
 	gtk_1style_1context_1get_1padding_FUNC,
+	gtk_1symbolic_1paintable_1snapshot_1symbolic_FUNC,
 	gtk_1text_1get_1buffer_FUNC,
 	gtk_1text_1set_1placeholder_1text_FUNC,
 	gtk_1text_1set_1tabs_FUNC,

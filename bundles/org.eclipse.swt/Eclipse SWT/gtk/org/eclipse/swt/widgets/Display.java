@@ -1419,22 +1419,37 @@ long settingsChangedProc (long settings, long key, long user_data) {
 Image createImage (String name) {
 	byte[] buffer = Converter.wcsToMbcs(name, true);
 
-	long pixbuf;
 	if (GTK.GTK4) {
-		long iconTheme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default());
-		long paintable = GTK4.gtk_icon_theme_lookup_icon(iconTheme, buffer, 0, 48, 1, GTK.GTK_TEXT_DIR_LTR, GTK4.GTK4_ICON_LOOKUP_NONE);
-		long file = GTK4.gtk_icon_paintable_get_file(paintable);
-		long texture = GDK.gdk_texture_new_from_file(file, 0);
-		pixbuf = GDK.gdk_pixbuf_get_from_texture(texture);
+		/*
+		 * GTK4 scales icons when drawing them, so draw the icon at the size
+		 * needed instead of loading its file, which can be of any size.
+		 */
+		ImageGcDrawer drawer = new ImageGcDrawer() {
+			@Override
+			public void drawOn(GC gc, int width, int height) {
+				long iconTheme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default());
+				long paintable = GTK4.gtk_icon_theme_lookup_icon(iconTheme, buffer, 0, width, 1, GTK.GTK_TEXT_DIR_LTR, GTK4.GTK4_ICON_LOOKUP_NONE);
+				long snapshot = GTK4.gtk_snapshot_new();
+				// Without colors GTK draws a symbolic icon in light gray
+				GTK4.gtk_symbolic_paintable_snapshot_symbolic(paintable, snapshot, width, height, COLOR_WIDGET_FOREGROUND_RGBA, 1);
+				long node = GTK4.gtk_snapshot_free_to_node(snapshot);
+				if (node != 0) {
+					GTK4.gsk_render_node_draw(node, gc.handle);
+					GTK4.gsk_render_node_unref(node);
+				}
+				OS.g_object_unref(paintable);
+			}
 
-		OS.g_object_unref(texture);
-		OS.g_object_unref(file);
-		OS.g_object_unref(paintable);
-	} else {
-		long iconTheme = GTK3.gtk_icon_theme_get_default();
-		pixbuf = GTK3.gtk_icon_theme_load_icon(iconTheme, buffer, 48, GTK3.GTK3_ICON_LOOKUP_FORCE_SIZE|GTK3.GTK3_ICON_LOOKUP_FORCE_REGULAR, 0);
+			@Override
+			public int getGcStyle() {
+				return SWT.TRANSPARENT;
+			}
+		};
+		return new Image(this, drawer, 48, 48);
 	}
 
+	long iconTheme = GTK3.gtk_icon_theme_get_default();
+	long pixbuf = GTK3.gtk_icon_theme_load_icon(iconTheme, buffer, 48, GTK3.GTK3_ICON_LOOKUP_FORCE_SIZE|GTK3.GTK3_ICON_LOOKUP_FORCE_REGULAR, 0);
 	if (pixbuf == 0) return null;
 	int width = GDK.gdk_pixbuf_get_width (pixbuf);
 	int height = GDK.gdk_pixbuf_get_height (pixbuf);

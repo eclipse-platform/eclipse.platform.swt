@@ -1284,6 +1284,15 @@ public class GTK4 {
 	 * @param height cast=(double)
 	 */
 	public static final native void gdk_paintable_snapshot(long paintable, long snapshot, int width, int height);
+	/**
+	 * @param paintable cast=(GtkSymbolicPaintable *)
+	 * @param snapshot cast=(GdkSnapshot *)
+	 * @param width cast=(double)
+	 * @param height cast=(double)
+	 * @param colors cast=(const GdkRGBA *),flags=no_out
+	 * @param n_colors cast=(gsize)
+	 */
+	public static final native void gtk_symbolic_paintable_snapshot_symbolic(long paintable, long snapshot, int width, int height, GdkRGBA colors, long n_colors);
 	/** @param paintable cast=(GdkPaintable *) */
 	public static final native int gdk_paintable_get_intrinsic_width(long paintable);
 	/** @param paintable cast=(GdkPaintable *) */
