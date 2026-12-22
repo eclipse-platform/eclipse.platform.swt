@@ -133,7 +133,7 @@ public void test_getImageData() {
 
 @Test
 public void test_getImageData_scalesWithZoom() {
-	assumeTrue(SwtTestUtil.isGTK && !SwtTestUtil.isGTK4(), "only GTK3 looks program icons up by size");
+	assumeTrue(SwtTestUtil.isGTK, "only GTK looks program icons up by size");
 	String[] extensions = Program.getExtensions();
 	if (extensions != null) {
 		for (String extension : extensions) {
