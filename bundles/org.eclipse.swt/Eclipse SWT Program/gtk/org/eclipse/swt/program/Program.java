@@ -21,6 +21,7 @@ import java.util.*;
 import org.eclipse.swt.*;
 import org.eclipse.swt.graphics.*;
 import org.eclipse.swt.internal.*;
+import org.eclipse.swt.internal.cairo.*;
 import org.eclipse.swt.internal.gtk.*;
 import org.eclipse.swt.internal.gtk3.*;
 import org.eclipse.swt.internal.gtk4.*;
@@ -154,24 +155,21 @@ public ImageData getImageData(int zoom) {
 		long pixbuf = 0;
 		if (GTK.GTK4) {
 			/*
-			 * Specified size will not be respected as in order to get the pixbuf,
-			 * we get the original image file which could be any size. Also, note
-			 * that gtk_icon_theme_lookup_by_gicon never returns NULL, it will
-			 * return a error icon if gicon can't be found.
+			 * GTK4 scales icons when drawing them, so draw the icon at the size
+			 * needed instead of loading its file, which can be of any size.
+			 * GTK4 would draw its missing-image icon for an icon file that does
+			 * not exist; return no image for it, as on GTK3.
 			 */
-			long icon_theme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default()); // default display needs to exist
-			long paintable = GTK4.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, 16, 1, GTK.GTK_TEXT_DIR_NONE, GTK4.GTK4_ICON_LOOKUP_FORCE_REGULAR);
-			long file = GTK4.gtk_icon_paintable_get_file(paintable);
-			if (file != 0) {
-				// The file may be missing or unreadable, e.g. an absolute Icon= path that no longer exists
-				long texture = GDK.gdk_texture_new_from_file(file, 0);
-				if (texture != 0) {
-					pixbuf = GDK.gdk_pixbuf_get_from_texture(texture);
-					OS.g_object_unref(texture);
-				}
-				OS.g_object_unref(file);
+			if (iconPath.startsWith("/") && !Files.exists(Path.of(iconPath))) { //$NON-NLS-1$
+				OS.g_object_unref(gicon);
+				return null;
 			}
-			OS.g_object_unref(paintable);
+			long icon_theme = GTK4.gtk_icon_theme_get_for_display(GDK.gdk_display_get_default()); // default display needs to exist
+			long paintable = GTK4.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, size, 1, GTK.GTK_TEXT_DIR_NONE, GTK4.GTK4_ICON_LOOKUP_FORCE_REGULAR);
+			if (paintable != 0) {
+				pixbuf = drawPaintable(paintable, size);
+				OS.g_object_unref(paintable);
+			}
 		} else {
 			long icon_theme = GTK3.gtk_icon_theme_get_default();
 			long gicon_info = GTK3.gtk_icon_theme_lookup_by_gicon(icon_theme, gicon, size, GTK3.GTK3_ICON_LOOKUP_FORCE_SIZE);
@@ -219,6 +217,23 @@ public ImageData getImageData(int zoom) {
 	}
 
 	return data;
+}
+
+/** Draws a GTK4 paintable at size x size pixels into a new pixbuf. */
+static long drawPaintable(long paintable, int size) {
+	long surface = Cairo.cairo_image_surface_create(Cairo.CAIRO_FORMAT_ARGB32, size, size);
+	long cairo = Cairo.cairo_create(surface);
+	long snapshot = GTK4.gtk_snapshot_new();
+	GTK4.gdk_paintable_snapshot(paintable, snapshot, size, size);
+	long node = GTK4.gtk_snapshot_free_to_node(snapshot);
+	if (node != 0) {
+		GTK4.gsk_render_node_draw(node, cairo);
+		GTK4.gsk_render_node_unref(node);
+	}
+	Cairo.cairo_destroy(cairo);
+	long pixbuf = GDK.gdk_pixbuf_get_from_surface(surface, 0, 0, size, size);
+	Cairo.cairo_surface_destroy(surface);
+	return pixbuf;
 }
 
 	static Map<String, List<String>> gio_getMimeInfo() {
