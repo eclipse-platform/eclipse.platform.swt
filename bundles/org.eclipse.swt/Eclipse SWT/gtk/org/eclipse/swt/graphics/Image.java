@@ -1293,10 +1293,19 @@ private ImageData drawWithImageGcDrawer(int width, int height, int zoom) {
 	int gcStyle = imageGcDrawer.getGcStyle();
 	Image image;
 	if ((gcStyle & SWT.TRANSPARENT) != 0) {
-		/* Create a 24 bit image data with alpha channel */
-		final ImageData resultData = new ImageData(width, height, 24, new PaletteData (0xFF, 0xFF00, 0xFF0000));
-		resultData.alphaData = new byte [width * height];
-		image = new Image(device, resultData, zoom);
+		if (width <= 0 || height <= 0) SWT.error(SWT.ERROR_INVALID_ARGUMENT);
+		/* Create a transparent surface that maps points to pixels at the requested zoom */
+		float scale = zoom / 100f;
+		int pixelWidth = Math.max(1, Math.round(width * scale));
+		int pixelHeight = Math.max(1, Math.round(height * scale));
+		long surface = Cairo.cairo_image_surface_create(Cairo.CAIRO_FORMAT_ARGB32, pixelWidth, pixelHeight);
+		// On failure cairo returns an error surface, which has no format
+		if (Cairo.cairo_image_surface_get_format(surface) == -1) SWT.error(SWT.ERROR_NO_HANDLES);
+		Cairo.cairo_surface_set_device_scale(surface, scale, scale);
+		image = gtk_new(device, SWT.BITMAP, surface, 0);
+		image.width = width;
+		image.height = height;
+		image.currentDeviceZoom = zoom;
 	} else {
 		image = new Image(device, width, height);
 	}
@@ -1602,6 +1611,9 @@ public long internal_new_GC (GCData data) {
 		data.backgroundRGBA = Device.COLOR_WHITE.handle;
 		data.font = device.systemFont;
 		data.image = this;
+		// in points, unlike the size of the surface
+		data.width = width;
+		data.height = height;
 	}
 	return gc;
 }
