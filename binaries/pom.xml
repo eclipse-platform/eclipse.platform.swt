@@ -260,7 +260,7 @@
 										<zip zipfile="${project.build.directory}/swt-${buildid}-${ws}-${os}-${arch}.zip">
 											<fileset dir="${temp.folder}/swtdownload/" />
 											<fileset dir="${swtMainProject}/build/" />
-											<fileset dir="." includes="about.html,about_files/" />
+											<fileset dir="${project.basedir}/../legal_files/${ws}.${os}" includes="about.html,about_files/" />
 										</zip>
 									</target>
 								</configuration>
