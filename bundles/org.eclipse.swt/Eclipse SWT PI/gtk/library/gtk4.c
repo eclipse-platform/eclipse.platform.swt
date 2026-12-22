@@ -2799,6 +2799,19 @@ fail:
 }
 #endif
 
+#ifndef NO_gtk_1symbolic_1paintable_1snapshot_1symbolic
+JNIEXPORT void JNICALL GTK4_NATIVE(gtk_1symbolic_1paintable_1snapshot_1symbolic)
+	(JNIEnv *env, jclass that, jlong arg0, jlong arg1, jint arg2, jint arg3, jobject arg4, jlong arg5)
+{
+	GdkRGBA _arg4, *lparg4=NULL;
+	GTK4_NATIVE_ENTER(env, that, gtk_1symbolic_1paintable_1snapshot_1symbolic_FUNC);
+	if (arg4) if ((lparg4 = getGdkRGBAFields(env, arg4, &_arg4)) == NULL) goto fail;
+	gtk_symbolic_paintable_snapshot_symbolic((GtkSymbolicPaintable *)arg0, (GdkSnapshot *)arg1, (double)arg2, (double)arg3, (const GdkRGBA *)lparg4, (gsize)arg5);
+fail:
+	GTK4_NATIVE_EXIT(env, that, gtk_1symbolic_1paintable_1snapshot_1symbolic_FUNC);
+}
+#endif
+
 #ifndef NO_gtk_1text_1get_1buffer
 JNIEXPORT jlong JNICALL GTK4_NATIVE(gtk_1text_1get_1buffer)
 	(JNIEnv *env, jclass that, jlong arg0)
