@@ -339,7 +339,7 @@ long cellDataProc (long tree_column, long cell, long tree_model, long iter, long
 				if (ptr [0] != 0) Cairo.cairo_surface_destroy (ptr [0]);
 			} else {
 				GTK.gtk_tree_model_get (tree_model, iter, modelIndex + CELL_PIXBUF, ptr, -1);
-				OS.g_object_set (cell, OS.gicon, ptr [0], 0);
+				OS.g_object_set (cell, OS.pixbuf, ptr [0], 0);
 				if (ptr [0] != 0) OS.g_object_unref (ptr [0]);
 			}
 		} else {
@@ -2043,7 +2043,6 @@ void updateCellImageBinding () {
 		// a renderer keeps the image of the last row, so drop it before the other property is bound
 		OS.g_object_set (pixbufRenderer, OS.surface, 0L, 0);
 		OS.g_object_set (pixbufRenderer, OS.pixbuf, 0L, 0);
-		OS.g_object_set (pixbufRenderer, OS.gicon, 0L, 0);
 		addPixbufAttributes (columnHandle, pixbufRenderer, modelIndex, surface);
 	}
 	GTK.gtk_widget_queue_draw (handle);
