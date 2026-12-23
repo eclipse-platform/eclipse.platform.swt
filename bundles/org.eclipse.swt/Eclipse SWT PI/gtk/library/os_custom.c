@@ -1,5 +1,5 @@
 /*******************************************************************************
-* Copyright (c) 2000, 2013 IBM Corporation and others. All rights reserved.
+* Copyright (c) 2000, 2026 IBM Corporation and others. All rights reserved.
 * The contents of this file are made available under the terms
 * of the GNU Lesser General Public License (LGPL) Version 2.1 that
 * accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -2376,5 +2376,28 @@ GdkPaintable* swt_scaled_paintable_new (GdkTexture* texture, int width, int heig
 	self->width = width;
 	self->height = height;
 	return GDK_PAINTABLE (self);
+}
+
+static void (*tree_view_snapshot) (GtkWidget *widget, GtkSnapshot *snapshot);
+static void (*tree_view_set_snap) (GtkSnapshot *snapshot, guint snap);
+
+static void swt_tree_view_snapshot (GtkWidget *widget, GtkSnapshot *snapshot)
+{
+	tree_view_set_snap (snapshot, 0x03030303 /* GSK_RECT_SNAP_ROUND */);
+	tree_view_snapshot (widget, snapshot);
+}
+
+void swt_tree_view_snap_rows (void)
+{
+	if (tree_view_snapshot) return;
+	/* [GTK4.24+] */
+	GTK_LOAD_FUNCTION(fp, gtk_snapshot_set_snap)
+	if (!fp) return;
+	tree_view_set_snap = fp;
+
+	/* The class is never unreferenced, this keeps the changed function in place. */
+	GtkWidgetClass *klass = g_type_class_ref (GTK_TYPE_TREE_VIEW);
+	tree_view_snapshot = klass->snapshot;
+	klass->snapshot = swt_tree_view_snapshot;
 }
 #endif /* GTK4 */

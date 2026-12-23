@@ -15632,6 +15632,16 @@ JNIEXPORT void JNICALL OS_NATIVE(swt_1set_1lock_1functions)
 }
 #endif
 
+#ifndef NO_swt_1tree_1view_1snap_1rows
+JNIEXPORT void JNICALL OS_NATIVE(swt_1tree_1view_1snap_1rows)
+	(JNIEnv *env, jclass that)
+{
+	OS_NATIVE_ENTER(env, that, swt_1tree_1view_1snap_1rows_FUNC);
+	swt_tree_view_snap_rows();
+	OS_NATIVE_EXIT(env, that, swt_1tree_1view_1snap_1rows_FUNC);
+}
+#endif
+
 #ifndef NO_ubuntu_1menu_1proxy_1get
 JNIEXPORT jlong JNICALL OS_NATIVE(ubuntu_1menu_1proxy_1get)
 	(JNIEnv *env, jclass that)

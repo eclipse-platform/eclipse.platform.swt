@@ -326,6 +326,9 @@
 // No GdkPaintable on GTK3
 #define NO_swt_1scaled_1paintable_1new
 
+// The rows of a GtkTreeView have no lines between them on GTK3
+#define NO_swt_1tree_1view_1snap_1rows
+
 #endif
 
 #include "os_custom.h"

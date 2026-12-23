@@ -3692,6 +3692,8 @@ void initializeCallbacks () {
 	windowProc2 = windowCallback2.getAddress ();
 
 	if (GTK.GTK4) {
+		OS.swt_tree_view_snap_rows();
+
 		snapshotDraw = new Callback(this, "snapshotDrawProc", void.class, new Type[] {long.class, long.class}); //$NON-NLS-1$
 		snapshotDrawProc = snapshotDraw.getAddress();
 

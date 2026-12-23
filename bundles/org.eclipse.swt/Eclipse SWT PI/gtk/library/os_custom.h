@@ -1,5 +1,5 @@
 /*******************************************************************************
-* Copyright (c) 2000, 2018 IBM Corporation and others. All rights reserved.
+* Copyright (c) 2000, 2026 IBM Corporation and others. All rights reserved.
 * The contents of this file are made available under the terms
 * of the GNU Lesser General Public License (LGPL) Version 2.1 that
 * accompanies this distribution (lgpl-v21.txt).  The LGPL is also
@@ -152,6 +152,15 @@ GType swt_fixed_get_type (void) G_GNUC_CONST;
  * HiDPI inflation) while still drawing the full device-resolution texture crisply.
  */
 GdkPaintable* swt_scaled_paintable_new (GdkTexture* texture, int width, int height);
+
+/*
+ * Feature in GTK4. At a fractional scale the edges of the rows of a GtkTreeView
+ * fall between device pixels and are antialiased, which leaves a faint line
+ * between all rows. The fix is to have GtkTreeView round its drawing to device
+ * pixels. The snap mode is reset for every widget, so it has to be set in the
+ * snapshot function of GtkTreeView itself. Does nothing before GTK 4.24.
+ */
+void swt_tree_view_snap_rows (void);
 #endif
 
 #if defined(GTK4)
