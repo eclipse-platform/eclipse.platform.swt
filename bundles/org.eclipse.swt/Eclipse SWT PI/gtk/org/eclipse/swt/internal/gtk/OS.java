@@ -665,6 +665,12 @@ public class OS extends C {
 	 */
 	public static final native long swt_scaled_paintable_new(long texture, int width, int height);
 
+	/**
+	 * GTK4 only: removes the lines between the rows of all GtkTreeViews at a fractional scale.
+	 * @category custom
+	 */
+	public static final native void swt_tree_view_snap_rows();
+
 	/** @category custom */
 	public static final native long swt_fixed_accessible_get_type();
 	/**

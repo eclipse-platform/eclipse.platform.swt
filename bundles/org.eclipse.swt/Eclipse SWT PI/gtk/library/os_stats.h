@@ -1262,5 +1262,6 @@ typedef enum {
 	swt_1fixed_1restack_FUNC,
 	swt_1scaled_1paintable_1new_FUNC,
 	swt_1set_1lock_1functions_FUNC,
+	swt_1tree_1view_1snap_1rows_FUNC,
 	ubuntu_1menu_1proxy_1get_FUNC,
 } OS_FUNCS;
