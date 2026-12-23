@@ -1061,6 +1061,20 @@ public void test_setEchoCharC() {
 }
 
 @Test
+public void test_setEchoChar_search() {
+	text.dispose();
+	text = new Text(shell, SWT.SEARCH);
+	setWidget(text);
+	assertEquals('\0', text.getEchoChar());
+
+	text.setEchoChar('*');
+	assertEquals('*', text.getEchoChar());
+
+	text.setEchoChar('\0');
+	assertEquals('\0', text.getEchoChar());
+}
+
+@Test
 public void test_setEditableZ() {
 	text.setEditable(true);
 	assertTrue(text.getEditable());

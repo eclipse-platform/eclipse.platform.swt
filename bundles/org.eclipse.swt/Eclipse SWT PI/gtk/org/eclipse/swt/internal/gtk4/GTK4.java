@@ -611,6 +611,15 @@ public class GTK4 {
 	public static final native long gtk_text_get_buffer(long self);
 	/** @param self cast=(GtkText *) */
 	public static final native void gtk_text_set_visibility(long self, boolean visible);
+	/** @param self cast=(GtkText *) */
+	public static final native boolean gtk_text_get_visibility(long self);
+	/**
+	 * @param self cast=(GtkText *)
+	 * @param ch cast=(gunichar)
+	 */
+	public static final native void gtk_text_set_invisible_char(long self, char ch);
+	/** @param self cast=(GtkText *) */
+	public static final native char gtk_text_get_invisible_char(long self);
 	/**
 	 * @param self cast=(GtkText *)
 	 * @param text cast=(const gchar *)
