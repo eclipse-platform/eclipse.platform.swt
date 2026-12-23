@@ -2812,6 +2812,40 @@ JNIEXPORT jlong JNICALL GTK4_NATIVE(gtk_1text_1get_1buffer)
 }
 #endif
 
+#ifndef NO_gtk_1text_1get_1invisible_1char
+JNIEXPORT jchar JNICALL GTK4_NATIVE(gtk_1text_1get_1invisible_1char)
+	(JNIEnv *env, jclass that, jlong arg0)
+{
+	jchar rc = 0;
+	GTK4_NATIVE_ENTER(env, that, gtk_1text_1get_1invisible_1char_FUNC);
+	rc = (jchar)gtk_text_get_invisible_char((GtkText *)arg0);
+	GTK4_NATIVE_EXIT(env, that, gtk_1text_1get_1invisible_1char_FUNC);
+	return rc;
+}
+#endif
+
+#ifndef NO_gtk_1text_1get_1visibility
+JNIEXPORT jboolean JNICALL GTK4_NATIVE(gtk_1text_1get_1visibility)
+	(JNIEnv *env, jclass that, jlong arg0)
+{
+	jboolean rc = 0;
+	GTK4_NATIVE_ENTER(env, that, gtk_1text_1get_1visibility_FUNC);
+	rc = (jboolean)gtk_text_get_visibility((GtkText *)arg0);
+	GTK4_NATIVE_EXIT(env, that, gtk_1text_1get_1visibility_FUNC);
+	return rc;
+}
+#endif
+
+#ifndef NO_gtk_1text_1set_1invisible_1char
+JNIEXPORT void JNICALL GTK4_NATIVE(gtk_1text_1set_1invisible_1char)
+	(JNIEnv *env, jclass that, jlong arg0, jchar arg1)
+{
+	GTK4_NATIVE_ENTER(env, that, gtk_1text_1set_1invisible_1char_FUNC);
+	gtk_text_set_invisible_char((GtkText *)arg0, (gunichar)arg1);
+	GTK4_NATIVE_EXIT(env, that, gtk_1text_1set_1invisible_1char_FUNC);
+}
+#endif
+
 #ifndef NO_gtk_1text_1set_1placeholder_1text
 JNIEXPORT void JNICALL GTK4_NATIVE(gtk_1text_1set_1placeholder_1text)
 	(JNIEnv *env, jclass that, jlong arg0, jbyteArray arg1)

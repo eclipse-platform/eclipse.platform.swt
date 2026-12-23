@@ -1084,7 +1084,12 @@ public boolean getDoubleClickEnabled () {
 public char getEchoChar () {
 	checkWidget ();
 	if ((style & SWT.SINGLE) != 0) {
-		if (!GTK.gtk_entry_get_visibility (handle)) {
+		if (GTK.GTK4) {
+			/* The handle of a SWT.SEARCH Text is not a GtkEntry on GTK4 */
+			if (!GTK4.gtk_text_get_visibility (textHandle)) {
+				return GTK4.gtk_text_get_invisible_char (textHandle);
+			}
+		} else if (!GTK.gtk_entry_get_visibility (handle)) {
 			return GTK.gtk_entry_get_invisible_char (handle);
 		}
 	}
@@ -2408,8 +2413,14 @@ public void setDoubleClickEnabled (boolean doubleClick) {
 public void setEchoChar(char echo) {
 	checkWidget();
 	if ((style & SWT.SINGLE) != 0) {
-		GTK.gtk_entry_set_visibility(handle, echo == '\0');
-		GTK.gtk_entry_set_invisible_char(handle, echo);
+		if (GTK.GTK4) {
+			/* The handle of a SWT.SEARCH Text is not a GtkEntry on GTK4 */
+			GTK4.gtk_text_set_visibility(textHandle, echo == '\0');
+			GTK4.gtk_text_set_invisible_char(textHandle, echo);
+		} else {
+			GTK.gtk_entry_set_visibility(handle, echo == '\0');
+			GTK.gtk_entry_set_invisible_char(handle, echo);
+		}
 	}
 }
 
