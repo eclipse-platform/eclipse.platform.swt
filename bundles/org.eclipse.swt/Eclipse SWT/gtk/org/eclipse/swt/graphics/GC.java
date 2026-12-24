@@ -1019,12 +1019,14 @@ public void drawLine(int x1, int y1, int x2, int y2) {
 	checkGC(DRAW);
 	long cairo = data.cairo;
 	double xOffset = data.cairoXoffset, yOffset = data.cairoYoffset;
+	int antialias = Cairo.cairo_get_antialias(cairo);
 	if (Cairo.cairo_version() >= Cairo.CAIRO_VERSION_ENCODE(1, 12, 0)) {
 		Cairo.cairo_set_antialias(cairo, Cairo.CAIRO_ANTIALIAS_BEST);
 	}
 	Cairo.cairo_move_to(cairo, x1 + xOffset, y1 + yOffset);
 	Cairo.cairo_line_to(cairo, x2 + xOffset, y2 + yOffset);
 	Cairo.cairo_stroke(cairo);
+	Cairo.cairo_set_antialias(cairo, antialias);
 }
 
 /**
@@ -1483,7 +1485,7 @@ public void drawText (String string, int x, int y, int flags) {
 			computeStringSize();
 		}
 		Cairo.cairo_rectangle(cairo, x, y, data.stringWidth, data.stringHeight);
-		Cairo.cairo_fill(cairo);
+		fillRectanglePath(cairo);
 	}
 	checkGC(FOREGROUND);
 	if ((data.style & SWT.MIRRORED) != 0) {
@@ -1652,7 +1654,7 @@ public void fillGradientRectangle(int x, int y, int width, int height, boolean v
 	Cairo.cairo_scale(cairo, width, height);
 	Cairo.cairo_rectangle(cairo, 0, 0, 1, 1);
 	Cairo.cairo_set_source(cairo, pattern);
-	Cairo.cairo_fill(cairo);
+	fillRectanglePath(cairo);
 	Cairo.cairo_restore(cairo);
 	Cairo.cairo_pattern_destroy(pattern);
 }
@@ -1794,7 +1796,25 @@ public void fillRectangle(int x, int y, int width, int height) {
 	} else {
 		Cairo.cairo_rectangle(cairo, x, y, width, height);
 	}
-	Cairo.cairo_fill(cairo);
+	fillRectanglePath(cairo);
+}
+
+/**
+ * Fills the current path, which is a rectangle or a region.
+ * <p>
+ * At a fractional scale the edges fall between device pixels. Antialiased, they leave
+ * a faint line between adjacent rectangles, so round them to device pixels unless the
+ * client asked for antialiasing or transforms the drawing.
+ */
+private void fillRectanglePath(long cairo) {
+	if (GTK.GTK4 && currentTransform == null && data.regionSet == 0 && getAntialias() == SWT.DEFAULT) {
+		int antialias = Cairo.cairo_get_antialias(cairo);
+		Cairo.cairo_set_antialias(cairo, Cairo.CAIRO_ANTIALIAS_NONE);
+		Cairo.cairo_fill(cairo);
+		Cairo.cairo_set_antialias(cairo, antialias);
+	} else {
+		Cairo.cairo_fill(cairo);
+	}
 }
 
 /**
