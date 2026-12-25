@@ -73,6 +73,8 @@ public abstract class Control extends Widget implements Drawable {
 	NSBezierPath regionPath;
 	long visibleRgn;
 	Accessible accessible;
+	/** The label that accessibility clients read as the title of this control, or null. */
+	Label labelledBy;
 	boolean inCacheDisplayInRect;
 	boolean touchEnabled;
 
@@ -2502,6 +2504,18 @@ void magnifyWithEvent(long id, long sel, long event) {
 	super.magnifyWithEvent(id, sel, event);
 }
 
+/*
+ * Answers the element that holds the receiver's side of a "Labeled by" relation.
+ */
+NSObject labelElement () {
+	NSView focusView = focusView ();
+	if (focusView instanceof NSControl viewAsControl) {
+		NSCell cell = viewAsControl.cell ();
+		if (cell != null) return cell;
+	}
+	return focusView;
+}
+
 void markLayout (boolean changed, boolean all) {
 	/* Do nothing */
 }
@@ -2990,6 +3004,7 @@ void releaseParent () {
 @Override
 void releaseWidget () {
 	super.releaseWidget ();
+	removeRelation ();
 	if (display.currentControl == this) {
 		display.currentControl = null;
 		display.timerExec(-1, display.hoverTimer);
@@ -3320,14 +3335,15 @@ public void removePaintListener(PaintListener listener) {
  * Remove "Labeled by" relations from the receiver.
  */
 void removeRelation () {
-	if (!isDescribedByLabel()) return;
-	NSObject accessibleElement = focusView();
-
-	if (accessibleElement instanceof NSControl viewAsControl) {
-		if (viewAsControl.cell() != null) accessibleElement = viewAsControl.cell();
-	}
-
-	accessibleElement.accessibilitySetOverrideValue(accessibleElement, OS.NSAccessibilityTitleUIElementAttribute);
+	if (labelledBy == null) return;
+	/*
+	 * AppKit retains the values of both attributes, so the views leak
+	 * unless both sides of the relation are cleared.
+	 */
+	labelElement ().accessibilitySetOverrideValue (null, OS.NSAccessibilityTitleUIElementAttribute);
+	labelledBy.labelElement ().accessibilitySetOverrideValue (null, OS.NSAccessibilityServesAsTitleForUIElementsAttribute);
+	labelledBy.labelled = null;
+	labelledBy = null;
 }
 
 
