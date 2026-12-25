@@ -15558,6 +15558,22 @@ JNIEXPORT void JNICALL OS_NATIVE(swt_1fixed_1add)
 }
 #endif
 
+#ifndef NO_swt_1fixed_1get_1child_1allocation
+JNIEXPORT jboolean JNICALL OS_NATIVE(swt_1fixed_1get_1child_1allocation)
+	(JNIEnv *env, jclass that, jlong arg0, jobject arg1)
+{
+	GtkAllocation _arg1, *lparg1=NULL;
+	jboolean rc = 0;
+	OS_NATIVE_ENTER(env, that, swt_1fixed_1get_1child_1allocation_FUNC);
+	if (arg1) if ((lparg1 = getGtkAllocationFields(env, arg1, &_arg1)) == NULL) goto fail;
+	rc = (jboolean)swt_fixed_get_child_allocation((GtkWidget*)arg0, (GtkAllocation *)lparg1);
+fail:
+	if (arg1 && lparg1) setGtkAllocationFields(env, arg1, lparg1);
+	OS_NATIVE_EXIT(env, that, swt_1fixed_1get_1child_1allocation_FUNC);
+	return rc;
+}
+#endif
+
 #ifndef NO_swt_1fixed_1get_1type
 JNIEXPORT jlong JNICALL OS_NATIVE(swt_1fixed_1get_1type)
 	(JNIEnv *env, jclass that)

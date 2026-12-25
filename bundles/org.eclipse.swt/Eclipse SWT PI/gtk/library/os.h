@@ -322,6 +322,7 @@
 // SWTFixed changes
 #define NO_swt_1fixed_1add
 #define NO_swt_1fixed_1remove
+#define NO_swt_1fixed_1get_1child_1allocation
 
 // No GdkPaintable on GTK3
 #define NO_swt_1scaled_1paintable_1new

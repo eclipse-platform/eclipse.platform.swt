@@ -1255,6 +1255,7 @@ typedef enum {
 	swt_1fixed_1accessible_1get_1type_FUNC,
 	swt_1fixed_1accessible_1register_1accessible_FUNC,
 	swt_1fixed_1add_FUNC,
+	swt_1fixed_1get_1child_1allocation_FUNC,
 	swt_1fixed_1get_1type_FUNC,
 	swt_1fixed_1move_FUNC,
 	swt_1fixed_1remove_FUNC,

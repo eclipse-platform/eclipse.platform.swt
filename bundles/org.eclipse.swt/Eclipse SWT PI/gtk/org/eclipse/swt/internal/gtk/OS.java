@@ -699,6 +699,12 @@ public class OS extends C {
 	 * @category custom
 	 */
 	public static final native void swt_fixed_resize(long fixed, long widget, int width, int height);
+	/**
+	 * @param widget cast=(GtkWidget*)
+	 * @param allocation cast=(GtkAllocation *)
+	 * @category custom
+	 */
+	public static final native boolean swt_fixed_get_child_allocation(long widget, GtkAllocation allocation);
 
 	/**
 	 * @param container cast=(SwtFixed*)
