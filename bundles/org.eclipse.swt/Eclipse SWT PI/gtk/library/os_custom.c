@@ -952,6 +952,43 @@ void swt_fixed_resize (SwtFixed *fixed, GtkWidget *widget, gint width, gint heig
 	}
 }
 
+/*
+ * GTK 4 resets the allocation of a hidden widget, so the position and size
+ * set with swt_fixed_move() and swt_fixed_resize() are only kept here.
+ * Returns FALSE and leaves the allocation unchanged if the parent of the
+ * widget is not an SwtFixed.
+ */
+gboolean swt_fixed_get_child_allocation (GtkWidget *widget, GtkAllocation *allocation) {
+	GtkWidget *parent = gtk_widget_get_parent(widget);
+	if (parent == NULL || !SWT_IS_FIXED(parent)) return FALSE;
+
+	SwtFixedPrivate* priv = swt_fixed_get_instance_private(SWT_FIXED(parent));
+	GList* list = priv->children;
+
+	while (list) {
+		SwtFixedChild* child_data = list->data;
+
+		if (child_data->widget == widget) {
+			int w = child_data->width;
+			int h = child_data->height;
+			if (w == -1 || h == -1) {
+				GtkRequisition requisition;
+				gtk_widget_get_preferred_size (widget, &requisition, NULL);
+				if (w == -1) w = requisition.width;
+				if (h == -1) h = requisition.height;
+			}
+			allocation->x = child_data->x;
+			allocation->y = child_data->y;
+			allocation->width = w;
+			allocation->height = h;
+			return TRUE;
+		}
+
+		list = list->next;
+	}
+	return FALSE;
+}
+
 void swt_fixed_add (SwtFixed *fixed, GtkWidget *widget) {
 	g_return_if_fail(SWT_IS_FIXED(fixed));
 	g_return_if_fail(GTK_IS_WIDGET(widget));

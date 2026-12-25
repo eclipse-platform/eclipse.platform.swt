@@ -1493,7 +1493,7 @@ void moveChildren(int oldWidth) {
 	for (Control child : _getChildren ()) {
 		long topHandle = child.topHandle ();
 		GtkAllocation allocation = new GtkAllocation();
-		GTK.gtk_widget_get_allocation (topHandle, allocation);
+		child.getTopHandleAllocation (allocation);
 		int x = allocation.x;
 		int y = allocation.y;
 		int controlWidth = (child.state & ZERO_WIDTH) != 0 ? 0 : allocation.width;

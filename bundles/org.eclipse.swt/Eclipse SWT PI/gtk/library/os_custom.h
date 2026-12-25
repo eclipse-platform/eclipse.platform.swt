@@ -166,6 +166,7 @@ void swt_tree_view_snap_rows (void);
 #if defined(GTK4)
 void swt_fixed_add(SwtFixed* fixed, GtkWidget* widget);
 void swt_fixed_remove(SwtFixed* fixed, GtkWidget* widget);
+gboolean swt_fixed_get_child_allocation(GtkWidget *widget, GtkAllocation *allocation);
 #endif
 void swt_fixed_restack(SwtFixed *fixed, GtkWidget *widget, GtkWidget *sibling, gboolean above);
 void swt_fixed_move(SwtFixed *fixed, GtkWidget *widget, gint x, gint y);

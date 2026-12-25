@@ -987,11 +987,24 @@ public Rectangle getBounds () {
 	return getBoundsInPixels();
 }
 
+/*
+ * GTK 4 resets the allocation of a widget to 0x0 when it is hidden, also
+ * because of a zero size, and keeps it so after the widget is shown until
+ * the next layout. The parent SwtFixed still keeps the bounds that were
+ * set, so read those instead.
+ */
+void getTopHandleAllocation (GtkAllocation allocation) {
+	long topHandle = topHandle ();
+	GTK.gtk_widget_get_allocation (topHandle, allocation);
+	if (GTK.GTK4 && allocation.width == 0 && allocation.height == 0) {
+		OS.swt_fixed_get_child_allocation (topHandle, allocation);
+	}
+}
+
 Rectangle getBoundsInPixels () {
 	checkWidget();
-	long topHandle = topHandle ();
 	GtkAllocation allocation = new GtkAllocation ();
-	GTK.gtk_widget_get_allocation (topHandle, allocation);
+	getTopHandleAllocation (allocation);
 	int x = allocation.x;
 	int y = allocation.y;
 	int width = (state & ZERO_WIDTH) != 0 ? 0 : allocation.width;
@@ -1129,7 +1142,7 @@ int setBounds (int x, int y, int width, int height, boolean move, boolean resize
 	long topHandle = topHandle ();
 	boolean sendMove = move;
 	GtkAllocation allocation = new GtkAllocation ();
-	GTK.gtk_widget_get_allocation (topHandle, allocation);
+	getTopHandleAllocation (allocation);
 	if ((parent.style & SWT.MIRRORED) != 0) {
 		int clientWidth = parent.getClientWidth ();
 		int oldWidth = (state & ZERO_WIDTH) != 0 ? 0 : allocation.width;
@@ -1311,9 +1324,8 @@ int setBounds (int x, int y, int width, int height, boolean move, boolean resize
  */
 public Point getLocation () {
 	checkWidget();
-	long topHandle = topHandle ();
 	GtkAllocation allocation = new GtkAllocation ();
-	GTK.gtk_widget_get_allocation (topHandle, allocation);
+	getTopHandleAllocation (allocation);
 	int x = allocation.x;
 	int y = allocation.y;
 	if ((parent.style & SWT.MIRRORED) != 0) {
@@ -1389,9 +1401,8 @@ public Point getSize () {
 
 Point getSizeInPixels () {
 	checkWidget();
-	long topHandle = topHandle ();
 	GtkAllocation allocation = new GtkAllocation ();
-	GTK.gtk_widget_get_allocation (topHandle, allocation);
+	getTopHandleAllocation (allocation);
 	int width = (state & ZERO_WIDTH) != 0 ? 0 : allocation.width;
 	int height = (state & ZERO_HEIGHT) != 0 ? 0 : allocation.height;
 	return new Point (width, height);
@@ -6027,7 +6038,7 @@ public boolean setParent (Composite parent) {
 	GTK.gtk_widget_realize (parent.handle);
 	long topHandle = topHandle ();
 	GtkAllocation allocation = new GtkAllocation ();
-	GTK.gtk_widget_get_allocation (topHandle, allocation);
+	getTopHandleAllocation (allocation);
 	int x = allocation.x;
 	int y = allocation.y;
 	int width = (state & ZERO_WIDTH) != 0 ? 0 : allocation.width;
