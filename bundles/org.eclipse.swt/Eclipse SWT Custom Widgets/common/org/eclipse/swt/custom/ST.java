@@ -224,4 +224,16 @@ public class ST {
 	 */
 	public static final int CaretMoved = 3011;
 
+	/**
+	 * The PaintLineBackground event type (value is 3012). It is sent after the background
+	 * of a line is painted and before its text, so a listener can draw under the text.
+	 * The event carries the <code>gc</code>, the line <code>index</code>, the line offset
+	 * in <code>start</code>, the line <code>text</code> and the line bounds in <code>x</code>,
+	 * <code>y</code>, <code>width</code> and <code>height</code>. The GC colors are restored
+	 * afterwards; a listener must restore any other GC state it changes.
+	 *
+	 * @since 3.137
+	 */
+	public static final int PaintLineBackground = 3012;
+
 }
