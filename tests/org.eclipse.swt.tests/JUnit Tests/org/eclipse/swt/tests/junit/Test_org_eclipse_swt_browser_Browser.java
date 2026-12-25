@@ -17,6 +17,8 @@ import static org.eclipse.swt.browser.LocationListener.changedAdapter;
 import static org.eclipse.swt.browser.LocationListener.changingAdapter;
 import static org.eclipse.swt.browser.ProgressListener.completedAdapter;
 import static org.eclipse.swt.browser.VisibilityWindowListener.showAdapter;
+import static org.eclipse.swt.tests.junit.SwtTestUtil.JENKINS_DETECT_ENV_VAR;
+import static org.eclipse.swt.tests.junit.SwtTestUtil.JENKINS_DETECT_REGEX;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -90,6 +92,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.sun.net.httpserver.HttpExchange;
@@ -1033,13 +1036,13 @@ public void test_StatusTextListener_addAndRemove() {
  * Note: Historically one could execute some javascript to change status bar (window.status=txt).
  * But most browsers don't support this anymore. Only hovering over a hyperlink changes status.
  *
- * StatusTextListener may be triggered upon page load also. So this test can pass if
- * a page load sets the status text (on older browsers) or passes when the mouse hovers
- * over the hyperlink (newer Webkit2+) browser.
+ * StatusTextListener may be triggered upon page load also (e.g. by IE). Therefore only
+ * events whose text contains the link target are considered.
  */
 @Test
 @Tag("gtk4-todo")
 public void test_StatusTextListener_hoverMouseOverLink() {
+	assumeFalse(SwtTestUtil.isWindows && SwtTestUtil.isRunningOnJenkins(), "Display.setCursorLocation doesn't work on Jenkins Windows - see https://github.com/eclipse-platform/eclipse.platform.swt/issues/2571");
 	AtomicBoolean statusChanged = new AtomicBoolean(false);
 	int size = 500;
 
@@ -1070,8 +1073,11 @@ public void test_StatusTextListener_hoverMouseOverLink() {
 
 	}));
 
-	browser.addStatusTextListener(_ -> {
-		statusChanged.set(true);
+	browser.addStatusTextListener(event -> {
+		// Only react to the event for the hover, not to others, e.g. from page load
+		if (event.text != null && event.text.contains("localhost")) {
+			statusChanged.set(true);
+		}
 	});
 
 	shell.open();
@@ -3330,6 +3336,7 @@ public void test_TabTraversalOutOfBrowser() {
 }
 
 // Regression test for https://github.com/eclipse-platform/eclipse.platform.swt/issues/4010
+@DisabledIfEnvironmentVariable(named = JENKINS_DETECT_ENV_VAR, matches = JENKINS_DETECT_REGEX, disabledReason = "Display.setCursorLocation doesn't work on Jenkins Windows - see https://github.com/eclipse-platform/eclipse.platform.swt/issues/2571")
 @Test
 public void test_disposeInFallbackMouseExitListener() {
 	assumeTrue(isEdge, "This test is intended for Edge only");
