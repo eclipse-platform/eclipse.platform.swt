@@ -75,11 +75,7 @@ public class Test_GtkMenu {
 		newShell.open();
 		processEvents();
 
-		// What a right-click on the control runs; it moves the popover under the control
-		Method showMenu = Control.class.getDeclaredMethod("showMenu", int.class, int.class);
-		showMenu.setAccessible(true);
-		assertTrue((Boolean) showMenu.invoke(composite, 10, 10));
-		processEvents();
+		showMenu(composite);
 
 		List<Long> buttons = new ArrayList<>();
 		collectModelButtons(menu.handle, buttons);
@@ -87,6 +83,42 @@ public class Test_GtkMenu {
 		assertEquals(2, buttons.size());
 		assertTrue(GTK.gtk_widget_get_sensitive(buttons.get(0)), "enabled item shows disabled");
 		assertFalse(GTK.gtk_widget_get_sensitive(buttons.get(1)), "disabled item shows enabled");
+	}
+
+	/**
+	 * A menu shared by several controls outlives a control it was shown on. On GTK4
+	 * its popover stayed a child of that control, and disposing the control never returned.
+	 */
+	@Test
+	public void test_disposeControlAfterShowingSharedMenu() throws ReflectiveOperationException {
+		assumeTrue(GTK.GTK4, "Only GTK4 parents the menu to the control it is shown on");
+		Composite first = new Composite(newShell, SWT.NONE);
+		Composite second = new Composite(newShell, SWT.NONE);
+		first.setSize(100, 100);
+		second.setSize(100, 100);
+		Menu menu = new Menu(newShell, SWT.POP_UP);
+		new MenuItem(menu, SWT.PUSH).setText("Item");
+		first.setMenu(menu);
+		second.setMenu(menu);
+		newShell.open();
+		processEvents();
+
+		showMenu(first);
+		menu.setVisible(false);
+		first.setMenu(null);
+		first.dispose();
+
+		assertFalse(menu.isDisposed());
+		showMenu(second);
+		assertTrue(menu.getVisible());
+	}
+
+	/** What a right-click on the control runs; it moves the popover under the control. */
+	private void showMenu(Control control) throws ReflectiveOperationException {
+		Method showMenu = Control.class.getDeclaredMethod("showMenu", int.class, int.class);
+		showMenu.setAccessible(true);
+		assertTrue((Boolean) showMenu.invoke(control, 10, 10));
+		processEvents();
 	}
 
 	private void collectModelButtons(long widget, List<Long> buttons) {

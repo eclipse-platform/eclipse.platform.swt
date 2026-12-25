@@ -652,15 +652,34 @@ void fixMenus (Decorations newParent) {
 		}
 		/* A popover still under the old shell would not find the actions and dies with that shell. */
 		if ((style & SWT.POP_UP) != 0 && GTK.gtk_widget_get_parent(handle) == parent.handle) {
-			OS.g_object_ref(handle);
-			GTK.gtk_widget_unparent(handle);
-			GTK.gtk_widget_set_parent(handle, newParent.handle);
-			OS.g_object_unref(handle);
+			movePopover(newParent.handle);
 		}
 	}
 	parent.removeMenu (this);
 	newParent.addMenu (this);
 	this.parent = newParent;
+}
+
+private void movePopover (long newParentHandle) {
+	OS.g_object_ref(handle);
+	GTK.gtk_widget_unparent(handle);
+	GTK.gtk_widget_set_parent(handle, newParentHandle);
+	OS.g_object_unref(handle);
+}
+
+/**
+ * GTK4 only: moves the popover from the control it was last shown on, which is
+ * being disposed, back to the shell.
+ */
+void returnPopoverToShell () {
+	if (GTK.gtk_widget_get_visible(handle)) {
+		// A Hide listener may dispose the menu
+		long popover = OS.g_object_ref(handle);
+		GTK.gtk_popover_popdown(popover);
+		OS.g_object_unref(popover);
+		if (isDisposed()) return;
+	}
+	movePopover(parent.handle);
 }
 
 /**

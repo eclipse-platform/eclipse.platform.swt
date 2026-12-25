@@ -1021,13 +1021,14 @@ void swt_fixed_remove (SwtFixed *fixed, GtkWidget *widget) {
 		if (child == widget) {
 			g_free(child_data);
 			priv->children = g_list_delete_link(priv->children, list);
-
-			gtk_widget_unparent(widget);
 			break;
 		}
 
 		list = list->next;
 	}
+
+	/* Also for a child not in the list, e.g. a popover, or swt_fixed_dispose() never ends */
+	gtk_widget_unparent(widget);
 }
 
 #endif

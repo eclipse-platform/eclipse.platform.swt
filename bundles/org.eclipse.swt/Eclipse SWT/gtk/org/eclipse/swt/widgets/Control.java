@@ -4907,6 +4907,15 @@ void releaseWidget () {
 		menu.dispose ();
 	}
 	menu = null;
+	if (GTK.GTK4) {
+		/*
+		 * showMenu() parents the popover to this control, and setMenu() leaves it there.
+		 * A menu that is not the control's any more must outlive it.
+		 */
+		for (Menu shownMenu : findShownMenus ()) {
+			if (!shownMenu.isDisposed ()) shownMenu.returnPopoverToShell ();
+		}
+	}
 	cursor = null;
 	toolTipText = null;
 	layoutData = null;
@@ -6495,6 +6504,15 @@ void setWidgetBackground  () {
 	GdkRGBA rgba = (state & BACKGROUND) != 0 ? getBackgroundGdkRGBA () : null;
 	if (fixedHandle != 0) setBackgroundGdkRGBA (fixedHandle, rgba);
 	setBackgroundGdkRGBA (handle, rgba);
+}
+
+/** GTK4 only: returns the menus whose popover is a child of this control, see showMenu(). */
+private ArrayList<Menu> findShownMenus () {
+	ArrayList<Menu> menus = new ArrayList<> ();
+	for (long child = GTK4.gtk_widget_get_first_child (topHandle ()); child != 0; child = GTK4.gtk_widget_get_next_sibling (child)) {
+		if (GTK4.GTK_IS_POPOVER_MENU (child) && display.getWidget (child) instanceof Menu shownMenu) menus.add (shownMenu);
+	}
+	return menus;
 }
 
 boolean showMenu (int x, int y) {
