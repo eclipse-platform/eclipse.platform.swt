@@ -72,6 +72,8 @@ public final class GCData {
 	/** @noreference This field is not intended to be referenced by clients. */
 	public NSView view;
 	/** @noreference This field is not intended to be referenced by clients. */
+	public NSWindow window;
+	/** @noreference This field is not intended to be referenced by clients. */
 	public NSSize size;
 	public Thread thread;
 	/** @noreference This field is not intended to be referenced by clients. */
