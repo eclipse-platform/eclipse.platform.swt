@@ -14,6 +14,12 @@
 package org.eclipse.swt.widgets;
 
 
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import org.eclipse.swt.*;
 import org.eclipse.swt.events.*;
 import org.eclipse.swt.graphics.*;
@@ -79,6 +85,8 @@ import org.eclipse.swt.internal.win32.*;
  */
 public class Tree extends Composite {
 	TreeItem [] items;
+	/* Track native handles, not TreeItems: selected virtual rows need not be materialized. */
+	private final LinkedHashSet<Long> selectedHandles = new LinkedHashSet<>();
 	TreeColumn [] columns;
 	int columnCount;
 	ImageList imageList, headerImageList;
@@ -2415,15 +2423,16 @@ void deregister () {
 	if (hwndHeader != 0) display.removeControl (hwndHeader);
 }
 
-void deselect (long hItem, TVITEM tvItem, long hIgnoreItem) {
-	while (hItem != 0) {
-		if (hItem != hIgnoreItem) {
-			tvItem.hItem = hItem;
-			OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-		}
-		long hFirstItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CHILD, hItem);
-		deselect (hFirstItem, tvItem, hIgnoreItem);
-		hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXT, hItem);
+private void deselectExcept (Set<Long> keep) {
+	if (selectedHandles.isEmpty () || keep.containsAll (selectedHandles)) return;
+	TVITEM tvItem = new TVITEM ();
+	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
+	tvItem.stateMask = OS.TVIS_SELECTED;
+	/* TVM_SETITEM synchronously changes selectedHandles via TVN_ITEMCHANGED. */
+	for (Long hItem : selectedHandles.toArray (Long[]::new)) {
+		if (keep.contains (hItem)) continue;
+		tvItem.hItem = hItem;
+		OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
 	}
 }
 
@@ -2448,6 +2457,7 @@ public void deselect (TreeItem item) {
 	checkWidget ();
 	if (item == null) error (SWT.ERROR_NULL_ARGUMENT);
 	if (item.isDisposed ()) error (SWT.ERROR_INVALID_ARGUMENT);
+	if ((style & SWT.MULTI) != 0 && !selectedHandles.contains (item.handle)) return;
 	TVITEM tvItem = new TVITEM ();
 	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
 	tvItem.stateMask = OS.TVIS_SELECTED;
@@ -2465,30 +2475,17 @@ public void deselect (TreeItem item) {
  */
 public void deselectAll () {
 	checkWidget ();
-	TVITEM tvItem = new TVITEM ();
-	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
-	tvItem.stateMask = OS.TVIS_SELECTED;
-	if ((style & SWT.SINGLE) != 0) {
-		long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CARET, 0);
-		if (hItem != 0) {
-			tvItem.hItem = hItem;
-			OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-		}
-	} else {
-		long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-		OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-		if ((style & SWT.VIRTUAL) != 0) {
-			long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-			deselect (hItem, tvItem, 0);
-		} else {
-			for (TreeItem item : items) {
-				if (item != null) {
-					tvItem.hItem = item.handle;
-					OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-				}
-			}
-		}
-		OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
+	if ((style & SWT.MULTI) != 0) {
+		deselectExcept (Set.of ());
+		return;
+	}
+	long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CARET, 0);
+	if (hItem != 0) {
+		TVITEM tvItem = new TVITEM ();
+		tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
+		tvItem.stateMask = OS.TVIS_SELECTED;
+		tvItem.hItem = hItem;
+		OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
 	}
 }
 
@@ -3474,18 +3471,6 @@ public boolean getLinesVisible () {
 	return linesVisible;
 }
 
-long getNextSelection (long hItem) {
-	while (hItem != 0) {
-		int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_SELECTED);
-		if ((state & OS.TVIS_SELECTED) != 0) return hItem;
-		long hFirstItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CHILD, hItem);
-		long hSelected = getNextSelection (hFirstItem);
-		if (hSelected != 0) return hSelected;
-		hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXT, hItem);
-	}
-	return 0;
-}
-
 /**
  * Returns the receiver's parent item, which must be a
  * <code>TreeItem</code> or null when the receiver is a
@@ -3503,55 +3488,19 @@ public TreeItem getParentItem () {
 	return null;
 }
 
-int getSelection (long hItem, TVITEM tvItem, TreeItem [] selection, int index, int count, boolean bigSelection, boolean all) {
-	while (hItem != 0) {
-		boolean expanded = true;
-		if (bigSelection) {
-			tvItem.hItem = hItem;
-			OS.SendMessage (handle, OS.TVM_GETITEM, 0, tvItem);
-			if ((tvItem.state & OS.TVIS_SELECTED) != 0) {
-				if (selection != null && index < selection.length) {
-					TreeItem item = _getItem (hItem, (int)tvItem.lParam);
-					if (item != null) {
-						selection [index] = item;
-					} else {
-						index--;
-					}
-				}
-				index++;
-			}
-			expanded = (tvItem.state & OS.TVIS_EXPANDED) != 0;
-		} else {
-			int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_SELECTED | OS.TVIS_EXPANDED);
-			if ((state & OS.TVIS_SELECTED) != 0) {
-				if (tvItem != null && selection != null && index < selection.length) {
-					tvItem.hItem = hItem;
-					OS.SendMessage (handle, OS.TVM_GETITEM, 0, tvItem);
-					TreeItem item = _getItem (hItem, (int)tvItem.lParam);
-					if (item != null) {
-						selection [index] = item;
-					} else {
-						index--;
-					}
-				}
-				index++;
-			}
-			expanded = (state & OS.TVIS_EXPANDED) != 0;
+private int getVisibleSelection (long hItem, TreeItem [] selection) {
+	TVITEM tvItem = new TVITEM ();
+	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_PARAM | OS.TVIF_STATE;
+	int count = 0;
+	while (hItem != 0 && count < selection.length) {
+		tvItem.hItem = hItem;
+		if (OS.SendMessage (handle, OS.TVM_GETITEM, 0, tvItem) != 0 && (tvItem.state & OS.TVIS_SELECTED) != 0) {
+			TreeItem item = _getItem (hItem, (int) tvItem.lParam);
+			if (item != null) selection [count++] = item;
 		}
-		if (index == count) break;
-		if (all) {
-			if (expanded) {
-				long hFirstItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CHILD, hItem);
-				if ((index = getSelection (hFirstItem, tvItem, selection, index, count, bigSelection, all)) == count) {
-					break;
-				}
-			}
-			hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXT, hItem);
-		} else {
-			hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXTVISIBLE, hItem);
-		}
+		hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXTVISIBLE, hItem);
 	}
-	return index;
+	return count;
 }
 
 /**
@@ -3584,50 +3533,38 @@ public TreeItem [] getSelection () {
 		if (item == null) return new TreeItem [0];
 		return new TreeItem [] {item};
 	}
-	int count = 0;
-	TreeItem [] guess = new TreeItem [(style & SWT.VIRTUAL) != 0 ? 8 : 1];
-	long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-	if ((style & SWT.VIRTUAL) != 0) {
-		TVITEM tvItem = new TVITEM ();
-		tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_PARAM | OS.TVIF_STATE;
-		long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-		count = getSelection (hItem, tvItem, guess, 0, -1, false, true);
-	} else {
-		for (TreeItem item : items) {
-			if (item != null) {
-				long hItem = item.handle;
-				int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_SELECTED);
-				if ((state & OS.TVIS_SELECTED) != 0) {
-					if (count < guess.length) guess [count] = item;
-					count++;
-				}
-			}
-		}
-	}
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
+	int count = selectedHandles.size ();
 	if (count == 0) return new TreeItem [0];
-	if (count == guess.length) return guess;
-	TreeItem [] result = new TreeItem [count];
-	if (count < guess.length) {
-		System.arraycopy (guess, 0, result, 0, count);
-		return result;
+	if (count == 1) {
+		TreeItem item = _getItem (selectedHandles.getFirst ());
+		return item == null ? new TreeItem [0] : new TreeItem [] {item};
 	}
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-	TVITEM tvItem = new TVITEM ();
-	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_PARAM | OS.TVIF_STATE;
-	long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-	int itemCount = (int)OS.SendMessage (handle, OS.TVM_GETCOUNT, 0, 0);
-	boolean bigSelection = result.length > itemCount / 2;
-	if (count != getSelection (hItem, tvItem, result, 0, count, bigSelection, false)) {
-		count = getSelection (hItem, tvItem, result, 0, count, bigSelection, true);
+	/* For dense selections, walking the rows in order costs less than sorting them. */
+	if (count > OS.SendMessage (handle, OS.TVM_GETCOUNT, 0, 0) / 2) {
+		TreeItem [] selection = new TreeItem [count];
+		long oldProc = OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
+		try {
+			long root = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
+			if (getVisibleSelection (root, selection) == count) return selection;
+		} finally {
+			OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
+		}
+		/* Selected descendants of collapsed items are not on the visible chain. */
 	}
-	if (count != result.length) {
-		TreeItem[] newResult = new TreeItem[count];
-		System.arraycopy (result, 0, newResult, 0, count);
-		result = newResult;
+	/* Preserve tree order for expanded rows without walking unselected siblings. */
+	record Row (TreeItem item, int top) {}
+	Row [] rows = new Row [count];
+	RECT rect = new RECT ();
+	int index = 0;
+	for (long hItem : selectedHandles.toArray (Long[]::new)) {
+		TreeItem item = _getItem (hItem);
+		if (item == null) continue;
+		int top = OS.TreeView_GetItemRect (handle, hItem, rect, false) ? rect.top : Integer.MAX_VALUE;
+		rows [index++] = new Row (item, top);
 	}
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
+	Arrays.sort (rows, 0, index, Comparator.comparingInt (Row::top));
+	TreeItem [] result = new TreeItem [index];
+	for (int i = 0; i < index; i++) result [i] = rows [i].item ();
 	return result;
 }
 
@@ -3649,23 +3586,7 @@ public int getSelectionCount () {
 		int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_SELECTED);
 		return (state & OS.TVIS_SELECTED) == 0 ? 0 : 1;
 	}
-	int count = 0;
-	long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-	if ((style & SWT.VIRTUAL) != 0) {
-		long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-		count = getSelection (hItem, null, null, 0, -1, false, true);
-	} else {
-		for (TreeItem item : items) {
-			if (item != null) {
-				long hItem = item.handle;
-				int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_SELECTED);
-				if ((state & OS.TVIS_SELECTED) != 0) count++;
-			}
-		}
-	}
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
-	return count;
+	return selectedHandles.size ();
 }
 
 /**
@@ -4046,6 +3967,7 @@ void releaseChildren (boolean destroy) {
 @Override
 void releaseWidget () {
 	super.releaseWidget ();
+	selectedHandles.clear ();
 	/*
 	* Feature in Windows.  For some reason, when TVM_GETIMAGELIST
 	* or TVM_SETIMAGELIST is sent, the tree issues NM_CUSTOMDRAW
@@ -4417,8 +4339,10 @@ long scrolledHandle () {
 
 void select (long hItem, TVITEM tvItem) {
 	while (hItem != 0) {
-		tvItem.hItem = hItem;
-		OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+		if (!selectedHandles.contains (hItem)) {
+			tvItem.hItem = hItem;
+			OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+		}
 		int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_EXPANDED);
 		if ((state & OS.TVIS_EXPANDED) != 0) {
 			long hFirstItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CHILD, hItem);
@@ -4511,6 +4435,7 @@ public void select (TreeItem item) {
 		return;
 	}
 	expandToItem(item);
+	if (selectedHandles.contains (item.handle)) return;
 	TVITEM tvItem = new TVITEM ();
 	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
 	tvItem.stateMask = OS.TVIS_SELECTED;
@@ -4537,11 +4462,8 @@ public void selectAll () {
 	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
 	tvItem.state = OS.TVIS_SELECTED;
 	tvItem.stateMask = OS.TVIS_SELECTED;
-	long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
 	long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
 	select (hItem, tvItem);
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
 }
 
 Event sendEraseItemEvent (TreeItem item, NMTTCUSTOMDRAW nmcd, int column, RECT cellRect) {
@@ -5069,34 +4991,6 @@ void setScrollWidth (int width) {
 	ignoreResize = oldIgnore;
 }
 
-void setSelection (long hItem, TVITEM tvItem, TreeItem [] selection) {
-	while (hItem != 0) {
-		int index = 0;
-		while (index < selection.length) {
-			TreeItem item = selection [index];
-			if (item != null && item.handle == hItem) break;
-			index++;
-		}
-		tvItem.hItem = hItem;
-		OS.SendMessage (handle, OS.TVM_GETITEM, 0, tvItem);
-		if ((tvItem.state & OS.TVIS_SELECTED) != 0) {
-			if (index == selection.length) {
-				tvItem.state = 0;
-				OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-			}
-		} else {
-			if (index != selection.length) {
-				expandToItem(_getItem(hItem));
-				tvItem.state = OS.TVIS_SELECTED;
-				OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-			}
-		}
-		long hFirstItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_CHILD, hItem);
-		setSelection (hFirstItem, tvItem, selection);
-		hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXT, hItem);
-	}
-}
-
 /**
  * Sets the receiver's selection to the given item.
  * The current selection is cleared before the new item is selected,
@@ -5201,53 +5095,34 @@ public void setSelection (TreeItem [] items) {
 		* the state mask, and to ensure that it is visible.
 		*/
 		if (hOldItem == hNewItem) {
-			TVITEM tvItem = new TVITEM ();
-			tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
-			tvItem.state = OS.TVIS_SELECTED;
-			tvItem.stateMask = OS.TVIS_SELECTED;
-			tvItem.hItem = hNewItem;
-			OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+			if ((style & SWT.SINGLE) != 0 || !selectedHandles.contains (hNewItem)) {
+				TVITEM tvItem = new TVITEM ();
+				tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
+				tvItem.state = OS.TVIS_SELECTED;
+				tvItem.stateMask = OS.TVIS_SELECTED;
+				tvItem.hItem = hNewItem;
+				OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+			}
 			showItem (hNewItem);
 		}
 	}
 	if ((style & SWT.SINGLE) != 0) return;
+	if (length == 1 && item != null && item.parent == this) {
+		deselectExcept (Set.of (item.handle));
+		if (!selectedHandles.contains (item.handle)) select (item);
+		return;
+	}
 
-	/* Select/deselect the rest of the items */
-	TVITEM tvItem = new TVITEM ();
-	tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_STATE;
-	tvItem.stateMask = OS.TVIS_SELECTED;
-	long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-	if ((style & SWT.VIRTUAL) != 0) {
-		long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-		setSelection (hItem, tvItem, items);
-	} else {
-		for (TreeItem item2 : this.items) {
-			item = item2;
-			if (item != null) {
-				int index = 0;
-				while (index < length) {
-					if (items [index] == item) break;
-					index++;
-				}
-				tvItem.hItem = item.handle;
-				OS.SendMessage (handle, OS.TVM_GETITEM, 0, tvItem);
-				if ((tvItem.state & OS.TVIS_SELECTED) != 0) {
-					if (index == length) {
-						tvItem.state = 0;
-						OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-					}
-				} else {
-					if (index != length) {
-						expandToItem(item);
-						tvItem.state = OS.TVIS_SELECTED;
-						OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-					}
-				}
-			}
+	Set<Long> requested = new HashSet<> ();
+	for (TreeItem target : items) {
+		if (target != null && target.parent == this) requested.add (target.handle);
+	}
+	deselectExcept (requested);
+	for (TreeItem target : items) {
+		if (target != null && target.parent == this && !selectedHandles.contains (target.handle)) {
+			select (target);
 		}
 	}
-	OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
 }
 
 void expandToItem(TreeItem item) {
@@ -5563,28 +5438,8 @@ public void showSelection () {
 		if (hItem == 0) return;
 		int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, hItem, OS.TVIS_SELECTED);
 		if ((state & OS.TVIS_SELECTED) == 0) return;
-	} else {
-		long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-		OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-		if ((style & SWT.VIRTUAL) != 0) {
-			long hRoot = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-			hItem = getNextSelection (hRoot);
-		} else {
-			//FIXME - this code expands first selected item it finds
-			int index = 0;
-			while (index <items.length) {
-				TreeItem item = items [index];
-				if (item != null) {
-					int state = (int)OS.SendMessage (handle, OS.TVM_GETITEMSTATE, item.handle, OS.TVIS_SELECTED);
-					if ((state & OS.TVIS_SELECTED) != 0) {
-						hItem = item.handle;
-						break;
-					}
-				}
-				index++;
-			}
-		}
-		OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
+	} else if (!selectedHandles.isEmpty ()) {
+		hItem = selectedHandles.getFirst ();
 	}
 	if (hItem != 0) showItem (hItem);
 }
@@ -6042,9 +5897,7 @@ long windowProc (long hwnd, int msg, long wParam, long lParam) {
 		if ((style & SWT.MULTI) != 0 || hooks (SWT.EraseItem) || hooks (SWT.PaintItem)) {
 			long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_FIRSTVISIBLE, 0);
 			TreeItem [] items = new TreeItem [10];
-			TVITEM tvItem = new TVITEM ();
-			tvItem.mask = OS.TVIF_HANDLE | OS.TVIF_PARAM | OS.TVIF_STATE;
-			int count = getSelection (hItem, tvItem, items, 0, 10, false, true);
+			int count = getVisibleSelection (hItem, items);
 			if (count == 0) return 0;
 			POINT mousePos = new POINT ();
 			OS.POINTSTOPOINT (mousePos, OS.GetMessagePos ());
@@ -6578,11 +6431,12 @@ LRESULT WM_LBUTTONDOWN (long wParam, long lParam) {
 					long hNext = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXTVISIBLE, lpht.hItem);
 					while (hNext != 0) {
 						if (hNext == hAnchor) hAnchor = 0;
-						tvItem.hItem = hNext;
-						OS.SendMessage (handle, OS.TVM_GETITEM, 0, tvItem);
-						if ((tvItem.state & OS.TVIS_SELECTED) != 0) deselected = true;
-						tvItem.state = 0;
-						OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+						if (selectedHandles.contains (hNext)) {
+							deselected = true;
+							tvItem.hItem = hNext;
+							tvItem.state = 0;
+							OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+						}
 						long hItem = hNext = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_NEXTVISIBLE, hNext);
 						while (hItem != 0 && hItem != lpht.hItem) {
 							hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_PARENT, hItem);
@@ -6865,24 +6719,12 @@ LRESULT WM_LBUTTONDOWN (long wParam, long lParam) {
 		/* Check for SHIFT or normal select and deselect/reselect items */
 		if ((wParam & OS.MK_CONTROL) == 0) {
 			if (!hittestSelected || !dragStarted) {
-				tvItem.state = 0;
-				long oldProc = OS.GetWindowLongPtr (handle, OS.GWLP_WNDPROC);
-				OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, TreeProc);
-				if ((style & SWT.VIRTUAL) != 0) {
-					long hItem = OS.SendMessage (handle, OS.TVM_GETNEXTITEM, OS.TVGN_ROOT, 0);
-					deselect (hItem, tvItem, hNewItem);
-				} else {
-					for (TreeItem item : items) {
-						if (item != null && item.handle != hNewItem) {
-							tvItem.hItem = item.handle;
-							OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-						}
-					}
+				deselectExcept (Set.of (hNewItem));
+				if (hNewItem != 0 && !selectedHandles.contains (hNewItem)) {
+					tvItem.hItem = hNewItem;
+					tvItem.state = OS.TVIS_SELECTED;
+					OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
 				}
-				tvItem.hItem = hNewItem;
-				tvItem.state = OS.TVIS_SELECTED;
-				OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
-				OS.SetWindowLongPtr (handle, OS.GWLP_WNDPROC, oldProc);
 				if ((wParam & OS.MK_SHIFT) != 0) {
 					RECT rect1 = new RECT ();
 					if (hAnchor == 0) hAnchor = hNewItem;
@@ -6891,8 +6733,7 @@ LRESULT WM_LBUTTONDOWN (long wParam, long lParam) {
 						if (OS.TreeView_GetItemRect (handle, hNewItem, rect2, false)) {
 							int flags = rect1.top < rect2.top ? OS.TVGN_NEXTVISIBLE : OS.TVGN_PREVIOUSVISIBLE;
 							tvItem.state = OS.TVIS_SELECTED;
-							long hItem = tvItem.hItem = hAnchor;
-							OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
+							long hItem = hAnchor;
 							while (hItem != hNewItem) {
 								tvItem.hItem = hItem;
 								OS.SendMessage (handle, OS.TVM_SETITEM, 0, tvItem);
@@ -7572,6 +7413,29 @@ LRESULT wmNotifyChild (NMHDR hdr, long wParam, long lParam) {
 				if (lpht.hItem != 0 && (lpht.flags & OS.TVHT_ONITEM) != 0) {
 					return LRESULT.ONE;
 				}
+			}
+			break;
+		}
+		case OS.TVN_ITEMCHANGED: {
+			/* Even when SWT suppresses selection events, keep the native selection in sync. */
+			if ((style & SWT.MULTI) != 0) {
+				NMTVITEMCHANGE change = new NMTVITEMCHANGE ();
+				OS.MoveMemory (change, lParam, NMTVITEMCHANGE.sizeof);
+				if (((change.uStateOld ^ change.uStateNew) & OS.TVIS_SELECTED) != 0) {
+					if ((change.uStateNew & OS.TVIS_SELECTED) != 0) {
+						selectedHandles.add (change.hItem);
+					} else {
+						selectedHandles.remove (change.hItem);
+					}
+				}
+			}
+			break;
+		}
+		case OS.TVN_DELETEITEM: {
+			if (!selectedHandles.isEmpty ()) {
+				NMTREEVIEW treeView = new NMTREEVIEW ();
+				OS.MoveMemory (treeView, lParam, NMTREEVIEW.sizeof);
+				selectedHandles.remove (treeView.itemOld.hItem);
 			}
 			break;
 		}
