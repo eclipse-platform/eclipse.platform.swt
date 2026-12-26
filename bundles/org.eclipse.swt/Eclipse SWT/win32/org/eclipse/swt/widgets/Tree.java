@@ -97,6 +97,9 @@ public class Tree extends Composite {
 	boolean createdAsRTL;
 	boolean headerItemDragging;
 	int scrollWidth, selectionForeground;
+	long hotItemHandle, imageItemHandle;
+	RECT imageItemRect;
+	boolean imageItemSelected, imageItemHot;
 	long headerToolTipHandle, itemToolTipHandle;
 	long lastTimerID = -1;
 	int lastTimerCount;
@@ -381,9 +384,14 @@ long borderHandle () {
 	return hwndParent != 0 ? hwndParent : handle;
 }
 
+/** Returns whether items are drawn with the ListView item of a Table, because the dark TreeView item is gray instead of blue. */
+private boolean drawsListViewItems () {
+	return display.useDarkModeExplorerTheme && !display.getHighContrast ();
+}
+
 /** Draws the themed hot or selected background of an item. */
 private void drawThemeItemBackground (long hDC, boolean selected, boolean hot, RECT rect, RECT clipRect) {
-	long hTheme = OS.OpenThemeData (handle, Display.TREEVIEW, getAutoscalingZoom());
+	long hTheme = OS.OpenThemeData (handle, drawsListViewItems () ? Display.LISTVIEW : Display.TREEVIEW, getAutoscalingZoom());
 	int iStateId = OS.TREIS_HOT;
 	if (selected) {
 		if (hot) {
@@ -426,6 +434,73 @@ private boolean fillNativeUnfocusedSelection (long hDC, NMTVCUSTOMDRAW nmcd, Tre
 	nmcd.clrText = clrText != -1 ? clrText : getForegroundPixel ();
 	OS.MoveMemory (lParam, nmcd, NMTVCUSTOMDRAW.sizeof);
 	return true;
+}
+
+/**
+ * Draws the hot or selected background of the first column, so that it matches the other
+ * columns, and stops the native tree from drawing its own over it.
+ */
+private void drawFirstColumnBackground (long hDC, NMTVCUSTOMDRAW nmcd, TreeItem item, int index, boolean selected, boolean hot, RECT clipRect, int clrText, long lParam) {
+	RECT rect = new RECT (), cellRect = new RECT ();
+	if ((style & SWT.FULL_SELECTION) != 0) {
+		OS.SetRect (rect, nmcd.left, nmcd.top, nmcd.right, nmcd.bottom);
+		if (columnCount > 0 && hwndHeader != 0) {
+			RECT clientRect = new RECT ();
+			OS.GetClientRect (scrolledHandle (), clientRect);
+			OS.MapWindowPoints (hwndParent, handle, clientRect, 2);
+			extendToRow (rect, clientRect);
+		}
+		OS.SetRect (cellRect, rect.left, rect.top, rect.right, rect.bottom);
+		if (clipRect != null) {
+			cellRect.left = clipRect.left;
+			if (columnCount > 1) cellRect.right = clipRect.right;
+		}
+	} else {
+		int explorerExtraInPixels = DPIUtil.pointToPixel (EXPLORER_EXTRA, getAutoscalingZoom ());
+		rect = item.getBounds (index, true, true, false, false, false, hDC);
+		cellRect = item.getBounds (index, true, true, true, false, true, hDC);
+		rect.left -= explorerExtraInPixels;
+		rect.right += explorerExtraInPixels;
+		cellRect.left -= explorerExtraInPixels;
+		cellRect.right += explorerExtraInPixels;
+	}
+	drawThemeItemBackground (hDC, selected, hot, rect, cellRect);
+	imageItemRect = rect;
+	imageItemSelected = selected;
+	imageItemHot = hot;
+	// A disabled item gets no background, and a text color that differs from the default keeps its text enabled.
+	nmcd.uItemState |= OS.CDIS_DISABLED;
+	nmcd.uItemState &= ~OS.CDIS_HOT;
+	int newColor = clrText == -1 ? getForegroundPixel () : clrText;
+	if (nmcd.clrText == newColor) {
+		nmcd.clrText |= 0x20000000;
+		if (nmcd.clrText == newColor) nmcd.clrText &= ~0x20000000;
+	} else {
+		nmcd.clrText = newColor;
+	}
+	OS.MoveMemory (lParam, nmcd, NMTVCUSTOMDRAW.sizeof);
+}
+
+/**
+ * Paints the image of an item whose background SWT painted over the faded
+ * image of the native tree, at the pixel position of the native image.
+ */
+private void drawFirstColumnImage (long hDC, Image image, RECT iconRect) {
+	int state = OS.SaveDC (hDC);
+	OS.IntersectClipRect (hDC, iconRect.left, iconRect.top, iconRect.right, iconRect.bottom);
+	if (imageItemRect != null) {
+		drawBackground (hDC, iconRect);
+		drawThemeItemBackground (hDC, imageItemSelected, imageItemHot, imageItemRect, iconRect);
+	}
+	int y = iconRect.top + (iconRect.bottom - iconRect.top - getImageSize ().y) / 2;
+	// Points would round the position, so the origin moves to the image instead.
+	OS.SetWindowOrgEx (hDC, -iconRect.left, -y, null);
+	GCData data = new GCData ();
+	data.device = display;
+	GC gc = createNewGC (hDC, data);
+	gc.drawImage (image, 0, 0);
+	gc.dispose ();
+	OS.RestoreDC (hDC, state);
 }
 
 /** Widens rect to the full row, which is wider than the client area when the columns are. */
@@ -491,7 +566,8 @@ LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 	}
 	int zoom = getAutoscalingZoom();
 	boolean selected = isItemSelected (nmcd);
-	boolean hot = explorerTheme && (nmcd.uItemState & OS.CDIS_HOT) != 0;
+	// The pre-paint clears CDIS_HOT to keep the native tree from drawing it.
+	boolean hot = explorerTheme && ((nmcd.uItemState & OS.CDIS_HOT) != 0 || nmcd.dwItemSpec == hotItemHandle);
 	if (OS.IsWindowEnabled (handle)) {
 		if (explorerTheme) {
 			int bits = OS.GetWindowLong (handle, OS.GWL_STYLE);
@@ -534,27 +610,16 @@ LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 					RECT pClipRect = new RECT ();
 					OS.SetRect (pClipRect, width, nmcd.top, nmcd.right, nmcd.bottom);
 					if (explorerTheme) {
-						if (hooks (SWT.EraseItem)) {
-							RECT itemRect = item.getBounds (index, true, true, false, false, true, hDC);
-							int explorerExtraInPixels = DPIUtil.pointToPixel(EXPLORER_EXTRA, zoom);
-							itemRect.left -= explorerExtraInPixels;
-							itemRect.right += explorerExtraInPixels + 1;
-							pClipRect.left = itemRect.left;
-							pClipRect.right = itemRect.right;
+						// With an EraseItem listener the pre-paint has drawn the first column, and every other column draws its own.
+						if (!hooks (SWT.EraseItem)) {
+							RECT pRect = new RECT ();
+							OS.SetRect (pRect, nmcd.left, nmcd.top, nmcd.right, nmcd.bottom);
 							if (columnCount > 0 && hwndHeader != 0) {
-								HDITEM hdItem = new HDITEM ();
-								hdItem.mask = OS.HDI_WIDTH;
-								OS.SendMessage (hwndHeader, OS.HDM_GETITEM, index, hdItem);
-								pClipRect.right = Math.min (pClipRect.right, nmcd.left + hdItem.cxy);
+								extendToRow (pRect, clientRect);
 							}
-						}
-						RECT pRect = new RECT ();
-						OS.SetRect (pRect, nmcd.left, nmcd.top, nmcd.right, nmcd.bottom);
-						if (columnCount > 0 && hwndHeader != 0) {
-							extendToRow (pRect, clientRect);
+							drawThemeItemBackground (hDC, selected, hot && !ignoreDrawHot, pRect, pClipRect);
 						}
 						draw = false;
-						drawThemeItemBackground (hDC, selected, hot && !ignoreDrawHot, pRect, pClipRect);
 					}
 					if (draw) fillBackground (hDC, OS.GetBkColor (hDC), pClipRect);
 				}
@@ -565,7 +630,7 @@ LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 			boolean drawItem = true, drawText = true, drawImage = true, drawBackground = false;
 			if (i == 0) {
 				drawItem = drawImage = drawText = false;
-				if (findImageControl () != null) {
+				if (findImageControl () != null || nmcd.dwItemSpec == imageItemHandle) {
 					if (explorerTheme) {
 						if (OS.IsWindowEnabled (handle) && !hooks (SWT.EraseItem)) {
 							Image image = null;
@@ -577,7 +642,9 @@ LRESULT CDDS_ITEMPOSTPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 							}
 							if (image != null) {
 								if (size == null) size = Win32DPIUtils.pixelToPointAsSize (getImageSize (), zoom); // To Points
-								if (!ignoreDrawForeground) {
+								if (!ignoreDrawForeground && findImageControl () == null) {
+									drawFirstColumnImage (hDC, image, item.getBounds (index, false, true, false, false, true, hDC));
+								} else if (!ignoreDrawForeground) {
 									GCData data = new GCData();
 									data.device = display;
 									GC gc = createNewGC(hDC, data);
@@ -1051,6 +1118,9 @@ LRESULT CDDS_ITEMPREPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 	boolean selected = isItemSelected (nmcd);
 	boolean hot = explorerTheme && (nmcd.uItemState & OS.CDIS_HOT) != 0;
 	boolean focused = explorerTheme && (nmcd.uItemState & OS.CDIS_FOCUS) != 0;
+	boolean drawnFirstColumn = false;
+	hotItemHandle = hot ? nmcd.dwItemSpec : 0;
+	imageItemHandle = 0;
 	if (OS.IsWindowVisible (handle) && nmcd.left < nmcd.right && nmcd.top < nmcd.bottom) {
 		if (hFont != -1) OS.SelectObject (hDC, hFont);
 		if (linesVisible) {
@@ -1175,6 +1245,9 @@ LRESULT CDDS_ITEMPREPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 						pRect.left -= explorerExtraInPixels;
 						pClipRect.left -= explorerExtraInPixels;
 						drawThemeItemBackground (hDC, selected, hot && !ignoreDrawHot, pRect, pClipRect);
+					} else if ((selected && !ignoreDrawSelection) || (hot && !ignoreDrawHot)) {
+						drawFirstColumnBackground (hDC, nmcd, item, index, selected && !ignoreDrawSelection, hot && !ignoreDrawHot, clipRect, clrText, lParam);
+						drawnFirstColumn = true;
 					}
 				} else {
 					/*
@@ -1234,7 +1307,7 @@ LRESULT CDDS_ITEMPREPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 				if (hot && ignoreDrawHot) nmcd.uItemState &= ~OS.CDIS_HOT;
 				OS.MoveMemory (lParam, nmcd, NMTVCUSTOMDRAW.sizeof);
 			}
-			if ((style & SWT.FULL_SELECTION) != 0 && selected && !ignoreDrawSelection && !(hot && !ignoreDrawHot)) {
+			if (!drawnFirstColumn && (style & SWT.FULL_SELECTION) != 0 && selected && !ignoreDrawSelection && !(hot && !ignoreDrawHot)) {
 				fillNativeUnfocusedSelection (hDC, nmcd, item, index, clipRect, clrText, lParam);
 			}
 			RECT itemRect = item.getBounds (index, true, true, false, false, false, hDC);
@@ -1381,7 +1454,12 @@ LRESULT CDDS_ITEMPREPAINT (NMTVCUSTOMDRAW nmcd, long wParam, long lParam) {
 			fillBackground (hDC, clrSortBk, rect);
 		}
 	}
-	if (selected && !hot && OS.IsWindowVisible (handle) && nmcd.left < nmcd.right && nmcd.top < nmcd.bottom
+	if (explorerTheme && (selected || hot) && OS.IsWindowEnabled (handle) && OS.IsWindowVisible (handle) && nmcd.left < nmcd.right && nmcd.top < nmcd.bottom) {
+		drawFirstColumnBackground (hDC, nmcd, item, index, selected, hot, clipRect, clrText, lParam);
+		// The native tree draws the image of a disabled item faded, so the post-paint draws it again.
+		imageItemHandle = nmcd.dwItemSpec;
+		result = new LRESULT (OS.CDRF_NEWFONT | OS.CDRF_NOTIFYPOSTPAINT);
+	} else if (selected && !hot && OS.IsWindowVisible (handle) && nmcd.left < nmcd.right && nmcd.top < nmcd.bottom
 			&& fillNativeUnfocusedSelection (hDC, nmcd, item, index, clipRect, clrText, lParam)) {
 		result = new LRESULT (OS.CDRF_NEWFONT | OS.CDRF_NOTIFYPOSTPAINT);
 	}
@@ -7533,7 +7611,7 @@ LRESULT wmNotifyChild (NMHDR hdr, long wParam, long lParam) {
 			if  (hooks (SWT.MeasureItem)) {
 				if (hwndHeader == 0) createParent ();
 			}
-			if (!customDraw && findImageControl () == null && !fillsUnfocusedSelection ()) {
+			if (!customDraw && findImageControl () == null && !drawsListViewItems ()) {
 				if (sortColumn == null || sortDirection == SWT.NONE) {
 					break;
 				}
