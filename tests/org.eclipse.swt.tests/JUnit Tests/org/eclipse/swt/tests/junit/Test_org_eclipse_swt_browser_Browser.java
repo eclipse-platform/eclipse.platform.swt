@@ -1042,7 +1042,7 @@ public void test_StatusTextListener_addAndRemove() {
 @Test
 @Tag("gtk4-todo")
 public void test_StatusTextListener_hoverMouseOverLink() {
-	assumeFalse(SwtTestUtil.isWindows && SwtTestUtil.isRunningOnJenkins(), "Display.setCursorLocation doesn't work on Jenkins Windows - see https://github.com/eclipse-platform/eclipse.platform.swt/issues/2571");
+	assumeFalse((SwtTestUtil.isWindows || SwtTestUtil.isCocoa) && SwtTestUtil.isRunningOnJenkins(), "Display.setCursorLocation doesn't work on Jenkins Windows/macOS - see https://github.com/eclipse-platform/eclipse.platform.swt/issues/2571");
 	AtomicBoolean statusChanged = new AtomicBoolean(false);
 	int size = 500;
 
