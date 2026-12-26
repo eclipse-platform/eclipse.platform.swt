@@ -1230,6 +1230,11 @@ public int getTabs () {
 	return tabs;
 }
 
+@Override
+String getNameText () {
+	return getText ();
+}
+
 /**
  * Returns the widget text.
  * <p>
