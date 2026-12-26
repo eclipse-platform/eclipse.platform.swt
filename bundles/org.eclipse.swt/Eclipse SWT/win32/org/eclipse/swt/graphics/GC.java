@@ -1084,21 +1084,32 @@ public void drawImage (Image image, int x, int y) {
 	checkNonDisposed();
 	if (image == null) SWT.error (SWT.ERROR_NULL_ARGUMENT);
 	if (image.isDisposed()) SWT.error(SWT.ERROR_INVALID_ARGUMENT);
+	if (!hasIdentityTransform()) {
+		Rectangle bounds = image.getBounds();
+		drawImage(image, x, y, bounds.width, bounds.height);
+		return;
+	}
+	Point location = new Point(x, y);
+	if (data.reapplicable) {
+		storeAndApplyOperationForExistingHandle(new DrawImageOperation(image, location));
+	} else {
+		drawImageAt(image, location);
+	}
+}
+
+private boolean hasIdentityTransform() {
+	if (data.gdipGraphics == 0) return true;
 	Transform transform = new Transform(device);
 	try {
 		getTransform(transform);
-		if (transform.isIdentity()) {
-			storeAndApplyOperationForExistingHandle(new DrawImageOperation(image, new Point(x, y)));
-		} else {
-			Rectangle imageBounds = image.getBounds();
-			drawImage(image, x, y, imageBounds.width, imageBounds.height);
-		}
+		return transform.isIdentity();
 	} finally {
 		transform.dispose();
 	}
 }
 
 private float calculateTransformationScale() {
+	if (data.gdipGraphics == 0) return 1f;
 	Transform current = new Transform(device);
 	getTransform(current);
 	float[] m = new float[6];
@@ -1122,14 +1133,15 @@ private class DrawImageOperation extends ImageOperation {
 
 	@Override
 	void apply() {
-		drawImageInPixels(getImage(), Win32DPIUtils.pointToPixelAsLocation(drawable, this.location, getZoom()));
+		drawImageAt(getImage(), location);
 	}
+}
 
-	private void drawImageInPixels(Image image, Point location) {
-		if (image.isDisposed()) SWT.error(SWT.ERROR_INVALID_ARGUMENT);
-		ImageHandle handle = image.getHandle(getZoom(), data.nativeZoom);
-		drawImage(image, 0, 0, -1, -1, location.x, location.y, -1, -1, true, handle);
-	}
+private void drawImageAt(Image image, Point location) {
+	if (image.isDisposed()) SWT.error(SWT.ERROR_INVALID_ARGUMENT);
+	Point pixels = Win32DPIUtils.pointToPixelAsLocation(drawable, location, getZoom());
+	ImageHandle imageHandle = image.getHandle(getZoom(), data.nativeZoom);
+	drawImage(image, 0, 0, -1, -1, pixels.x, pixels.y, -1, -1, true, imageHandle);
 }
 
 /**
@@ -1224,7 +1236,12 @@ public void drawImage(Image image, int destX, int destY, int destWidth, int dest
 		SWT.error(SWT.ERROR_INVALID_ARGUMENT);
 	}
 
-	storeAndApplyOperationForExistingHandle(new DrawScaledImageOperation(image, new Rectangle(destX, destY, destWidth, destHeight)));
+	Rectangle destination = new Rectangle(destX, destY, destWidth, destHeight);
+	if (data.reapplicable) {
+		storeAndApplyOperationForExistingHandle(new DrawScaledImageOperation(image, destination));
+	} else {
+		drawScaledImage(image, destination);
+	}
 }
 
 void drawImage(Image srcImage, int srcX, int srcY, int srcWidth, int srcHeight, int destX, int destY, int destWidth, int destHeight, boolean simple) {
@@ -2019,25 +2036,38 @@ private void drawBitmapColor(long imageHandle, int srcX, int srcY, int srcWidth,
  */
 public void drawLine (int x1, int y1, int x2, int y2) {
 	checkNonDisposed();
-	storeAndApplyOperationForExistingHandle(new DrawLineOperation(x1, y1, x2, y2));
+	if (data.reapplicable) {
+		storeAndApplyOperationForExistingHandle(new DrawLineOperation(x1, y1, x2, y2));
+	} else {
+		drawLineInPoints(x1, y1, x2, y2);
+	}
 }
 
 private class DrawLineOperation extends Operation {
-	private final Point start;
-	private final Point end;
+	private final int x1, y1, x2, y2;
 
 	DrawLineOperation(int x1, int y1, int x2, int y2) {
-		this.start = new Point(x1, y1);
-		this.end = new Point(x2, y2);
+		this.x1 = x1;
+		this.y1 = y1;
+		this.x2 = x2;
+		this.y2 = y2;
 	}
 
 	@Override
 	void apply() {
-		int deviceZoom = getZoom();
-		Point startInPixels = Win32DPIUtils.pointToPixelAsLocation (drawable, start, deviceZoom);
-		Point endInPixels = Win32DPIUtils.pointToPixelAsLocation (drawable, end, deviceZoom);
-		drawLineInPixels(startInPixels.x, startInPixels.y, endInPixels.x, endInPixels.y);
+		drawLineInPoints(x1, y1, x2, y2);
 	}
+}
+
+private void drawLineInPoints(int x1, int y1, int x2, int y2) {
+	int zoom = getZoom();
+	if (zoom == 100) {
+		drawLineInPixels(x1, y1, x2, y2);
+		return;
+	}
+	Point start = Win32DPIUtils.pointToPixelAsLocation(drawable, new Point(x1, y1), zoom);
+	Point end = Win32DPIUtils.pointToPixelAsLocation(drawable, new Point(x2, y2), zoom);
+	drawLineInPixels(start.x, start.y, end.x, end.y);
 }
 
 private void drawLineInPixels (int x1, int y1, int x2, int y2) {
@@ -2366,7 +2396,11 @@ private void drawPolylineInPixels(int[] pointArray) {
  */
 public void drawRectangle (int x, int y, int width, int height) {
 	checkNonDisposed();
-	storeAndApplyOperationForExistingHandle(new DrawRectangleOperation(new Rectangle(x, y, width, height)));
+	if (!data.reapplicable && getZoom() == 100) {
+		drawRectangleInPixels(x, y, width, height);
+		return;
+	}
+	drawRectangle(new Rectangle(x, y, width, height));
 }
 
 private class DrawRectangleOperation extends Operation {
@@ -2378,9 +2412,13 @@ private class DrawRectangleOperation extends Operation {
 
 	@Override
 	void apply() {
-		Rectangle rect = Win32DPIUtils.pointToPixel(drawable, rectangle, getZoom());
-		drawRectangleInPixels(rect.x, rect.y, rect.width, rect.height);
+		drawRectangleInPoints(rectangle);
 	}
+}
+
+private void drawRectangleInPoints(Rectangle rectangle) {
+	Rectangle rect = Win32DPIUtils.pointToPixel(drawable, rectangle, getZoom());
+	drawRectangleInPixels(rect.x, rect.y, rect.width, rect.height);
 }
 
 private void drawRectangleInPixels (int x, int y, int width, int height) {
@@ -2435,7 +2473,11 @@ private void drawRectangleInPixels (int x, int y, int width, int height) {
 public void drawRectangle (Rectangle rect) {
 	checkNonDisposed();
 	if (rect == null) SWT.error(SWT.ERROR_NULL_ARGUMENT);
-	storeAndApplyOperationForExistingHandle(new DrawRectangleOperation(rect));
+	if (data.reapplicable) {
+		storeAndApplyOperationForExistingHandle(new DrawRectangleOperation(rect));
+	} else {
+		drawRectangleInPoints(rect);
+	}
 }
 
 /**
@@ -3652,7 +3694,12 @@ private void fillPolygonInPixels (int[] pointArray) {
  * @see #drawRectangle(int, int, int, int)
  */
 public void fillRectangle (int x, int y, int width, int height) {
-	storeAndApplyOperationForExistingHandle(new FillRectangleOperation(new Rectangle(x, y, width, height)));
+	checkNonDisposed();
+	if (!data.reapplicable && getZoom() == 100) {
+		fillRectangleInPixels(x, y, width, height);
+		return;
+	}
+	fillRectangle(new Rectangle(x, y, width, height));
 }
 
 private class FillRectangleOperation extends Operation {
@@ -3664,9 +3711,13 @@ private class FillRectangleOperation extends Operation {
 
 	@Override
 	void apply() {
-		Rectangle scaledBounds = Win32DPIUtils.pointToPixel(drawable, rectangle, getZoom());
-		fillRectangleInPixels(scaledBounds.x, scaledBounds.y, scaledBounds.width, scaledBounds.height);
+		fillRectangleInPoints(rectangle);
 	}
+}
+
+private void fillRectangleInPoints(Rectangle rectangle) {
+	Rectangle scaledBounds = Win32DPIUtils.pointToPixel(drawable, rectangle, getZoom());
+	fillRectangleInPixels(scaledBounds.x, scaledBounds.y, scaledBounds.width, scaledBounds.height);
 }
 
 void fillRectangleInPixels (int x, int y, int width, int height) {
@@ -3706,7 +3757,11 @@ void fillRectangleInPixels (int x, int y, int width, int height) {
 public void fillRectangle (Rectangle rect) {
 	checkNonDisposed();
 	if (rect == null) SWT.error(SWT.ERROR_NULL_ARGUMENT);
-	storeAndApplyOperationForExistingHandle(new FillRectangleOperation(rect));
+	if (data.reapplicable) {
+		storeAndApplyOperationForExistingHandle(new FillRectangleOperation(rect));
+	} else {
+		fillRectangleInPoints(rect);
+	}
 }
 
 /**
@@ -6258,20 +6313,22 @@ private void disposeOperations() {
 }
 
 private abstract class Operation {
-	private final List<Resource> disposables = new ArrayList<>();
+	private List<Resource> disposables;
 	abstract void apply();
 
 	protected void registerForDisposal(Resource resource) {
 		if (resource != null) {
+			if (disposables == null) disposables = new ArrayList<>();
 			disposables.add(resource);
 		}
 	}
 
 	void disposeAll() {
+		if (disposables == null) return;
 		for (Resource r : disposables) {
 			r.dispose();
 		}
-		disposables.clear();
+		disposables = null;
 	}
 
 	boolean canBeReplacedBy(Operation operation) {
