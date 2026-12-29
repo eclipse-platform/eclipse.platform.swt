@@ -191,6 +191,19 @@ public void test_setBounds_zeroSizedCompositeLaysOutChildrenWhenResized() {
 	assertEquals(new Point(100, 30), child.getSize());
 }
 
+@Test
+public void test_setVisible_zeroSizeStaysHidden() throws InterruptedException {
+	Composite parent = createRedToolBar();
+	toolBar.setVisible(false);
+	toolBar.setBounds(100, 10, 0, 0);
+	SwtTestUtil.processEvents();
+	toolBar.setVisible(true);
+	assertNotDrawn(parent);
+
+	toolBar.setBounds(20, 10, 200, 40);
+	assertDrawn(parent, "the tool bar is not drawn again at a size of 200x40");
+}
+
 /**
  * Opens the shell with a red tool bar of size 200x40 in a white composite and
  * returns the composite.

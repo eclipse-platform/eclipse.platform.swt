@@ -630,6 +630,18 @@ public void test_setBoundsIIII() {
 
 @Override
 @Test
+public void test_setBounds_zeroSizeKeepsLocation() {
+	// overridden from Control because Shells have a minimum size
+}
+
+@Override
+@Test
+public void test_setVisible_falseKeepsBounds() {
+	// overridden from Control because Shells have a minimum size
+}
+
+@Override
+@Test
 public void test_setBoundsLorg_eclipse_swt_graphics_Rectangle() {
 	// overridden from Control because Shells have a minimum size
 //	/* windows */
