@@ -1230,6 +1230,12 @@ public void setControl (Control control) {
 	if ((style & SWT.SEPARATOR) == 0) return;
 	if (this.control == control) return;
 	this.control = control;
+	// The control replaces the separator line, also while the control is hidden
+	if (GTK.GTK4) {
+		GTK.gtk_widget_set_opacity (handle, control == null ? 1 : 0);
+	} else {
+		GTK3.gtk_separator_tool_item_set_draw (handle, control == null);
+	}
 	parent.relayout ();
 	// Fix the Z-order in order to ensure proper event traversal. See bug 546914.
 	if (control != null) {
