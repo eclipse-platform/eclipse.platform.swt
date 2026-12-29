@@ -679,4 +679,40 @@ class GCWin32Tests {
 		if (maxX < 0) return null;
 		return new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1);
 	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { SWT.DOUBLE_BUFFERED, SWT.DOUBLE_BUFFERED | SWT.NO_MERGE_PAINTS,
+			SWT.DOUBLE_BUFFERED | SWT.RIGHT_TO_LEFT })
+	public void clippingRoundTripInAdvancedDoubleBufferedPaintIsLossless(int style) {
+		Shell shell = new Shell(Display.getDefault());
+		Region region = new Region(shell.getDisplay());
+		try {
+			Canvas canvas = new Canvas(shell, style);
+			canvas.setSize(300, 150);
+			shell.setSize(400, 300);
+			shell.open();
+			canvas.update();
+			Rectangle clipping = new Rectangle(112, 24, 40, 20);
+			java.util.List<Rectangle> clippings = new ArrayList<>();
+			canvas.addPaintListener(event -> {
+				event.gc.setAdvanced(true);
+				// GDI+ only resets the window origin with the first drawing operation
+				event.gc.fillRectangle(event.x, event.y, event.width, event.height);
+				event.gc.setClipping(clipping);
+				event.gc.getClipping(region);
+				event.gc.setClipping(region);
+				clippings.add(region.getBounds());
+				clippings.add(event.gc.getClipping());
+			});
+
+			// a partial repaint gives the paint buffer an origin other than (0, 0)
+			canvas.redraw(100, 20, 80, 40, false);
+			canvas.update();
+
+			assertEquals(java.util.List.of(clipping, clipping), clippings);
+		} finally {
+			region.dispose();
+			shell.dispose();
+		}
+	}
 }

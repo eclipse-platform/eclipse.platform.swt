@@ -85,6 +85,7 @@ public final class GC extends Resource {
 	private final GCData originalData = new GCData();
 
 	private final List<Operation> operations = new ArrayList<>();
+	private int gdipWindowOrgX, gdipWindowOrgY;
 
 	static final int FOREGROUND = 1 << 0;
 	static final int BACKGROUND = 1 << 1;
@@ -865,6 +866,7 @@ void disposeGdip() {
 	data.gdipGraphics = data.gdipBrush = data.gdipBgBrush = data.gdipFgBrush =
 		data.gdipFont = data.gdipPen = data.hGDIFont = data.gdipBgPatternBrushAlpha =
 		data.gdipFgPatternBrushAlpha = 0;
+	gdipWindowOrgX = gdipWindowOrgY = 0;
 }
 
 /**
@@ -4086,9 +4088,7 @@ private long getClippingRegion () {
 			Gdip.Graphics_SetTransform(gdipGraphics, matrix);
 			Gdip.Matrix_delete(identity);
 			Gdip.Matrix_delete(matrix);
-			POINT pt = new POINT ();
-			OS.GetWindowOrgEx (handle, pt);
-			OS.OffsetRgn (hRgn, pt.x, pt.y);
+			OS.OffsetRgn (hRgn, gdipWindowOrgX, gdipWindowOrgY);
 			OS.CombineRgn(regionHandle, hRgn, 0, OS.RGN_COPY);
 			OS.DeleteObject(hRgn);
 		}
@@ -4528,6 +4528,8 @@ void initGdip() {
 	int result = OS.GetClipRgn(handle, hRgn);
 	POINT pt = new POINT ();
 	OS.GetWindowOrgEx (handle, pt);
+	gdipWindowOrgX = pt.x;
+	gdipWindowOrgY = pt.y;
 	OS.OffsetRgn (hRgn, pt.x, pt.y);
 	OS.SelectClipRgn(handle, 0);
 
