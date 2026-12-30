@@ -1386,4 +1386,28 @@ public void test_print_drawsShellBackground() {
 		printed.dispose();
 	}
 }
+@Test
+public void test_dispose_parentWithOpenChildAndPendingRedrawDoesNotPaintAfterDispose() {
+	Display display = shell.getDisplay();
+	Shell parentShell = new Shell(display);
+	Shell childShell = new Shell(parentShell);
+	Image image = new Image(display, 10, 10);
+	try {
+		parentShell.setSize(200, 200);
+		parentShell.open();
+
+		childShell.setSize(100, 100);
+		childShell.addPaintListener(e -> e.gc.drawImage(image, 0, 0));
+		childShell.addDisposeListener(e -> { if (e != null) image.dispose(); });
+		childShell.open();
+		SwtTestUtil.processEvents();
+
+		childShell.redraw();
+		parentShell.dispose();
+	} finally {
+		if (!image.isDisposed()) image.dispose();
+		if (!childShell.isDisposed()) childShell.dispose();
+		if (!parentShell.isDisposed()) parentShell.dispose();
+	}
+}
 }
