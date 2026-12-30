@@ -37,6 +37,87 @@ class TextLayoutWin32Tests {
 	private static final int TAB_STOP_TOLERANCE_IN_POINTS = 2;
 
 	@Test
+	public void testStyledRunsAfterZoomChange() {
+		Display display = Display.getDefault();
+		Shell shell = new Shell(display);
+		TextLayout reused = createStyledLayout(display);
+		try {
+			for (int zoom : new int[] { 100, 150, 200, 100 }) {
+				DPITestUtil.changeDPIZoomOnMonitorChange(shell, zoom);
+				GC gc = new GC(shell);
+				TextLayout fresh = createStyledLayout(display);
+				try {
+					reused.computeRuns(gc);
+					fresh.computeRuns(gc);
+					assertEquals(zoom, reused.nativeZoom);
+					assertEquals(fresh.getBounds(), reused.getBounds());
+					for (int offset = 0; offset <= reused.getText().length(); offset++) {
+						assertEquals(fresh.getLocation(offset, false), reused.getLocation(offset, false));
+					}
+				} finally {
+					fresh.dispose();
+					gc.dispose();
+				}
+			}
+		} finally {
+			reused.dispose();
+			shell.dispose();
+		}
+	}
+
+	private static TextLayout createStyledLayout(Display display) {
+		TextLayout layout = new TextLayout(display);
+		layout.setText("long initial run\tA שלום e\u0301 中文 \uD83D\uDE00 end");
+		layout.setStyle(new TextStyle(null, display.getSystemColor(SWT.COLOR_BLUE), null), 18, 19);
+		layout.setWidth(100);
+		layout.setTabs(new int[] { 32 });
+		layout.setDefaultTabWidth(4);
+		return layout;
+	}
+
+	@Test
+	public void testPartialSelectionDoesNotChangeNextRunColor() {
+		Display display = Display.getDefault();
+		TextLayout layout = new TextLayout(display);
+		Image image = new Image(display, 200, 50);
+		try {
+			Color black = display.getSystemColor(SWT.COLOR_BLACK);
+			Color white = display.getSystemColor(SWT.COLOR_WHITE);
+			Color red = display.getSystemColor(SWT.COLOR_RED);
+			layout.setText("MMMM    MMMM");
+			layout.setStyle(new TextStyle(null, black, null), 0, 7);
+			GC gc = new GC(image);
+			try {
+				gc.setAdvanced(false);
+				gc.setForeground(black);
+				gc.setBackground(white);
+				gc.fillRectangle(image.getBounds());
+				layout.draw(gc, 0, 0, 0, 1, red, white);
+			} finally {
+				gc.dispose();
+			}
+			ImageData data = image.getImageData();
+			int nextRun = layout.getLocation(8, false).x;
+			boolean foundSelection = false, foundText = false;
+			for (int y = 0; y < data.height; y++) {
+				for (int x = 0; x < data.width; x++) {
+					RGB rgb = data.palette.getRGB(data.getPixel(x, y));
+					if (x < nextRun) {
+						foundSelection |= rgb.red > 200 && rgb.green < 50;
+					} else {
+						foundText |= rgb.red < 50 && rgb.green < 50 && rgb.blue < 50;
+					}
+				}
+			}
+			assertTrue(foundSelection, "Expected red text in the partial selection");
+			assertTrue(foundText, "Expected black text in the following run");
+		} finally {
+			image.dispose();
+			layout.dispose();
+		}
+	}
+
+	@Test
 	public void testGetBoundPublicAPIshouldReturnTheSameValueRegardlessOfZoomLevel() {
 		Display display = Display.getDefault();
 
