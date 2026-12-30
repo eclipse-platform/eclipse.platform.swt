@@ -1343,6 +1343,18 @@ int getTabWidth (int tabs) {
 	return width [0] * tabs;
 }
 
+@Override
+String getNameText () {
+	if ((style & SWT.PASSWORD) != 0 || getEchoChar() != '\0') {
+		return "*hidden*";
+	}
+	String text = getText();
+	if ((style & SWT.MULTI) != 0) {
+		return text.replaceAll("^(.{8192}).+$", "$1...");
+	}
+	return text;
+}
+
 /**
  * Returns the widget text.
  * <p>
