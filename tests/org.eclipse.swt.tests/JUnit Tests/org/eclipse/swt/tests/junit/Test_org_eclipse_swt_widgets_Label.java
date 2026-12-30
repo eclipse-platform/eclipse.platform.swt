@@ -18,9 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageGcDrawer;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -131,5 +133,20 @@ public void test_consistency_MenuDetect () {
 @Test
 public void test_consistency_DragDetect () {
 	consistencyEvent(10, 5, 20, 10, ConsistencyUtility.MOUSE_DRAG);
+}
+@Test
+public void test_GCDisposeAfterReparent() {
+	Shell otherShell = new Shell(shell.getDisplay());
+	Label child = new Label(shell, SWT.NONE);
+	try {
+		GC gc = new GC(child);
+		try {
+			child.setParent(otherShell);
+		} finally {
+			gc.dispose();
+		}
+	} finally {
+		otherShell.dispose();
+	}
 }
 }

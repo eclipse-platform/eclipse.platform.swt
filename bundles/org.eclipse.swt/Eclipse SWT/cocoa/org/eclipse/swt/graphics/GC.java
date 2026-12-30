@@ -4038,7 +4038,9 @@ void setPatternPhase(Pattern pattern) {
 		if (!view.isFlipped()) {
 			phase.y = view.bounds().height;
 		}
-		NSView contentView = view.window().contentView();
+		NSWindow window = view.window();
+		NSView contentView = window != null ? window.contentView() : null;
+		if (contentView == null) contentView = getTopView(view);
 		phase = view.convertPoint_toView_(phase, contentView);
 		phase.y = contentView.bounds().height - phase.y;
 	} else if (data.size != null) {
