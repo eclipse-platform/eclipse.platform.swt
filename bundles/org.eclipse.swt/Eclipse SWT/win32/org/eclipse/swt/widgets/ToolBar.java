@@ -405,6 +405,8 @@ void createHandle () {
 void updateDarkSystemTheme() {
 	super.updateDarkSystemTheme();
 	applyDarkSystemTheme(currentToolItemToolTip, display.useDarkModeExplorerTheme);
+	// The native tool bar replaces its font with one at the system DPI when its theme changes
+	setFont(font);
 }
 
 private ToolBarImageLists createImageLists(int width, int height) {
