@@ -13,6 +13,7 @@
  *******************************************************************************/
 package org.eclipse.swt.tests.win32.widgets;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,6 +25,7 @@ import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.internal.DPIUtil;
 import org.eclipse.swt.internal.win32.OS;
+import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -52,6 +54,53 @@ public class Test_org_eclipse_swt_widgets_Composite {
 	@AfterEach
 	public void tearDown() {
 		display.dispose();
+	}
+
+	@Test
+	public void testChildrenFollowNativeOrderAndSkipForeignWindows() {
+		Shell shell = new Shell(display);
+		try {
+			Canvas first = new Canvas(shell, SWT.NONE);
+			assertArrayEquals(new Control[] { first }, shell.getChildren());
+			long foreign = OS.CreateWindowEx(0, "STATIC\0".toCharArray(), null, OS.WS_CHILD,
+					0, 0, 10, 10, shell.handle, 0, 0, null);
+			assertTrue(foreign != 0);
+			try {
+				Canvas second = new Canvas(shell, SWT.NONE);
+				second.moveAbove(first);
+				assertArrayEquals(new Control[] { second, first }, shell.getChildren());
+				first.moveAbove(second);
+				assertArrayEquals(new Control[] { first, second }, shell.getChildren());
+				second.dispose();
+				assertArrayEquals(new Control[] { first }, shell.getChildren());
+			} finally {
+				OS.DestroyWindow(foreign);
+			}
+		} finally {
+			shell.dispose();
+		}
+	}
+
+	@Test
+	public void testLayoutAfterGrowingChildList() {
+		Shell shell = new Shell(display);
+		try {
+			Composite parent = new Composite(shell, SWT.NONE);
+			parent.setLayout(new FillLayout());
+			parent.setSize(400, 40);
+			new Canvas(parent, SWT.NONE);
+			parent.layout();
+			for (int i = 1; i < 20; i++) new Canvas(parent, SWT.NONE);
+			parent.layout();
+			Control[] children = parent.getChildren();
+			assertEquals(20, children.length);
+			for (int i = 0; i < children.length; i++) {
+				assertEquals(20 * i, children[i].getBounds().x);
+				assertEquals(20, children[i].getBounds().width);
+			}
+		} finally {
+			shell.dispose();
+		}
 	}
 
 	/**
