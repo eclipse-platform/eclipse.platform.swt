@@ -10,6 +10,7 @@
  *******************************************************************************/
 package org.eclipse.swt.tests.cocoa;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.eclipse.swt.SWT;
@@ -82,6 +83,21 @@ public class Test_cocoa_GCCopyArea {
 		ImageData data = copyArea(label, 0, 0);
 		assertColor(red, data, 0, 0);
 		assertColor(red, data, SIZE - 1, SIZE - 1);
+	}
+
+	@Test
+	public void copyAreaOfDisplayGCToImage() {
+		Image image = new Image(display, 50, 40);
+		GC gc = new GC(display);
+		try {
+			gc.copyArea(image, 0, 0);
+			ImageData data = image.getImageData();
+			assertEquals(50, data.width);
+			assertEquals(40, data.height);
+		} finally {
+			gc.dispose();
+			image.dispose();
+		}
 	}
 
 	private void openShell() {
