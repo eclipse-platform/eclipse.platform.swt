@@ -76,7 +76,7 @@ import org.eclipse.swt.widgets.*;
  * </p>
  * <dl>
  * <dt><b>Styles:</b><dd>FULL_SELECTION, MULTI, READ_ONLY, SINGLE, WRAP
- * <dt><b>Events:</b><dd>ExtendedModify, LineGetBackground, LineGetSegments, LineGetStyle, Modify, Selection, Verify, VerifyKey, OrientationChange
+ * <dt><b>Events:</b><dd>ExtendedModify, LineGetBackground, LineGetSegments, LineGetStyle, Modify, PaintLineBackground, Selection, Verify, VerifyKey, OrientationChange
  * </dl>
  * <p>
  * IMPORTANT: This class is <em>not</em> intended to be subclassed.
@@ -11040,6 +11040,26 @@ public Object getData(String key) {
 		return getPlatformDelimitedText(htmlWriter);
 	}
 	return super.getData(key);
+}
+
+void sendPaintLineBackground(GC gc, int index, int offset, String text, int x, int y, int width, int height) {
+	if (!isListening(ST.PaintLineBackground)) {
+		return;
+	}
+	Event event = new Event();
+	event.gc = gc;
+	event.index = index;
+	event.start = offset;
+	event.text = text;
+	event.x = x;
+	event.y = y;
+	event.width = width;
+	event.height = height;
+	Color foreground = gc.getForeground();
+	Color background = gc.getBackground();
+	notifyListeners(ST.PaintLineBackground, event);
+	gc.setForeground(foreground);
+	gc.setBackground(background);
 }
 
 }
