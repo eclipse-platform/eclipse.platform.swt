@@ -109,6 +109,106 @@ class TreeWin32Tests {
 	}
 
 	@Test
+	public void test_hotIsReportedAfterTheFirstColumnClearsIt() {
+		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
+		Set<Integer> hotColumns = new TreeSet<>();
+		paintedTree.addListener(SWT.EraseItem, event -> {
+			if (event.item != paintedItem || (event.detail & SWT.HOT) == 0) return;
+			hotColumns.add(event.index);
+			if (event.index == 0) event.detail &= ~SWT.HOT;
+		});
+		hover();
+		paintedTree.redraw();
+		paintedTree.update();
+		assertEquals(allColumns(), hotColumns);
+	}
+
+	@Test
+	public void test_imageOfHoveredSelectedRowIsNotFaded() {
+		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
+		Image image = new Image(display, 16, 16);
+		try {
+			GC gc = new GC(image);
+			gc.setBackground(display.getSystemColor(SWT.COLOR_RED));
+			gc.fillRectangle(0, 0, 16, 16);
+			gc.dispose();
+			for (TreeItem item : paintedTree.getItems()) {
+				item.setImage(image);
+			}
+			paintedTree.setSelection(paintedItem);
+			hover();
+			Rectangle selected = paintedItem.getImageBounds(0);
+			Rectangle plain = paintedTree.getItem(0).getImageBounds(0);
+			ImageData data = captureTree();
+			RGB expected = data.palette.getRGB(data.getPixel(plain.x + plain.width / 2, plain.y + plain.height / 2));
+			assertEquals(expected, data.palette.getRGB(data.getPixel(selected.x + selected.width / 2, selected.y + selected.height / 2)));
+		} finally {
+			image.dispose();
+		}
+	}
+
+	@Test
+	public void test_darkSelectionHasTheColorOfATable() {
+		assumeTrue(OS.IsDarkModeAvailable());
+		display.setData(DARK_THEME_KEY, true);
+		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
+		paintedTree.setSelection(paintedItem);
+		RGB tableSelection = tableSelectionRGB();
+		assertEquals(tableSelection, centerRGB(paintedTree, paintedItem.getBounds(0), COLUMN_WIDTH - 10));
+		assertEquals(tableSelection, centerRGB(paintedTree, paintedItem.getBounds(0), COLUMN_WIDTH + 10));
+	}
+
+	@Test
+	public void test_darkSelectionWithEraseItemListenerHasTheColorOfATable() {
+		assumeTrue(OS.IsDarkModeAvailable());
+		display.setData(DARK_THEME_KEY, true);
+		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
+		paintedTree.addListener(SWT.EraseItem, _ -> {});
+		paintedTree.setSelection(paintedItem);
+		RGB tableSelection = tableSelectionRGB();
+		assertEquals(tableSelection, centerRGB(paintedTree, paintedItem.getBounds(0), COLUMN_WIDTH - 10));
+		assertEquals(tableSelection, centerRGB(paintedTree, paintedItem.getBounds(0), COLUMN_WIDTH + 10));
+	}
+
+	@Test
+	public void test_darkSelectionWithoutColumnsHasTheColorOfATable() {
+		assumeTrue(OS.IsDarkModeAvailable());
+		display.setData(DARK_THEME_KEY, true);
+		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI, 0);
+		paintedTree.setSelection(paintedItem);
+		RGB tableSelection = tableSelectionRGB();
+		assertEquals(tableSelection, centerRGB(paintedTree, paintedItem.getBounds(0), COLUMN_WIDTH + 10));
+	}
+
+	/** Returns the color inside the focused selected row of a Table that is opened beside the tree. */
+	private RGB tableSelectionRGB() {
+		Table table = new Table(shell, SWT.FULL_SELECTION | SWT.MULTI);
+		table.setBounds(0, 190, 4 * COLUMN_WIDTH, 100);
+		for (int i = 0; i < COLUMNS; i++) {
+			new TableColumn(table, SWT.NONE).setWidth(COLUMN_WIDTH);
+		}
+		for (int i = 0; i < 3; i++) {
+			new TableItem(table, SWT.NONE);
+		}
+		shell.setSize(5 * COLUMN_WIDTH, 350);
+		table.setSelection(1);
+		table.setFocus();
+		while (display.readAndDispatch()) {
+			// process all pending events
+		}
+		RGB rgb = centerRGB(table, table.getItem(1).getBounds(0), COLUMN_WIDTH + 10);
+		paintedTree.setFocus();
+		table.dispose();
+		return rgb;
+	}
+
+	/** Returns the color of the control at x, halfway down the row with the given bounds, which is inside its selection border. */
+	private RGB centerRGB(Scrollable control, Rectangle row, int x) {
+		ImageData data = capture(control);
+		return data.palette.getRGB(data.getPixel(x, row.y + row.height / 2));
+	}
+
+	@Test
 	public void test_clearingHotAppliesToTheWholeRow() {
 		openPaintedTree(SWT.FULL_SELECTION | SWT.MULTI);
 		paintedTree.addListener(SWT.EraseItem, event -> event.detail &= ~SWT.HOT);
@@ -395,13 +495,17 @@ class TreeWin32Tests {
 	}
 
 	private ImageData captureTree() {
+		return capture(paintedTree);
+	}
+
+	private ImageData capture(Scrollable control) {
 		// No events are dispatched here: the WM_MOUSELEAVE of the simulated hover would end it.
-		paintedTree.redraw();
-		paintedTree.update();
-		Rectangle clientArea = paintedTree.getClientArea();
+		control.redraw();
+		control.update();
+		Rectangle clientArea = control.getClientArea();
 		Image image = new Image(display, clientArea.width, clientArea.height);
 		try {
-			GC gc = new GC(paintedTree);
+			GC gc = new GC(control);
 			try {
 				gc.copyArea(image, 0, 0);
 			} finally {
