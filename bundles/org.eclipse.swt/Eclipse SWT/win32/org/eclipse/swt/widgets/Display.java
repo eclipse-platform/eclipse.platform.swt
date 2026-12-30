@@ -1231,6 +1231,24 @@ long getTextCancelIcon(int size) {
     return sizeToCancelIconHandle.get(size);
 }
 
+private void releaseTextIcons() {
+	sizeToSearchIconHandle.values().forEach(handle -> OS.DestroyIcon(handle));
+	sizeToCancelIconHandle.values().forEach(handle -> OS.DestroyIcon(handle));
+	sizeToSearchIconHandle.clear();
+	sizeToCancelIconHandle.clear();
+}
+
+private void redrawSearchTexts() {
+	int flags = OS.RDW_INVALIDATE | OS.RDW_ALLCHILDREN;
+	for (Shell shell : getShells()) {
+		shell.forEachInControlTree(control -> {
+			if (control instanceof Text && (control.style & SWT.SEARCH) != 0) {
+				OS.RedrawWindow(control.handle, null, 0, flags);
+			}
+		});
+	}
+}
+
 static void deregister (Display display) {
 	synchronized (Device.class) {
 		for (int i=0; i<Displays.length; i++) {
@@ -3919,11 +3937,7 @@ void releaseDisplay () {
 		OS.PostMessage (embeddedHwnd, SWT_DESTROY, 0, 0);
 	}
 
-	/* Free custom icons */
-	sizeToSearchIconHandle.values().forEach(handle -> OS.DestroyIcon(handle));
-	sizeToCancelIconHandle.values().forEach(handle -> OS.DestroyIcon(handle));
-	sizeToSearchIconHandle.clear();
-	sizeToCancelIconHandle.clear();
+	releaseTextIcons();
 
 	/* Release XP Themes */
 	resetThemes();
@@ -4678,7 +4692,12 @@ public void setData (String key, Object value) {
 			progressbarUseColors = !disableCustomThemeTweaks && _toBoolean(value);
 			break;
 		case USE_DARKTHEME_TEXT_ICONS:
+			boolean oldTextUseDarkthemeIcons = textUseDarkthemeIcons;
 			textUseDarkthemeIcons = !disableCustomThemeTweaks && _toBoolean(value);
+			if (oldTextUseDarkthemeIcons != textUseDarkthemeIcons) {
+				releaseTextIcons();
+				redrawSearchTexts();
+			}
 			break;
 		case EDGE_USE_DARK_PREFERED_COLOR_SCHEME:
 			value = !disableCustomThemeTweaks && _toBoolean(value);

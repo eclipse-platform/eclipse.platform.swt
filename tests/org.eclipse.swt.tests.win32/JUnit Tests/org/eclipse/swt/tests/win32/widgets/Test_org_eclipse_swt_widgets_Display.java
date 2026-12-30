@@ -14,10 +14,13 @@
 package org.eclipse.swt.tests.win32.widgets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Map;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
@@ -92,5 +95,32 @@ public class Test_org_eclipse_swt_widgets_Display {
 		display.readAndDispatch();
 
 		assertTrue(paints[0] > 0, "The deferred layout should be painted without waiting for an empty queue");
+	}
+
+	@Test
+	public void test_switchingDarkThemeTextIconsReloadsSearchIcons() throws ReflectiveOperationException {
+		display.setData("org.eclipse.swt.internal.win32.Text.useDarkThemeIcons", Boolean.FALSE);
+		shell.setLayout(new GridLayout());
+		new Text(shell, SWT.SEARCH | SWT.ICON_SEARCH | SWT.ICON_CANCEL).setText("search");
+		shell.setSize(300, 100);
+		shell.open();
+		while (display.readAndDispatch()) {
+		}
+		display.update();
+		Map<?, ?> searchIcons = iconCache("sizeToSearchIconHandle");
+		assertFalse(searchIcons.isEmpty(), "The search field should have painted its icon");
+
+		display.setData("org.eclipse.swt.internal.win32.Text.useDarkThemeIcons", Boolean.TRUE);
+		assertTrue(searchIcons.isEmpty(), "Switching to dark icons should drop the cached light icons");
+		assertTrue(iconCache("sizeToCancelIconHandle").isEmpty());
+
+		display.update();
+		assertFalse(searchIcons.isEmpty(), "The search field should repaint its icon after the switch");
+	}
+
+	private Map<?, ?> iconCache(String name) throws ReflectiveOperationException {
+		Field field = Display.class.getDeclaredField(name);
+		field.setAccessible(true);
+		return (Map<?, ?>) field.get(display);
 	}
 }
