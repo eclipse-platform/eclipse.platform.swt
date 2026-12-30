@@ -1372,7 +1372,9 @@ public class OS extends C {
 	public static final int TVN_BEGINDRAG = 0xfffffe38;
 	public static final int TVN_BEGINRDRAG = 0xfffffe37;
 	public static final int TVN_FIRST = 0xfffffe70;
+	public static final int TVN_DELETEITEM = TVN_FIRST - 58;
 	public static final int TVN_GETDISPINFO = TVN_FIRST - 52;
+	public static final int TVN_ITEMCHANGED = TVN_FIRST - 19;
 	public static final int TVN_ITEMCHANGING = TVN_FIRST - 17;
 	public static final int TVN_ITEMEXPANDED = TVN_FIRST - 55;
 	public static final int TVN_ITEMEXPANDING = 0xfffffe3a;
