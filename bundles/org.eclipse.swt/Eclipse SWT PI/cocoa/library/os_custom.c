@@ -136,17 +136,13 @@ Wrapper function which receives a function pointer from Java and calls NSSavePan
 with objective-C block (with block syntax) as the last parameter.
 */ 
 #ifndef NO_beginSheetModalForWindow
-JNIEXPORT jlong JNICALL OS_NATIVE(beginSheetModalForWindow)
+JNIEXPORT void JNICALL OS_NATIVE(beginSheetModalForWindow)
 	(JNIEnv *env, jclass that, jlong arg0, jlong arg1, jlong arg2, FunctionPointer arg3)
 {
-	jlong rc = 0;
-	
 	OS_NATIVE_ENTER(env, that, beginSheetModalForWindow_FUNC);
-	
-	rc = (jlong)((jlong (*)(jlong, jlong, jlong, void (^)(jlong)))objc_msgSend)(arg0, arg1, arg2, functionToBlock(arg3));
-	
+
+	((void (*)(jlong, jlong, jlong, void (^)(jlong)))objc_msgSend)(arg0, arg1, arg2, functionToBlock(arg3));
+
 	OS_NATIVE_EXIT(env, that, beginSheetModalForWindow_FUNC);
-	return rc;
 }
 #endif
-
