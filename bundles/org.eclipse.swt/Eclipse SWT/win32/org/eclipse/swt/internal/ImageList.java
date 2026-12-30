@@ -47,7 +47,34 @@ public ImageList (int style, int width, int height, int zoom) {
 	images = new Image [4];
 }
 
+/**
+ * Shares temporary bitmap copies while updating the normal, hot and disabled
+ * lists of one tool item. Each list copies the pixels into its own storage.
+ * Never retain the copies across updates or use them to populate a new zoom.
+ */
+public static final class Update implements AutoCloseable {
+	private record Key(long source, int zoom, int width, int height, boolean replace) {}
+	private final Map<Key, Bitmap> bitmaps = new HashMap<>();
+
+	@Override
+	public void close() {
+		bitmaps.values().forEach(Bitmap::dispose);
+		bitmaps.clear();
+	}
+}
+
+private record Bitmap(long image, long mask) {
+	void dispose() {
+		if (mask != 0) OS.DeleteObject(mask);
+		OS.DeleteObject(image);
+	}
+}
+
 public int add (Image image) {
+	return add(image, null);
+}
+
+public int add(Image image, Update update) {
 	int count = OS.ImageList_GetImageCount (handle);
 	int index = 0;
 	while (index < count) {
@@ -55,18 +82,18 @@ public int add (Image image) {
 		if (imageAtIndex == null) break;
 		index++;
 	}
-	put (index, image);
+	put(index, image, update);
 	return index;
 }
 
-private void append (int index, Image image, int count) {
+private void append (int index, Image image, int count, Update update) {
 	if (count == 0) {
 		Rectangle bounds = image.getBounds();
 		width = bounds.width;
 		height = bounds.height;
 		zoomToHandle.forEach((zoom, handleForZoom) -> OS.ImageList_SetIconSize(handleForZoom, DPIUtil.pointToPixel(width, zoom), DPIUtil.pointToPixel(height, zoom)));
 	}
-	setForAllHandles(index, image, count);
+	setForAllHandles(index, image, count, update);
 	if (index == images.length) {
 		Image [] newImages = new Image [images.length + 4];
 		System.arraycopy (images, 0, newImages, 0, images.length);
@@ -347,7 +374,7 @@ public long getHandle(int targetZoom) {
 		for (int i = 0; i < count; i++) {
 			Image image = getOrClearIfDisposed(i);
 			if (image != null) {
-				set(i, image, i, newImageListHandle, targetZoom);
+				set(i, image, i, newImageListHandle, targetZoom, null);
 			} else {
 				addPlaceholderImageToImageList(newImageListHandle, scaledWidth, scaledHeight);
 			}
@@ -397,14 +424,18 @@ public int indexOf (Image image) {
  * outside the list's current size.
  */
 public void put (int index, Image image) {
+	put(index, image, null);
+}
+
+public void put(int index, Image image, Update update) {
 	if ((0 <= index && index < images.length) && (images [index] == image)) return;
 	int count = OS.ImageList_GetImageCount (handle);
 	if (index == count && image != null) {
-		append (index, image, count);
+		append (index, image, count, update);
 		return;
 	}
 	if (!(0 <= index && index < count)) return;
-	if (image != null) setForAllHandles(index, image, count);
+	if (image != null) setForAllHandles(index, image, count, update);
 	images [index] = image;
 }
 
@@ -412,71 +443,34 @@ public int removeRef() {
 	return --refCount;
 }
 
-private void setForAllHandles(int index, Image image, int count) {
-	zoomToHandle.forEach((zoom, handle) -> set(index, image, count, handle, zoom));
+private void setForAllHandles(int index, Image image, int count, Update update) {
+	zoomToHandle.forEach((zoom, handle) -> set(index, image, count, handle, zoom, update));
 }
 
-void set (int index, Image image, int count, long listHandle, int zoom) {
+private void set (int index, Image image, int count, long listHandle, int zoom, Update update) {
 	long hImage = Image.win32_getHandle(image, zoom);
 	int [] cx = new int [1], cy = new int [1];
 	OS.ImageList_GetIconSize (listHandle, cx, cy);
 	switch (image.type) {
 		case SWT.BITMAP: {
-			/*
-			* Note that the image size has to match the image list icon size.
-			*/
-			long hBitmap = 0, hMask = 0;
-			ImageData data = image.getImageData(zoom);
-			switch (data.getTransparencyType ()) {
-				case SWT.TRANSPARENCY_ALPHA:
-					/*
-					 * Fully transparent image is rendered as a black image, so such
-					 * image needs to be rendered using ImageData mask approach.
-					 * Refer bug 426247
-					 *
-					 * TODO: Explore using createMaskFromAlpha() method even
-					 * for newer versions of the COMCTL32 library.
-					 */
-					boolean fullyTransparent = true;
-					if (data.alphaData == null) {
-						fullyTransparent = false;
-					}
-					else {
-						for (byte alphaData : data.alphaData) {
-							if (alphaData != 0) {
-								fullyTransparent = false;
-								break;
-							}
-						}
-					}
-					if (!fullyTransparent) {
-						hBitmap = copyWithAlpha (hImage, -1, data.alphaData, cx [0], cy [0]);
-					} else {
-						hBitmap = copyBitmap (hImage, cx [0], cy [0]);
-						hMask = createMaskFromAlpha (data, cx [0], cy [0]);
-					}
-					break;
-				case SWT.TRANSPARENCY_PIXEL:
-					int background = -1;
-					Color color = image.getBackground ();
-					if (color != null) background = color.handle;
-					hBitmap = copyBitmap (hImage, cx [0], cy [0]);
-					hMask = createMask (hImage, cx [0], cy [0], background, data.transparentPixel);
-					break;
-				case SWT.TRANSPARENCY_NONE:
-				default:
-					hBitmap = copyBitmap (hImage, cx [0], cy [0]);
-					if (index != count) hMask = createMask (hImage, cx [0], cy [0], -1, -1);
-					break;
-			}
-			if (index == count) {
-				OS.ImageList_Add (listHandle, hBitmap, hMask);
+			boolean replace = index != count;
+			Bitmap bitmap;
+			if (update == null) {
+				bitmap = createBitmap(image, hImage, zoom, cx[0], cy[0], replace);
 			} else {
-				/* Note that the mask must always be replaced even for TRANSPARENCY_NONE */
-				OS.ImageList_Replace (listHandle, index, hBitmap, hMask);
+				Update.Key key = new Update.Key(hImage, zoom, cx[0], cy[0], replace);
+				bitmap = update.bitmaps.computeIfAbsent(key,
+						k -> createBitmap(image, k.source(), k.zoom(), k.width(), k.height(), k.replace()));
 			}
-			if (hMask != 0) OS.DeleteObject (hMask);
-			if (hBitmap != hImage) OS.DeleteObject (hBitmap);
+			try {
+				if (replace) {
+					OS.ImageList_Replace(listHandle, index, bitmap.image(), bitmap.mask());
+				} else {
+					OS.ImageList_Add(listHandle, bitmap.image(), bitmap.mask());
+				}
+			} finally {
+				if (update == null) bitmap.dispose();
+			}
 			break;
 		}
 		case SWT.ICON: {
@@ -486,6 +480,44 @@ void set (int index, Image image, int count, long listHandle, int zoom) {
 			break;
 		}
 	}
+}
+
+private Bitmap createBitmap(Image image, long hImage, int zoom, int width, int height, boolean replace) {
+	ImageData data = image.getImageData(zoom);
+	int transparency = data.getTransparencyType();
+	if (transparency == SWT.TRANSPARENCY_ALPHA && !isFullyTransparent(data)) {
+		return new Bitmap(copyWithAlpha(hImage, -1, data.alphaData, width, height), 0);
+	}
+
+	long bitmap = copyBitmap(hImage, width, height);
+	try {
+		long mask = 0;
+		switch (transparency) {
+			case SWT.TRANSPARENCY_ALPHA:
+				/* Fully transparent images render black without a mask (bug 426247). */
+				mask = createMaskFromAlpha(data, width, height);
+				break;
+			case SWT.TRANSPARENCY_PIXEL:
+				Color background = image.getBackground();
+				mask = createMask(hImage, width, height, background == null ? -1 : background.handle, data.transparentPixel);
+				break;
+			default:
+				/* Replacing an image must also overwrite the old mask, even for opaque images. */
+				if (replace) mask = createMask(hImage, width, height, -1, -1);
+		}
+		return new Bitmap(bitmap, mask);
+	} catch (RuntimeException | Error failure) {
+		OS.DeleteObject(bitmap);
+		throw failure;
+	}
+}
+
+private static boolean isFullyTransparent(ImageData data) {
+	if (data.alphaData == null) return false;
+	for (byte alpha : data.alphaData) {
+		if (alpha != 0) return false;
+	}
+	return true;
 }
 
 public int size () {

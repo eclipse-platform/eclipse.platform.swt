@@ -19,6 +19,7 @@ import java.util.function.*;
 import org.eclipse.swt.*;
 import org.eclipse.swt.graphics.*;
 import org.eclipse.swt.internal.*;
+import org.eclipse.swt.internal.win32.OS;
 import org.eclipse.swt.layout.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.*;
@@ -219,6 +220,106 @@ class ToolBarWin32Tests {
 			icon.dispose();
 			display.dispose();
 		}
+	}
+
+	@Test
+	void testImageReplacementAcrossMonitorZoomChanges() {
+		Display display = new Display();
+		RGB[] colors = { new RGB(220, 40, 40), new RGB(40, 180, 40), new RGB(40, 40, 220),
+				new RGB(230, 200, 30), new RGB(200, 30, 200), new RGB(30, 190, 190) };
+		Image original = zoomIcon(display, colors, 0);
+		Image replacement = zoomIcon(display, colors, 3);
+		try {
+			Shell shell = new Shell(display);
+			shell.setLayout(new FillLayout());
+			ToolBar bar = new ToolBar(shell, SWT.FLAT);
+			ToolItem item = createItems(bar, original)[0];
+			shell.setSize(300, 90);
+			shell.open();
+
+			// A different source color per zoom catches stretching a bitmap from another monitor.
+			assertIconAtZoom(item, 100, colors, 0);
+			assertIconAtZoom(item, 150, colors, 1);
+			assertIconAtZoom(item, 200, colors, 2);
+			// Replace the slot while native lists for all three zooms exist.
+			item.setImage(replacement);
+			assertIconAtZoom(item, 150, colors, 4);
+			assertIconAtZoom(item, 100, colors, 3);
+			assertIconAtZoom(item, 200, colors, 5);
+		} finally {
+			replacement.dispose();
+			original.dispose();
+			display.dispose();
+		}
+	}
+
+	@Test
+	void testDistinctToolItemStatesAcrossZoomChanges() {
+		Display display = new Display();
+		RGB[] colors = { new RGB(220, 40, 40), new RGB(40, 180, 40), new RGB(40, 40, 220) };
+		Image[] icons = createIcons(display, colors);
+		try {
+			Shell shell = new Shell(display);
+			shell.setLayout(new FillLayout());
+			ToolBar bar = new ToolBar(shell, SWT.FLAT);
+			ToolItem item = new ToolItem(bar, SWT.PUSH);
+			item.setHotImage(icons[1]);
+			item.setDisabledImage(icons[2]);
+			item.setImage(icons[0]);
+			shell.setSize(300, 90);
+			shell.open();
+
+			for (int zoom : new int[] { 100, 200, 100 }) {
+				DPITestUtil.changeDPIZoomOnMonitorChange(shell, zoom);
+				OS.SendMessage(bar.handle, OS.TB_SETHOTITEM, -1, 0);
+				assertIconColor(item, colors, 0);
+				OS.SendMessage(bar.handle, OS.TB_SETHOTITEM, 0, 0);
+				assertIconColor(item, colors, 1);
+				item.setEnabled(false);
+				assertIconColor(item, colors, 2);
+				item.setEnabled(true);
+			}
+		} finally {
+			disposeAll(icons, display);
+		}
+	}
+
+	private static Image zoomIcon(Display display, RGB[] colors, int offset) {
+		return new Image(display, (ImageDataProvider) zoom -> {
+			int size = DPIUtil.pointToPixel(16, zoom);
+			RGB color = colors[offset + (zoom == 200 ? 2 : zoom == 150 ? 1 : 0)];
+			PaletteData palette = new PaletteData(0xff0000, 0xff00, 0xff);
+			ImageData data = new ImageData(size, size, 32, palette);
+			int pixel = palette.getPixel(color);
+			for (int y = 0; y < size; y++) {
+				for (int x = 0; x < size; x++) {
+					data.setPixel(x, y, pixel);
+					data.setAlpha(x, y, 255);
+				}
+			}
+			return data;
+		});
+	}
+
+	private static void assertIconAtZoom(ToolItem item, int zoom, RGB[] colors, int expected) {
+		ToolBar bar = item.getParent();
+		DPITestUtil.changeDPIZoomOnMonitorChange(bar.getShell(), zoom);
+		assertEquals(zoom, bar.getAutoscalingZoom());
+		for (int message : new int[] { OS.TB_GETIMAGELIST, OS.TB_GETHOTIMAGELIST, OS.TB_GETDISABLEDIMAGELIST }) {
+			long list = OS.SendMessage(bar.handle, message, 0, 0);
+			int[] width = new int[1], height = new int[1];
+			assertTrue(OS.ImageList_GetIconSize(list, width, height));
+			assertEquals(DPIUtil.pointToPixel(16, zoom), width[0]);
+			assertEquals(width[0], height[0]);
+		}
+		assertIconColor(item, colors, expected);
+	}
+
+	private static void assertIconColor(ToolItem item, RGB[] colors, int expected) {
+		ToolBar bar = item.getParent();
+		Set<ToolItemWithExpectedColor> check = Set.of(new ToolItemWithExpectedColor(item, colors[expected]));
+		assertTrue(waitUntilIconsRenderOwnColor(bar.getDisplay(), () -> iconsRenderOwnColor(bar, check, colors),
+				TIMEOUT_MILLIS), "expected " + colors[expected] + " at " + bar.getAutoscalingZoom() + "%");
 	}
 
 	private static Image[] createIcons(Display display, RGB[] colors) {
