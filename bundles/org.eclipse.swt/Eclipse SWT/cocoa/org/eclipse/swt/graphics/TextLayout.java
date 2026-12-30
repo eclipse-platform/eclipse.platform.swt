@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2018 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -56,6 +56,9 @@ public final class TextLayout extends Resource {
 	private double defaultTabWidth;
 	private FontMetrics fixedLineMetrics;
 	private double fixedLineMetricsDy;
+	private NSRect[] nativeLineBounds;
+	private FontMetrics[] lineMetrics;
+	private int[] lineBaselineOffsets;
 
 	int[] lineOffsets;
 	NSRect[] lineBounds;
@@ -348,6 +351,16 @@ void computeRuns() {
 	if (numberOfLines == 0) numberOfLines++;
 	int[] offsets = new int[numberOfLines + 1];
 	NSRect[] bounds = new NSRect[numberOfLines];
+	boolean adjustLineMetrics = fixedLineMetrics == null && (ascent != -1 || descent != -1);
+	// StyledText usually lays out one line at a time. Defer the adjustment
+	// caches until we know that its requested metrics actually enlarge it.
+	if (adjustLineMetrics && numberOfLines > 1) {
+		nativeLineBounds = new NSRect[numberOfLines];
+		lineMetrics = new FontMetrics[numberOfLines];
+		lineBaselineOffsets = new int[numberOfLines];
+	}
+	double lineHeightDelta = 0;
+	boolean lineMetricsChanged = false;
 	for (numberOfLines = 0, index = 0; index < numberOfGlyphs; numberOfLines++){
 		bounds[numberOfLines] = layoutManager.lineFragmentUsedRectForGlyphAtIndex(index, rangePtr, true);
 		if (numberOfLines < bounds.length - 1) bounds[numberOfLines].height -= spacing;
@@ -363,13 +376,56 @@ void computeRuns() {
 			final double wantAscent = fixedLineMetrics.ascent;
 			fixedLineMetricsDy = wantAscent - realAscent;
 			bounds[numberOfLines].height = fixedLineMetrics.height;
+		} else if (adjustLineMetrics) {
+			NSRect rect = bounds[numberOfLines];
+			int nativeDescent = (int)layoutManager.typesetter().baselineOffsetInLayoutManager(layoutManager,
+					offsets[numberOfLines]);
+			// Cocoa includes inter-line spacing in the native descent.
+			if (numberOfLines < bounds.length - 1) nativeDescent -= spacing;
+			int nativeAscent = (int)Math.ceil(rect.height) - nativeDescent;
+			int lineAscent = Math.max(nativeAscent, ascent);
+			int lineDescent = Math.max(nativeDescent, descent);
+			boolean changed = lineAscent > nativeAscent || lineDescent > nativeDescent;
+			if (bounds.length == 1 && !changed) continue;
+			if (nativeLineBounds == null) {
+				nativeLineBounds = new NSRect[1];
+				lineMetrics = new FontMetrics[1];
+				lineBaselineOffsets = new int[1];
+			}
+			NSRect nativeRect = new NSRect();
+			nativeRect.x = rect.x;
+			nativeRect.y = rect.y;
+			nativeRect.width = rect.width;
+			nativeRect.height = rect.height;
+			nativeLineBounds[numberOfLines] = nativeRect;
+			lineMetricsChanged |= changed;
+			lineMetrics[numberOfLines] = FontMetrics.cocoa_new(lineAscent, lineDescent, 0.0, 0, lineAscent + lineDescent);
+			lineBaselineOffsets[numberOfLines] = lineAscent - nativeAscent;
+			rect.y += lineHeightDelta;
+			rect.height = lineAscent + lineDescent;
+			lineHeightDelta += rect.height - nativeRect.height;
 		}
 	}
+	if (nativeLineBounds != null && !lineMetricsChanged && numberOfLines > 0) {
+		// Preserve native rendering when the requested metrics do not enlarge any line.
+		bounds = nativeLineBounds;
+		nativeLineBounds = null;
+		lineBaselineOffsets = null;
+	}
 	if (numberOfLines == 0) {
+		// Empty text has no native glyphs to reposition.
+		nativeLineBounds = null;
+		lineMetrics = null;
+		lineBaselineOffsets = null;
 		Font font = this.font != null ? this.font : device.systemFont;
 		NSFont nsFont = font.handle;
 		bounds[0] = new NSRect();
 		bounds[0].height = Math.max(layoutManager.defaultLineHeightForFont(nsFont), ascent + descent);
+		if (adjustLineMetrics) {
+			int nativeAscent = (int)layoutManager.defaultBaselineOffsetForFont(nsFont);
+			int nativeDescent = (int)layoutManager.defaultLineHeightForFont(nsFont) - nativeAscent;
+			bounds[0].height = Math.max(nativeAscent, ascent) + Math.max(nativeDescent, descent);
+		}
 	}
 	C.free(rangePtr);
 	offsets[numberOfLines] = (int)textStorage.length();
@@ -481,7 +537,7 @@ public void draw(GC gc, int x, int y, int selectionStart, int selectionEnd, Colo
 		if (numberOfGlyphs > 0) {
 			range.location = 0;
 			range.length = numberOfGlyphs;
-			layoutManager.drawBackgroundForGlyphRange(range, pt);
+			drawGlyphRange(range, pt, true);
 		}
 		boolean hasSelection = selectionStart <= selectionEnd && selectionStart != -1 && selectionEnd != -1;
 		if (hasSelection || ((flags & SWT.LAST_LINE_SELECTION) != 0 && (flags & (SWT.FULL_SELECTION | SWT.DELIMITER_SELECTION)) != 0)) {
@@ -540,7 +596,7 @@ public void draw(GC gc, int x, int y, int selectionStart, int selectionEnd, Colo
 			if (fixedLineMetrics != null) ptGlyphs.y += fixedLineMetricsDy;
 			range.location = 0;
 			range.length = numberOfGlyphs;
-			layoutManager.drawGlyphsForGlyphRange(range, ptGlyphs);
+			drawGlyphRange(range, ptGlyphs, false);
 			if (!defaultFg) {
 				range.location = 0;
 				range.length = length;
@@ -574,7 +630,9 @@ public void draw(GC gc, int x, int y, int selectionStart, int selectionEnd, Colo
 								long pArray = layoutManager.rectArrayForCharacterRange(range, range, textContainer, rectCount);
 								NSRect rect = new NSRect();
 								gc.handle.saveGraphicsState();
-								double baseline = layoutManager.typesetter().baselineOffsetInLayoutManager(layoutManager, lineStart);
+								double baseline = nativeLineBounds != null
+										? lineMetrics[i].getDescent() + (i < lineBounds.length - 1 ? spacing : 0)
+										: layoutManager.typesetter().baselineOffsetInLayoutManager(layoutManager, lineStart);
 								double [] color = null;
 								if (style.underlineColor != null) color = style.underlineColor.handle;
 								if (color == null && style.foreground != null) color = style.foreground.handle;
@@ -687,22 +745,134 @@ public void draw(GC gc, int x, int y, int selectionStart, int selectionEnd, Colo
 	}
 }
 
-void fixRect(NSRect rect) {
-	double right = -1;
-	for (int j = 0; j < lineBounds.length; j++) {
-		NSRect line = lineBounds[j];
-		if (rect.y <= line.y && line.y <= rect.y + rect.height) {
-			right = Math.max(right, line.x + line.width);
+/*
+ * Cocoa still uses the natural font metrics after setAscent/setDescent. Keep
+ * its glyph coordinates, but translate each line to the requested baseline.
+ * The no-override and setFixedLineMetrics paths retain their native drawing.
+ */
+void drawGlyphRange(NSRange range, NSPoint origin, boolean background) {
+	if (nativeLineBounds == null) {
+		if (background) {
+			layoutManager.drawBackgroundForGlyphRange(range, origin);
+		} else {
+			layoutManager.drawGlyphsForGlyphRange(range, origin);
 		}
+		return;
+	}
+	if (background) {
+		drawAdjustedBackground(range, origin);
+		return;
+	}
+	if (lineBounds.length == 1) {
+		double nativeY = origin.y;
+		origin.y += lineBaselineOffsets[0];
+		try {
+			layoutManager.drawGlyphsForGlyphRange(range, origin);
+		} finally {
+			origin.y = nativeY;
+		}
+		return;
+	}
+	NSRange lineRange = new NSRange();
+	NSPoint lineOrigin = new NSPoint();
+	for (int i = 0; i < lineBounds.length; i++) {
+		lineRange.location = Math.max(range.location, lineOffsets[i]);
+		// The final lineOffsets entry is a UTF-16 length, not a glyph index.
+		long end = range.location + range.length;
+		if (i + 1 < lineBounds.length) end = Math.min(end, lineOffsets[i + 1]);
+		lineRange.length = end - lineRange.location;
+		if (lineRange.length <= 0) continue;
+		lineOrigin.x = origin.x;
+		lineOrigin.y = origin.y + lineBounds[i].y - nativeLineBounds[i].y + lineBaselineOffsets[i];
+		layoutManager.drawGlyphsForGlyphRange(lineRange, lineOrigin);
+	}
+}
+
+/* Style backgrounds and selection rectangles cover the adjusted line box. */
+void drawAdjustedBackground(NSRange glyphRange, NSPoint origin) {
+	for (int i = 0; i < stylesCount - 1; i++) {
+		TextStyle style = styles[i].style;
+		if (style == null || style.background == null || style.background.isDisposed()) continue;
+		NSRange characterRange = new NSRange();
+		characterRange.location = translateOffset(styles[i].start);
+		characterRange.length = translateOffset(styles[i + 1].start) - characterRange.location;
+		NSRange range = layoutManager.glyphRangeForCharacterRange(characterRange, 0);
+		long end = Math.min(range.location + range.length, glyphRange.location + glyphRange.length);
+		range.location = Math.max(range.location, glyphRange.location);
+		range.length = end - range.location;
+		if (range.length <= 0) continue;
+		long[] rectCount = new long[1];
+		long pArray = layoutManager.rectArrayForGlyphRange(range, range, textContainer, rectCount);
+		NSRect rect = new NSRect();
+		NSBezierPath path = NSBezierPath.bezierPath();
+		for (int j = 0; j < rectCount[0]; j++, pArray += NSRect.sizeof) {
+			OS.memmove(rect, pArray, NSRect.sizeof);
+			fixRect(rect);
+			rect.x += origin.x;
+			rect.y += origin.y;
+			path.appendBezierPathWithRect(rect);
+		}
+		double[] color = style.background.handle;
+		// Match the opaque NSBackgroundColorAttributeName used by computeRuns().
+		NSColor.colorWithDeviceRed(color[0], color[1], color[2], 1).setFill();
+		path.fill();
+	}
+}
+
+/* First line whose top is at or below y in the native coordinate system. */
+int findLineAtOrAfter(NSRect[] bounds, double y) {
+	int low = 0, high = bounds.length;
+	while (low < high) {
+		int mid = low + (high - low) / 2;
+		if (bounds[mid].y < y) {
+			low = mid + 1;
+		} else {
+			high = mid;
+		}
+	}
+	return low;
+}
+
+void fixRect(NSRect rect) {
+	NSRect[] bounds = nativeLineBounds != null ? nativeLineBounds : lineBounds;
+	int firstLine = findLineAtOrAfter(bounds, rect.y);
+	double bottom = rect.y + rect.height;
+	double right = -1;
+	// Backgrounds can produce one rectangle per line. Do not rescan all lines
+	// for every rectangle; only inspect the lines that it actually overlaps.
+	for (int j = firstLine; j < bounds.length && bounds[j].y <= bottom; j++) {
+		NSRect line = bounds[j];
+		right = Math.max(right, line.x + line.width);
 	}
 	if (right != -1 && rect.x + rect.width > right) {
 		rect.width = right - rect.x;
+	}
+	if (nativeLineBounds != null) {
+		int i = firstLine;
+		if (i == bounds.length || bounds[i].y > rect.y) i--;
+		if (i >= 0) {
+			NSRect line = bounds[i];
+			if (rect.y >= line.y && rect.y < line.y + line.height) {
+				// Cocoa can merge rectangles across multiple lines. Map each edge
+				// using its own line, excluding a line that starts at the bottom.
+				int lastLine = Math.max(i, findLineAtOrAfter(bounds, bottom) - 1);
+				NSRect lastNativeLine = bounds[lastLine];
+				double adjustedTop = rect.y + lineBounds[i].y - line.y;
+				double adjustedBottom = bottom + lineBounds[lastLine].y + lineBounds[lastLine].height
+						- lastNativeLine.y - lastNativeLine.height;
+				rect.y = adjustedTop;
+				rect.height = adjustedBottom - adjustedTop;
+			}
+		}
 	}
 }
 
 void freeRuns() {
 	lineBounds = null;
 	lineOffsets = null;
+	nativeLineBounds = null;
+	lineMetrics = null;
+	lineBaselineOffsets = null;
 	if (!hasAttachmentCells) return;
 	hasAttachmentCells = false;
 	for (int i = 0; i < stylesCount - 1; i++) {
@@ -775,9 +945,11 @@ public Rectangle getBounds() {
 		NSRect rect = layoutManager.usedRectForTextContainer(textContainer);
 		if (wrapWidth != -1) rect.width = wrapWidth;
 		if (text.length() == 0) {
-			Font font = this.font != null ? this.font : device.systemFont;
-			NSFont nsFont = font.handle;
-			rect.height = layoutManager.defaultLineHeightForFont(nsFont);
+			rect.height = lineBounds[0].height;
+		}
+		if (nativeLineBounds != null) {
+			NSRect lastLine = lineBounds[lineBounds.length - 1];
+			rect.height = lastLine.y + lastLine.height;
 		}
 		if (fixedLineMetrics != null) rect.height = fixedLineMetrics.height;
 		rect.height = Math.max(rect.height, ascent + descent) + spacing;
@@ -1071,6 +1243,7 @@ public FontMetrics getLineMetrics (int lineIndex) {
 		int lineCount = getLineCount();
 		if (!(0 <= lineIndex && lineIndex < lineCount)) SWT.error(SWT.ERROR_INVALID_RANGE);
 		if (fixedLineMetrics != null) return fixedLineMetrics.makeCopy();
+		if (lineMetrics != null) return lineMetrics[lineIndex].makeCopy();
 		int length = text.length();
 		if (length == 0) {
 			Font font = this.font != null ? this.font : device.systemFont;
@@ -1154,7 +1327,14 @@ public Point getLocation(int offset, boolean trailing) {
 					point.x += bounds.width;
 				}
 			}
-			return new Point((int)point.x, (int)rect.y + getVerticalIndent());
+			int lineY = (int)rect.y;
+			if (nativeLineBounds != null) {
+				int line = findLineAtOrAfter(nativeLineBounds, rect.y);
+				if (line < nativeLineBounds.length && rect.y == nativeLineBounds[line].y) {
+					lineY = (int)lineBounds[line].y;
+				}
+			}
+			return new Point((int)point.x, lineY + getVerticalIndent());
 		}
 	} finally {
 		if (pool != null) pool.release();
@@ -1323,6 +1503,13 @@ public int getOffset(int x, int y, int[] trailing) {
 		NSPoint pt = new NSPoint();
 		pt.x = x;
 		pt.y =  y - getVerticalIndent();
+		if (nativeLineBounds != null) {
+			int line = findLineAtOrAfter(lineBounds, pt.y);
+			if (line == lineBounds.length || lineBounds[line].y > pt.y) line--;
+			line = Math.max(0, line);
+			NSRect nativeLine = nativeLineBounds[line];
+			pt.y = nativeLine.y + Math.max(0, Math.min(pt.y - lineBounds[line].y, nativeLine.height - 1));
+		}
 		double[] partialFraction = new double[1];
 		long glyphIndex = layoutManager.glyphIndexForPoint(pt, textContainer, partialFraction);
 		long charOffset = layoutManager.characterIndexForGlyphAtIndex(glyphIndex);
@@ -1824,12 +2011,17 @@ public void setDescent (int descent) {
  * @since 3.125
  */
 public void setFixedLineMetrics (FontMetrics metrics) {
-	if (metrics == null) {
-		fixedLineMetrics = null;
-		return;
+	checkLayout();
+	if (fixedLineMetrics == metrics || (fixedLineMetrics != null && fixedLineMetrics.equals(metrics))) return;
+	NSAutoreleasePool pool = null;
+	if (!NSThread.isMainThread()) pool = (NSAutoreleasePool) new NSAutoreleasePool().alloc().init();
+	try {
+		// Fixed and explicit metrics use different cached baseline translations.
+		freeRuns();
+		fixedLineMetrics = metrics != null ? metrics.makeCopy() : null;
+	} finally {
+		if (pool != null) pool.release();
 	}
-
-	fixedLineMetrics = metrics.makeCopy();
 }
 
 /**
