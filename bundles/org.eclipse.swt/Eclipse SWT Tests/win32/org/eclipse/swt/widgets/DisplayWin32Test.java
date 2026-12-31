@@ -139,4 +139,22 @@ class DisplayWin32Test {
 		assertEquals(display.getPrimaryMonitor().getZoom(), gc.getGCData().nativeZoom);
 	}
 
+	// https://github.com/eclipse-platform/eclipse.platform.swt/issues/4072
+	@Test
+	public void emptyAppName_doesNotSetAppUserModelID() {
+		final int STARTF_TITLEISAPPID = 0x1000;
+		String originalAppName = Display.getAppName();
+		Display.setAppName("");
+		try {
+			Display.getDefault();
+			// A restarted process inherits the startup info and may crash on an empty ID in it
+			STARTUPINFO startupInfo = new STARTUPINFO();
+			startupInfo.cb = STARTUPINFO.sizeof;
+			OS.GetStartupInfo(startupInfo);
+			assertEquals(0, startupInfo.dwFlags & STARTF_TITLEISAPPID, "empty app name was set as app user model ID");
+		} finally {
+			Display.setAppName(originalAppName);
+		}
+	}
+
 }
