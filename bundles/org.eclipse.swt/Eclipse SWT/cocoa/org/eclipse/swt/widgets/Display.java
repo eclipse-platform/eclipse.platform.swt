@@ -5531,6 +5531,21 @@ public void update () {
 	}
 }
 
+/**
+ * Flushes pending CoreAnimation transactions so closed windows disappear
+ * immediately even if blocking work follows on the UI thread without calling
+ * {@link #readAndDispatch()}. Skipped while the display is being disposed
+ * because flushing can trigger synchronous Paint events on other open shells
+ * whose resources may already have been freed by a Dispose listener.
+ */
+void flushCATransaction () {
+	if (disposing || isDisposed ()) return;
+	long caTransaction = OS.objc_lookUpClass ("CATransaction");
+	if (caTransaction != 0) {
+		OS.objc_msgSend (caTransaction, OS.sel_registerName ("flush"));
+	}
+}
+
 void updateDefaultButton () {
 	timerExec(hasDefaultButton() ? DEFAULT_BUTTON_INTERVAL : -1, defaultButtonTimer);
 }

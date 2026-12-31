@@ -810,6 +810,16 @@ void destroyWidget () {
 			application.endSheet(window, 0);
 		}
 		window.close();
+		boolean parentDisposing = false;
+		for (Composite ancestor = parent; ancestor != null; ancestor = ancestor.parent) {
+			if ((ancestor.state & DISPOSE_SENT) != 0) {
+				parentDisposing = true;
+				break;
+			}
+		}
+		if (!parentDisposing) {
+			display.flushCATransaction();
+		}
 	} else if (view != null) {
 		view.removeFromSuperview();
 	}

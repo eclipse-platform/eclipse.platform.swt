@@ -253,6 +253,7 @@ public int open () {
 		userResponse = handleResponse(bits, response);
 	}
 	display.setModalDialog(null);
+	display.flushCATransaction();
 	if (delegate != null) delegate.release();
 	if (jniRef != 0) OS.DeleteGlobalRef(jniRef);
 	alert.release();

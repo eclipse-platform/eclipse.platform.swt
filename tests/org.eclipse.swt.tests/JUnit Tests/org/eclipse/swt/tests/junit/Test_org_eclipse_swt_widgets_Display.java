@@ -1742,5 +1742,27 @@ public void test_isSystemDarkTheme() {
 		System.out.println("org.eclipse.swt.widgets.Display.isSystemDarkTheme(): " + isDarkTheme);
 	}
 }
+@Test
+public void test_dispose_withTwoOpenShellsAndPendingRedrawDoesNotPaintAfterDispose() {
+	Display separateDisplay = new Display();
+	Image image = new Image(separateDisplay, 10, 10);
+	try {
+		Shell firstShell = new Shell(separateDisplay);
+		Shell secondShell = new Shell(separateDisplay);
+		firstShell.setSize(200, 200);
+		secondShell.setSize(200, 200);
+		secondShell.addPaintListener(e -> e.gc.drawImage(image, 0, 0));
+		separateDisplay.addListener(SWT.Dispose, e -> { if (e != null) image.dispose(); });
 
+		firstShell.open();
+		secondShell.open();
+		while (separateDisplay.readAndDispatch()) {}
+
+		secondShell.redraw();
+		separateDisplay.dispose();
+	} finally {
+		if (!image.isDisposed()) image.dispose();
+		if (!separateDisplay.isDisposed()) separateDisplay.dispose();
+	}
+}
 }
