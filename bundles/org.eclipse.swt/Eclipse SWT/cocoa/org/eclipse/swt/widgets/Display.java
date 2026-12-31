@@ -4797,7 +4797,7 @@ static NSString getApplicationName() {
 	int pid = OS.getpid ();
 	long ptr = C.getenv (ascii ("APP_NAME_" + pid));
 	if (ptr != 0) name = NSString.stringWithUTF8String(ptr);
-	if (name == null && APP_NAME != null) name = NSString.stringWith(APP_NAME);
+	if (name == null && APP_NAME != null && !APP_NAME.isEmpty ()) name = NSString.stringWith(APP_NAME);
 	if (name == null) {
 		id value = NSBundle.mainBundle().objectForInfoDictionaryKey(NSString.stringWith("CFBundleName"));
 		if (value != null) {
@@ -4845,7 +4845,7 @@ public static String getAppVersion () {
  * depending on the platform and tools being used.
  * Accessibility tools could ask for the application
  * name. On Windows, if the application name is set
- * to any value other than "SWT" (case insensitive),
+ * to any non-empty value other than "SWT" (case insensitive),
  * it is used to set the application user model ID
  * which is used by the OS for taskbar grouping.
  * </p>

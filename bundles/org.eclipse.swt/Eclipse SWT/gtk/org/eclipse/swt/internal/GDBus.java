@@ -136,7 +136,7 @@ public class GDBus {
 	 * -name) to the session name.
 	 *
 	 * @param methods GDBus methods that we should handle.
-	 * @param appName appName to append to GDBus object name if not null
+	 * @param appName appName to append to GDBus object name if neither null nor empty
 	 */
 	public static void init (GDBusMethod[] methods, String appName) {
 		String serviceName = DBUS_SERVICE_NAME;
@@ -151,7 +151,7 @@ public class GDBus {
 			return;
 		}
 
-		if (appName != null) {
+		if (appName != null && !appName.isEmpty()) {
 			// GDBus allows alphanumeric characters, underscores and hyphens.
 			// https://gitlab.gnome.org/GNOME/glib/blob/master/gio/gdbusutils.c
 			// Replace invalid GDBus characters with hyphens.
