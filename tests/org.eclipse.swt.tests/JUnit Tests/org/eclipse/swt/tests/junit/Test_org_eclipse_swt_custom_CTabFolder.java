@@ -51,6 +51,7 @@ import org.eclipse.swt.graphics.FontData;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.ImageGcDrawer;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
@@ -1851,6 +1852,170 @@ public void test_resizeWrappingTopRight_laterUpdateSendsNoResize() {
 	processEvents();
 
 	assertEquals(List.of(), reportedClientAreas, "an update after the resize must not report the client area again");
+}
+
+@Test
+public void test_minMaxImages_getterSetter() {
+	Image max = createButtonTestImage();
+	Image min = createButtonTestImage();
+	Image restore = createButtonTestImage();
+	try {
+		assertNull(ctabFolder.getMaximizeImage());
+		assertNull(ctabFolder.getMinimizeImage());
+		assertNull(ctabFolder.getRestoreImage());
+		ctabFolder.setMaximizeImage(max);
+		ctabFolder.setMinimizeImage(min);
+		ctabFolder.setRestoreImage(restore);
+		assertEquals(max, ctabFolder.getMaximizeImage());
+		assertEquals(min, ctabFolder.getMinimizeImage());
+		assertEquals(restore, ctabFolder.getRestoreImage());
+		ctabFolder.setMaximizeImage(null);
+		ctabFolder.setMinimizeImage(null);
+		ctabFolder.setRestoreImage(null);
+		assertNull(ctabFolder.getMaximizeImage());
+		assertNull(ctabFolder.getMinimizeImage());
+		assertNull(ctabFolder.getRestoreImage());
+	} finally {
+		max.dispose();
+		min.dispose();
+		restore.dispose();
+	}
+}
+
+@Test
+public void test_minMaxImages_shownOnButtons() {
+	Image max = createButtonTestImage();
+	Image min = createButtonTestImage();
+	Image restore = createButtonTestImage();
+	try {
+		ctabFolder.setMinimizeVisible(true);
+		ctabFolder.setMaximizeVisible(true);
+		ctabFolder.setMaximizeImage(max);
+		ctabFolder.setMinimizeImage(min);
+		ctabFolder.setRestoreImage(restore);
+		assertEquals(min, getMinMaxItems()[0].getImage());
+		assertEquals(max, getMinMaxItems()[1].getImage());
+
+		ctabFolder.setMaximized(true);
+		assertEquals(min, getMinMaxItems()[0].getImage());
+		assertEquals(restore, getMinMaxItems()[1].getImage());
+
+		ctabFolder.setMinimized(true);
+		assertEquals(restore, getMinMaxItems()[0].getImage());
+		assertEquals(max, getMinMaxItems()[1].getImage());
+
+		ctabFolder.setMinimized(false);
+		assertEquals(min, getMinMaxItems()[0].getImage());
+		assertEquals(max, getMinMaxItems()[1].getImage());
+	} finally {
+		max.dispose();
+		min.dispose();
+		restore.dispose();
+	}
+}
+
+@Test
+public void test_minMaxImages_setBeforeButtonsAreVisible() {
+	Image max = createButtonTestImage();
+	Image min = createButtonTestImage();
+	try {
+		ctabFolder.setMaximizeImage(max);
+		ctabFolder.setMinimizeImage(min);
+		ctabFolder.setMinimizeVisible(true);
+		ctabFolder.setMaximizeVisible(true);
+		assertEquals(min, getMinMaxItems()[0].getImage());
+		assertEquals(max, getMinMaxItems()[1].getImage());
+	} finally {
+		max.dispose();
+		min.dispose();
+	}
+}
+
+@Test
+public void test_minMaxImages_nullFallsBackToDrawnImage() {
+	Image max = createButtonTestImage();
+	Image restore = createButtonTestImage();
+	try {
+		ctabFolder.setMaximizeVisible(true);
+		ctabFolder.setMaximizeImage(max);
+		ctabFolder.setRestoreImage(restore);
+		ctabFolder.setMaximizeImage(null);
+		Image drawn = getMinMaxItems()[0].getImage();
+		assertNotNull(drawn);
+		assertFalse(drawn.isDisposed());
+		assertNotEquals(max, drawn);
+
+		ctabFolder.setMaximized(true);
+		assertEquals(restore, getMinMaxItems()[0].getImage());
+		ctabFolder.setRestoreImage(null);
+		Image drawnRestore = getMinMaxItems()[0].getImage();
+		assertNotNull(drawnRestore);
+		assertFalse(drawnRestore.isDisposed());
+		assertNotEquals(restore, drawnRestore);
+	} finally {
+		max.dispose();
+		restore.dispose();
+	}
+}
+
+@Test
+public void test_minMaxImages_disposedImageThrows() {
+	Image image = createButtonTestImage();
+	image.dispose();
+	assertThrows(IllegalArgumentException.class, () -> ctabFolder.setMaximizeImage(image));
+	assertThrows(IllegalArgumentException.class, () -> ctabFolder.setMinimizeImage(image));
+	assertThrows(IllegalArgumentException.class, () -> ctabFolder.setRestoreImage(image));
+	assertNull(ctabFolder.getMaximizeImage());
+	assertNull(ctabFolder.getMinimizeImage());
+	assertNull(ctabFolder.getRestoreImage());
+}
+
+@Test
+public void test_minMaxImages_notDisposedByFolder() {
+	Image max = createButtonTestImage();
+	Image min = createButtonTestImage();
+	Image restore = createButtonTestImage();
+	try {
+		CTabFolder folder = new CTabFolder(shell, SWT.NONE);
+		folder.setMinimizeVisible(true);
+		folder.setMaximizeVisible(true);
+		folder.setMaximizeImage(max);
+		folder.setMinimizeImage(min);
+		folder.setRestoreImage(restore);
+		processEvents();
+		folder.setMaximized(true);
+		folder.setMinimized(true);
+		folder.setForeground(shell.getDisplay().getSystemColor(SWT.COLOR_RED));
+		folder.setMaximizeImage(null);
+		folder.setMinimizeVisible(false);
+		processEvents();
+		folder.dispose();
+		assertFalse(max.isDisposed());
+		assertFalse(min.isDisposed());
+		assertFalse(restore.isDisposed());
+	} finally {
+		max.dispose();
+		min.dispose();
+		restore.dispose();
+	}
+}
+
+private Image createButtonTestImage() {
+	return new Image(shell.getDisplay(), (ImageGcDrawer) (gc, width, height) -> gc.fillRectangle(0, 0, width, height), 16, 16);
+}
+
+/** Returns the minimize and maximize items, minimize first, of the folder's min/max tool bar. */
+private ToolItem[] getMinMaxItems() {
+	processEvents();
+	List<String> toolTips = List.of(SWT.getMessage("SWT_Minimize"), SWT.getMessage("SWT_Maximize"), SWT.getMessage("SWT_Restore"));
+	for (Control child : ctabFolder.getChildren()) {
+		if (child instanceof ToolBar toolBar && toolBar.getItemCount() > 0
+				&& toolTips.contains(toolBar.getItem(0).getToolTipText())) {
+			return toolBar.getItems();
+		}
+	}
+	fail("min/max tool bar not found");
+	return null;
 }
 
 private void layOutShell(int width, int height) {

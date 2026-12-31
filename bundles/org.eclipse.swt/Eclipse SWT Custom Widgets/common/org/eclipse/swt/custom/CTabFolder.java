@@ -214,6 +214,9 @@ public class CTabFolder extends Composite {
 	ToolItem minItem;
 	Image maxImage;
 	Image minImage;
+	Image maximizeImage;
+	Image minimizeImage;
+	Image restoreImage;
 	boolean hoverTb;
 	Rectangle hoverRect = new Rectangle(0,0,0,0);
 	boolean hovering;
@@ -1746,6 +1749,10 @@ void onDispose(Event event) {
 	if (minImage != null) minImage.dispose();
 	minImage = null;
 
+	maximizeImage = null;
+	minimizeImage = null;
+	restoreImage = null;
+
 	if (chevronImage != null) chevronImage.dispose();
 	chevronImage = null;
 
@@ -2551,7 +2558,6 @@ public void setBorderVisible(boolean show) {
  */
 void updateButtons() {
 	// max button
-	Display display = getDisplay();
 	if (showMax) {
 		if (minMaxTb == null) {
 			minMaxTb = new ToolBar(this, SWT.FLAT);
@@ -2560,10 +2566,7 @@ void updateButtons() {
 		}
 		if (maxItem == null) {
 			maxItem = new ToolItem(minMaxTb, SWT.PUSH);
-			if (maxImage == null) {
-				maxImage = createButtonImage(display, CTabFolderRenderer.PART_MAX_BUTTON);
-			}
-			maxItem.setImage(maxImage);
+			updateMaxImage();
 			maxItem.setToolTipText(maximized ? SWT.getMessage("SWT_Restore") : SWT.getMessage("SWT_Maximize")); //$NON-NLS-1$ //$NON-NLS-2$
 			maxItem.addListener(SWT.Selection, listener);
 		}
@@ -2583,10 +2586,7 @@ void updateButtons() {
 		}
 		if (minItem == null) {
 			minItem = new ToolItem(minMaxTb, SWT.PUSH, 0);
-			if (minImage == null) {
-				minImage = createButtonImage(display, CTabFolderRenderer.PART_MIN_BUTTON);
-			}
-			minItem.setImage(minImage);
+			updateMinImage();
 			minItem.setToolTipText(minimized ? SWT.getMessage("SWT_Restore") : SWT.getMessage("SWT_Minimize")); //$NON-NLS-1$ //$NON-NLS-2$
 			minItem.addListener(SWT.Selection, listener);
 		}
@@ -3140,9 +3140,7 @@ public void setMaximized(boolean maximize) {
 	if (maximize && this.minimized) setMinimized(false);
 	this.maximized = maximize;
 	if (minMaxTb != null && maxItem != null) {
-		if (maxImage != null) maxImage.dispose();
-		maxImage = createButtonImage(getDisplay(), CTabFolderRenderer.PART_MAX_BUTTON);
-		maxItem.setImage(maxImage);
+		updateMaxImage();
 		maxItem.setToolTipText(maximized ? SWT.getMessage("SWT_Restore") : SWT.getMessage("SWT_Maximize")); //$NON-NLS-1$ //$NON-NLS-2$
 	}
 }
@@ -3184,9 +3182,7 @@ public void setMinimized(boolean minimize) {
 	if (minimize && this.maximized) setMaximized(false);
 	this.minimized = minimize;
 	if (minMaxTb != null && minItem != null) {
-		if (minImage != null) minImage.dispose();
-		minImage = createButtonImage(getDisplay(), CTabFolderRenderer.PART_MIN_BUTTON);
-		minItem.setImage(minImage);
+		updateMinImage();
 		minItem.setToolTipText(minimized ? SWT.getMessage("SWT_Restore") : SWT.getMessage("SWT_Minimize")); //$NON-NLS-1$ //$NON-NLS-2$
 	}
 }
@@ -4432,23 +4428,168 @@ public boolean getHighlightEnabled() {
 	return highlightEnabled;
 }
 /**
- * Update the cached minimize button image when color is changed.
+ * Shows the caller's minimize or restore image on the minimize button, or a drawn one if none is set.
  */
 private void updateMinImage() {
-	if (showMin && minMaxTb != null && minItem != null)	{
-		if (minImage != null) minImage.dispose();
-		minImage = createButtonImage(getDisplay(), CTabFolderRenderer.PART_MIN_BUTTON);
-		minItem.setImage(minImage);
+	if (minItem == null) return;
+	if (minImage != null) minImage.dispose();
+	minImage = null;
+	Image image = minimized ? restoreImage : minimizeImage;
+	if (image == null) {
+		image = minImage = createButtonImage(getDisplay(), CTabFolderRenderer.PART_MIN_BUTTON);
 	}
+	minItem.setImage(image);
 }
 /**
- * Update the cached maximize button image when color is changed.
+ * Shows the caller's maximize or restore image on the maximize button, or a drawn one if none is set.
  */
 private void updateMaxImage() {
-	if (showMax && minMaxTb != null && maxItem != null)	{
-		if (maxImage != null) maxImage.dispose();
-		maxImage = createButtonImage(getDisplay(), CTabFolderRenderer.PART_MAX_BUTTON);
-		maxItem.setImage(maxImage);
+	if (maxItem == null) return;
+	if (maxImage != null) maxImage.dispose();
+	maxImage = null;
+	Image image = maximized ? restoreImage : maximizeImage;
+	if (image == null) {
+		image = maxImage = createButtonImage(getDisplay(), CTabFolderRenderer.PART_MAX_BUTTON);
 	}
+	maxItem.setImage(image);
+}
+private static void checkImage(Image image) {
+	if (image != null && image.isDisposed()) SWT.error(SWT.ERROR_INVALID_ARGUMENT);
+}
+/**
+ * Returns the image shown on the maximize button while the receiver is not maximized,
+ * or <code>null</code> if the button draws its default image.
+ *
+ * @return the maximize image or <code>null</code>
+ *
+ * @exception SWTException <ul>
+ *    <li>ERROR_WIDGET_DISPOSED - if the receiver has been disposed</li>
+ *    <li>ERROR_THREAD_INVALID_ACCESS - if not called from the thread that created the receiver</li>
+ * </ul>
+ *
+ * @see #setMaximizeImage(Image)
+ * @since 3.137
+ */
+public Image getMaximizeImage() {
+	checkWidget();
+	return maximizeImage;
+}
+/**
+ * Sets the image shown on the maximize button while the receiver is not maximized.
+ * A value of <code>null</code> restores the default drawn image.
+ * The receiver does not dispose the image.
+ *
+ * @param image the new image or <code>null</code>
+ *
+ * @exception IllegalArgumentException <ul>
+ *    <li>ERROR_INVALID_ARGUMENT - if the image has been disposed</li>
+ * </ul>
+ * @exception SWTException <ul>
+ *    <li>ERROR_WIDGET_DISPOSED - if the receiver has been disposed</li>
+ *    <li>ERROR_THREAD_INVALID_ACCESS - if not called from the thread that created the receiver</li>
+ * </ul>
+ *
+ * @see #setRestoreImage(Image)
+ * @since 3.137
+ */
+public void setMaximizeImage(Image image) {
+	checkWidget();
+	checkImage(image);
+	if (maximizeImage == image) return;
+	maximizeImage = image;
+	updateMaxImage();
+	updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
+}
+/**
+ * Returns the image shown on the minimize button while the receiver is not minimized,
+ * or <code>null</code> if the button draws its default image.
+ *
+ * @return the minimize image or <code>null</code>
+ *
+ * @exception SWTException <ul>
+ *    <li>ERROR_WIDGET_DISPOSED - if the receiver has been disposed</li>
+ *    <li>ERROR_THREAD_INVALID_ACCESS - if not called from the thread that created the receiver</li>
+ * </ul>
+ *
+ * @see #setMinimizeImage(Image)
+ * @since 3.137
+ */
+public Image getMinimizeImage() {
+	checkWidget();
+	return minimizeImage;
+}
+/**
+ * Sets the image shown on the minimize button while the receiver is not minimized.
+ * A value of <code>null</code> restores the default drawn image.
+ * The receiver does not dispose the image.
+ *
+ * @param image the new image or <code>null</code>
+ *
+ * @exception IllegalArgumentException <ul>
+ *    <li>ERROR_INVALID_ARGUMENT - if the image has been disposed</li>
+ * </ul>
+ * @exception SWTException <ul>
+ *    <li>ERROR_WIDGET_DISPOSED - if the receiver has been disposed</li>
+ *    <li>ERROR_THREAD_INVALID_ACCESS - if not called from the thread that created the receiver</li>
+ * </ul>
+ *
+ * @see #setRestoreImage(Image)
+ * @since 3.137
+ */
+public void setMinimizeImage(Image image) {
+	checkWidget();
+	checkImage(image);
+	if (minimizeImage == image) return;
+	minimizeImage = image;
+	updateMinImage();
+	updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
+}
+/**
+ * Returns the image shown on the maximize button while the receiver is maximized
+ * and on the minimize button while it is minimized, or <code>null</code> if the
+ * buttons draw their default image.
+ *
+ * @return the restore image or <code>null</code>
+ *
+ * @exception SWTException <ul>
+ *    <li>ERROR_WIDGET_DISPOSED - if the receiver has been disposed</li>
+ *    <li>ERROR_THREAD_INVALID_ACCESS - if not called from the thread that created the receiver</li>
+ * </ul>
+ *
+ * @see #setRestoreImage(Image)
+ * @since 3.137
+ */
+public Image getRestoreImage() {
+	checkWidget();
+	return restoreImage;
+}
+/**
+ * Sets the image shown on the maximize button while the receiver is maximized
+ * and on the minimize button while it is minimized.
+ * A value of <code>null</code> restores the default drawn image.
+ * The receiver does not dispose the image.
+ *
+ * @param image the new image or <code>null</code>
+ *
+ * @exception IllegalArgumentException <ul>
+ *    <li>ERROR_INVALID_ARGUMENT - if the image has been disposed</li>
+ * </ul>
+ * @exception SWTException <ul>
+ *    <li>ERROR_WIDGET_DISPOSED - if the receiver has been disposed</li>
+ *    <li>ERROR_THREAD_INVALID_ACCESS - if not called from the thread that created the receiver</li>
+ * </ul>
+ *
+ * @see #setMaximizeImage(Image)
+ * @see #setMinimizeImage(Image)
+ * @since 3.137
+ */
+public void setRestoreImage(Image image) {
+	checkWidget();
+	checkImage(image);
+	if (restoreImage == image) return;
+	restoreImage = image;
+	updateMaxImage();
+	updateMinImage();
+	updateFolder(UPDATE_TAB_HEIGHT | REDRAW);
 }
 }
