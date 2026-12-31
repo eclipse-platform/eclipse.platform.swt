@@ -694,6 +694,39 @@ public void test_setBoundsLorg_eclipse_swt_graphics_Rectangle() {
 	control.setBounds(new Rectangle(10, 20, 30, 40));
 }
 @Test
+public void test_setBounds_zeroSizeKeepsLocation() {
+	control.setBounds(10, 20, 30, 40);
+	control.setBounds(120, 10, 0, 0);
+	assertEquals(new Point(120, 10), control.getLocation());
+	assertEquals(new Point(120, 10), getLocation(control.getBounds()));
+
+	List<Event> moves = new ArrayList<>();
+	control.addListener(SWT.Move, moves::add);
+	control.setBounds(120, 10, 0, 0);
+	assertEquals(List.of(), moves, "the same bounds again move the control");
+
+	control.setLocation(130, 15);
+	assertEquals(new Point(130, 15), control.getLocation());
+	assertEquals(1, moves.size(), "number of Move events");
+}
+@Test
+public void test_setVisible_falseKeepsBounds() {
+	control.setBounds(10, 20, 30, 40);
+	Rectangle bounds = control.getBounds();
+	control.setVisible(false);
+	assertEquals(bounds, control.getBounds());
+
+	control.setBounds(20, 30, 40, 50);
+	Rectangle newBounds = control.getBounds();
+	assertEquals(new Point(20, 30), getLocation(newBounds));
+	control.setLocation(25, 35);
+	assertEquals(new Point(25, 35), control.getLocation());
+	assertEquals(new Point(newBounds.width, newBounds.height), control.getSize());
+}
+private static Point getLocation(Rectangle bounds) {
+	return new Point(bounds.x, bounds.y);
+}
+@Test
 public void test_setCaptureZ() {
 	control.setCapture(true);
 
