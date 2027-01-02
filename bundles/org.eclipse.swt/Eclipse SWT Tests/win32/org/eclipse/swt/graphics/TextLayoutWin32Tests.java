@@ -23,6 +23,7 @@ import java.util.List;
 
 import org.eclipse.swt.*;
 import org.eclipse.swt.internal.*;
+import org.eclipse.swt.internal.win32.*;
 import org.eclipse.swt.widgets.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.*;
@@ -117,6 +118,114 @@ class TextLayoutWin32Tests {
 		// Stops continue at the width of the last interval: 10, 20, 30 and 10, 25, 40, 55
 		assertEquals(30, mergedTabsEnd(display, font, new int[] { 10 }, 3), "zoom " + zoom + "%");
 		assertEquals(55, mergedTabsEnd(display, font, new int[] { 10, 25 }, 4), "zoom " + zoom + "%");
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 100, 125, 150, 175, 200, 225, 250 })
+	public void testLineIsNotSmallerThanFont(int zoom) {
+		Display display = Display.getDefault();
+		assumeTrue(isFontInstalled(display, MONOSPACED_FONT), MONOSPACED_FONT + " is not installed");
+
+		List<String> violations = new ArrayList<>();
+		for (int fontHeight = 6; fontHeight <= 30; fontHeight++) {
+			Font font = Font.win32_new(new Font(display, MONOSPACED_FONT, fontHeight, SWT.NORMAL), zoom);
+			int lineHeight = DPIUtil.pointToPixel(lineHeight(display, font, null), zoom);
+			int glyphHeight = fontHeightInPixels(display, font, zoom);
+			if (lineHeight < glyphHeight) {
+				violations.add(fontHeight + "pt: line " + lineHeight + "px, font " + glyphHeight + "px");
+			}
+		}
+		assertTrue(violations.isEmpty(), "Glyphs are cut off at zoom " + zoom + "%: " + violations);
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 100, 125, 150, 175, 200, 225, 250 })
+	public void testFixedLineMetricsKeepLineHeight(int zoom) {
+		Display display = Display.getDefault();
+		assumeTrue(isFontInstalled(display, MONOSPACED_FONT), MONOSPACED_FONT + " is not installed");
+
+		for (int fontHeight = 6; fontHeight <= 30; fontHeight++) {
+			Font font = Font.win32_new(new Font(display, MONOSPACED_FONT, fontHeight, SWT.NORMAL), zoom);
+			TextLayout layout = new TextLayout(display);
+			layout.setFont(font);
+			layout.setText(text);
+			FontMetrics metrics = layout.getLineMetrics(0);
+			int height = layout.getBounds().height;
+			layout.dispose();
+			assertEquals(height, lineHeight(display, font, metrics), fontHeight + "pt at zoom " + zoom + "%");
+		}
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = { 100, 125, 150, 175, 200, 225, 250 })
+	public void testUnderlineIsNotCoveredByNextLine(int zoom) {
+		Display display = Display.getDefault();
+		assumeTrue(isFontInstalled(display, MONOSPACED_FONT), MONOSPACED_FONT + " is not installed");
+
+		int lines = 8;
+		List<String> violations = new ArrayList<>();
+		for (int fontHeight = 6; fontHeight <= 16; fontHeight++) {
+			Font font = Font.win32_new(new Font(display, MONOSPACED_FONT, fontHeight, SWT.NORMAL), zoom);
+			TextLayout layout = new TextLayout(display);
+			layout.setFont(font);
+			layout.setText("aaaa");
+			TextStyle style = new TextStyle(font, null, null);
+			style.underline = true;
+			layout.setStyle(style, 0, 3);
+			Rectangle bounds = layout.getBounds();
+			// Paint like StyledText: line by line, each one filling its background first
+			Image image = new Image(display, (gc, width, height) -> {
+				for (int line = 0; line < lines; line++) {
+					gc.fillRectangle(0, line * bounds.height, width, bounds.height);
+					layout.draw(gc, 0, line * bounds.height);
+				}
+			}, bounds.width, lines * bounds.height);
+			int underlines = countUnderlines(image.getImageData(zoom), DPIUtil.pointToPixel(bounds.width, zoom) * 3 / 4);
+			if (underlines != lines) violations.add(fontHeight + "pt: " + underlines + " of " + lines);
+			image.dispose();
+			layout.dispose();
+		}
+		assertTrue(violations.isEmpty(), "Missing underlines at zoom " + zoom + "%: " + violations);
+	}
+
+	/** Counts the groups of adjacent pixel rows that contain a dark run of at least the given length. */
+	private static int countUnderlines(ImageData data, int minLength) {
+		int count = 0;
+		boolean previous = false;
+		for (int y = 0; y < data.height; y++) {
+			int run = 0, longest = 0;
+			for (int x = 0; x < data.width; x++) {
+				RGB rgb = data.palette.getRGB(data.getPixel(x, y));
+				run = rgb.red + rgb.green + rgb.blue < 3 * 128 ? run + 1 : 0;
+				longest = Math.max(longest, run);
+			}
+			boolean underline = longest >= minLength;
+			if (underline && !previous) count++;
+			previous = underline;
+		}
+		return count;
+	}
+
+	private static int lineHeight(Display display, Font font, FontMetrics fixedMetrics) {
+		TextLayout layout = new TextLayout(display);
+		try {
+			layout.setFont(font);
+			layout.setFixedLineMetrics(fixedMetrics);
+			layout.setText(text);
+			return layout.getBounds().height;
+		} finally {
+			layout.dispose();
+		}
+	}
+
+	private static int fontHeightInPixels(Display display, Font font, int zoom) {
+		long hDC = display.internal_new_GC(null);
+		long oldFont = OS.SelectObject(hDC, SWTFontProvider.getFontHandle(font, zoom));
+		TEXTMETRIC metrics = new TEXTMETRIC();
+		OS.GetTextMetrics(hDC, metrics);
+		OS.SelectObject(hDC, oldFont);
+		display.internal_dispose_GC(hDC, null);
+		return metrics.tmAscent + metrics.tmDescent;
 	}
 
 	private static int mergedTabsEnd(Display display, Font font, int[] tabs, int tabCount) {

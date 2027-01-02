@@ -572,7 +572,7 @@ void computeRuns (GC gc) {
 				OS.SelectObject(srcHdc, getItemFont(run, gc));
 				metricsAdapter.GetTextMetrics(srcHdc, lptm);
 				run.ascentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmAscent, getZoom(gc));
-				run.descentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmDescent, getZoom(gc));
+				run.descentInPoints = getDescentInPoints(lptm, getZoom(gc));
 				ascentInPoints = Math.max(ascentInPoints, run.ascentInPoints);
 				descentInPoints = Math.max(descentInPoints, run.descentInPoints);
 			}
@@ -968,13 +968,13 @@ void drawInPixels (GC gc, int xInPoints, int yInPoints, int selectionStart, int 
 							int fg = style != null && style.underline && style.underlineStyle == SWT.UNDERLINE_LINK ? linkColor : foreground;
 							pRect = drawRunTextGDIPRaster(gc, gdipGraphics, run, rect, baselineInPixels, fg, selForeground, selectionStart, selectionEnd);
 						}
-						underlineClip = drawUnderlineGDIP(gc, gdipGraphics, x, drawY + baselineInPixels, lineUnderlinePos, drawY + lineHeight, lineRuns, i, gdipFg, gdipSelForeground, underlineClip, pRect, selectionStart, selectionEnd, alpha, clip);
+						underlineClip = drawUnderlineGDIP(gc, gdipGraphics, x, drawY + baselineInPixels, lineUnderlinePos, drawYWithLineHeight, lineRuns, i, gdipFg, gdipSelForeground, underlineClip, pRect, selectionStart, selectionEnd, alpha, clip);
 						strikeoutClip = drawStrikeoutGDIP(gc, gdipGraphics, x, drawY + baselineInPixels, lineRuns, i, gdipFg, gdipSelForeground, strikeoutClip, pRect, selectionStart, selectionEnd, alpha, clip);
 						borderClip = drawBorderGDIP(gdipGraphics, x, drawY, lineHeight, lineRuns, i, gdipFg, gdipSelForeground, borderClip, pRect, selectionStart, selectionEnd, alpha, clip);
 					}  else {
 						int fg = style != null && style.underline && style.underlineStyle == SWT.UNDERLINE_LINK ? linkColor : foreground;
 						pRect = drawRunText(gc, hdc, run, rect, baselineInPixels, fg, selForeground, selectionStart, selectionEnd);
-						underlineClip = drawUnderline(gc, hdc, x, drawY + baselineInPixels, lineUnderlinePos, drawY + lineHeight, lineRuns, i, fg, selForeground, underlineClip, pRect, selectionStart, selectionEnd, clip);
+						underlineClip = drawUnderline(gc, hdc, x, drawY + baselineInPixels, lineUnderlinePos, drawYWithLineHeight, lineRuns, i, fg, selForeground, underlineClip, pRect, selectionStart, selectionEnd, clip);
 						strikeoutClip = drawStrikeout(gc, hdc, x, drawY + baselineInPixels, lineRuns, i, fg, selForeground, strikeoutClip, pRect, selectionStart, selectionEnd, clip);
 						borderClip = drawBorder(hdc, x, drawY, lineHeight, lineRuns, i, fg, selForeground, borderClip, pRect,  selectionStart, selectionEnd, clip);
 					}
@@ -2137,6 +2137,21 @@ public int getLineIndex (int offset) {
 }
 
 /**
+ * Returns the descent in points such that, together with the rounded ascent, the
+ * line is never smaller than the font. Rounding ascent and descent independently
+ * may lose up to one point, which cuts off the bottom pixels of the glyphs.
+ */
+private int getDescentInPoints(TEXTMETRIC metrics, int zoom) {
+	if (metricsAdapter.isFixedMetrics()) {
+		// The caller defines the line height, so it must not be enlarged
+		return Win32DPIUtils.pixelToPoint(getDevice(), metrics.tmDescent, zoom);
+	}
+	int ascentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), metrics.tmAscent, zoom);
+	float heightInPoints = Win32DPIUtils.pixelToPoint(getDevice(), (float) (metrics.tmAscent + metrics.tmDescent), zoom);
+	return (int) Math.ceil(heightInPoints) - ascentInPoints;
+}
+
+/**
  * Returns the font metrics for the specified line index.
  *
  * @param lineIndex the line index
@@ -2163,7 +2178,7 @@ public FontMetrics getLineMetrics (int lineIndex) {
 	OS.DeleteDC(srcHdc);
 	device.internal_dispose_GC(hDC, null);
 	int ascentInPoints = Math.max(Win32DPIUtils.pixelToPoint(this.device, lptm.tmAscent, zoom), this.ascent);
-	int descentInPoints = Math.max(Win32DPIUtils.pixelToPoint(this.device, lptm.tmDescent, zoom), this.descent);
+	int descentInPoints = Math.max(getDescentInPoints(lptm, zoom), this.descent);
 	int leadingInPoints = Win32DPIUtils.pixelToPoint(this.device, lptm.tmInternalLeading, zoom);
 	if (text.length() != 0) {
 		for (StyleItem run : runs[lineIndex]) {
@@ -3968,7 +3983,7 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 				metricsAdapter.GetTextMetrics(hdc, lptm);
 			}
 			run.ascentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmAscent, getZoom(gc));
-			run.descentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmDescent, getZoom(gc));
+			run.descentInPoints = getDescentInPoints(lptm, getZoom(gc));
 			run.leadingInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmInternalLeading, getZoom(gc));
 		}
 		if (lotm != null) {
@@ -3988,7 +4003,7 @@ void shape (GC  gc, final long hdc, final StyleItem run) {
 		TEXTMETRIC lptm = new TEXTMETRIC();
 		metricsAdapter.GetTextMetrics(hdc, lptm);
 		run.ascentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmAscent, getZoom(gc));
-		run.descentInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmDescent, getZoom(gc));
+		run.descentInPoints = getDescentInPoints(lptm, getZoom(gc));
 		run.leadingInPoints = Win32DPIUtils.pixelToPoint(getDevice(), lptm.tmInternalLeading, getZoom(gc));
 	}
 }
